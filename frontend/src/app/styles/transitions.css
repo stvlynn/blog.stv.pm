@@ -1,61 +1,130 @@
 /*
- * Page transitions for Astro's client router. The floating header stays put,
- * the page beneath it leaves quickly and the next one settles in, and a
- * post's cover travels between its card and the article.
+ * Page transitions for Astro's client router.
+ *
+ * - Static chrome (`site-header`, and `topic-bar` during topic switches) stays
+ *   anchored without Astro's default alpha dip.
+ * - Indicator thumbs glide on Sunbeam's spring/indicator curves without fading.
+ * - Topic filtering swaps the grid in under 220ms with no blur or flying covers.
+ * - Navigating into or out of a post morphs only that single post's cover.
  */
 
 @keyframes page-out {
   to {
     opacity: 0;
-    translate: 0 -8px;
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    translate: 0 16px;
-    filter: blur(6px);
+    translate: 0 8px;
+  }
+}
+
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
   }
 }
 
 ::view-transition-old(page) {
-  animation: page-out 150ms var(--ease-out) both;
+  animation: page-out 120ms var(--ease-out) both;
 }
 
 ::view-transition-new(page) {
-  animation: page-in 480ms var(--ease-out) 70ms both;
+  animation: page-in 220ms var(--ease-out) 35ms both;
 }
 
-/* Shared elements glide on the drawer curve: quick to leave, slow to land. */
-::view-transition-group(*) {
-  animation-duration: 520ms;
-  animation-timing-function: var(--ease-drawer);
+/* Topic filtering is frequent in-place UI: overlap old/new with zero blank gap. */
+html[data-transition-kind="topic"]::view-transition-old(page) {
+  animation: page-out 110ms var(--ease-out) both;
 }
 
-/* Thumbs are indicators: they move at the indicator's pace and settle like a detent. */
+html[data-transition-kind="topic"]::view-transition-new(page) {
+  animation: grid-in 160ms var(--ease-out) both;
+}
+
+/* Static chrome stays solid instead of dipping in opacity during Astro's default crossfade. */
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation-duration: 0ms;
+}
+
+::view-transition-old(site-header) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+  opacity: 1;
+}
+
+::view-transition-group(topic-bar) {
+  z-index: 5;
+  animation-duration: var(--duration-indicator);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Thumbs are solid indicators: glide cleanly without Astro's fade dip. */
 ::view-transition-group(nav-thumb),
-::view-transition-group(topic-thumb),
+::view-transition-group(locale-thumb),
 ::view-transition-group(theme-thumb) {
-  animation-duration: 320ms;
+  z-index: 11;
+  animation-duration: var(--duration-indicator);
   animation-timing-function: var(--ease-spring);
 }
 
-/* Something on only one of the two pages has nowhere to travel: it fades briefly. */
-::view-transition-old(*):only-child,
+::view-transition-group(topic-thumb) {
+  z-index: 6;
+  animation-duration: var(--duration-indicator);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(nav-thumb),
+::view-transition-old(locale-thumb),
+::view-transition-old(theme-thumb),
+::view-transition-old(topic-thumb) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(nav-thumb),
+::view-transition-new(locale-thumb),
+::view-transition-new(theme-thumb),
+::view-transition-new(topic-thumb) {
+  animation: none;
+  opacity: 1;
+}
+
+/* Single-post cover morph between a card and its article header. */
+::view-transition-group(post-cover) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-drawer);
+  overflow: clip;
+  border-radius: var(--radius-panel-inner);
+}
+
+::view-transition-old(post-cover),
+::view-transition-new(post-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Unpaired elements (e.g. leaving home where nav-thumb wasn't active) fade crisply. */
+::view-transition-old(*):only-child {
+  animation: page-out 120ms var(--ease-out) both;
+}
+
 ::view-transition-new(*):only-child {
-  animation-duration: 240ms;
+  animation: grid-in 160ms var(--ease-out) both;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-
-/* The header floats above whatever is moving beneath it. */
-::view-transition-group(site-header) {
-  z-index: 10;
 }
 
 /* Theme change: the new theme opens as a circle from the switch. */

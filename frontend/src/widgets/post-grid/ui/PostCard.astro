@@ -11,8 +11,8 @@ interface Props {
   index: number;
 }
 
-/** Cards above the fold on a wide screen load their covers eagerly. */
-const EAGER_COVERS = 4;
+/** Cards above the fold on a wide screen load and decode their covers eagerly. */
+const EAGER_COVERS = 6;
 
 const { post, locale, featured = false, index } = Astro.props;
 const { title, summary, date, topics, cover } = post.data;
@@ -27,7 +27,8 @@ const { title, summary, date, topics, cover } = post.data;
         widths={featured ? [640, 960, 1440] : [400, 640, 960]}
         sizes={featured ? '(min-width: 1100px) 720px, 100vw' : '(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw'}
         loading={index < EAGER_COVERS ? 'eager' : 'lazy'}
-        transition:name={`cover-${post.id}`}
+        decoding={index < EAGER_COVERS ? 'sync' : 'async'}
+        data-post-cover={post.id}
       />
     </div>
     <div class="body">
@@ -67,18 +68,18 @@ const { title, summary, date, topics, cover } = post.data;
     transition: opacity 300ms var(--ease-out);
     @apply rounded-continuous-panel;
   }
-  /* Rise in on a fresh load; during a client-side navigation the view transition moves them. */
-  :global(html:not([data-astro-transition])) .card {
-    animation: card-in 600ms var(--ease-out) both;
-    animation-delay: calc(min(var(--n), 8) * 45ms);
+  /* Rise in on the initial hard load only; never replay after client-router swaps. */
+  :global(html:not([data-client-navigated]):not([data-astro-transition])) .card {
+    animation: card-in 320ms var(--ease-out) both;
+    animation-delay: calc(min(var(--n), 6) * 30ms);
   }
   @keyframes card-in {
     from {
       opacity: 0;
-      translate: 0 12px;
+      translate: 0 8px;
     }
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .card:hover {
       translate: 0 -2px;
     }

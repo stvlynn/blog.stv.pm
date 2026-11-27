@@ -61,6 +61,10 @@ const canonical = new URL(localizePath(locale, path), Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <ThemeScript />
     <BackScript />
+    <script>
+      import { initTransitions } from '@app/transitions';
+      initTransitions();
+    </script>
     <ClientRouter fallback="swap" />
   </head>
   <body>

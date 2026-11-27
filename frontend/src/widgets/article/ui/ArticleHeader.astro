@@ -55,7 +55,7 @@ const { locale, title, summary, post } = Astro.props;
           sizes="(min-width: 1120px) 1040px, 100vw"
           loading="eager"
           fetchpriority="high"
-          transition:name={`cover-${post.id}`}
+          data-post-cover={post.id}
         />
       </div>
     )

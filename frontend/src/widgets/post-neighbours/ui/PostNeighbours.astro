@@ -21,7 +21,7 @@ const items = [
   {
     items.map(({ post, label, icon, side }) => (
       <a class:list={['item', side]} href={localizePath(locale, postPath(post.id))}>
-        <Image src={post.data.cover} alt="" widths={[160, 320]} sizes="120px" class="thumb" transition:name={`cover-${post.id}`} />
+        <Image src={post.data.cover} alt="" widths={[160, 320]} sizes="120px" class="thumb" data-post-cover={post.id} />
         <span class="text">
           <span class="label">
             <Icon name={icon} size={13} />
