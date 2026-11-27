@@ -1,6 +1,6 @@
 # blog.stv.pm
 
-Steven Lynn's blog — markdown in Git, built with Astro, served from GitHub Pages at <https://blog.stv.pm>.
+Steven Lynn's blog — markdown in Git, built with Astro, served from a Cloudflare Worker at <https://blog.stv.pm>.
 
 - `content/` — posts (`posts/<slug>/index.md` with their images, covers and HTML demos) and standalone pages.
 - `frontend/` — the Astro site, organised with Feature-Sliced Design, styled with the Sunbeam design system.

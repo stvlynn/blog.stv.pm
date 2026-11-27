@@ -3,7 +3,7 @@
 ## Documents
 
 - [`local-dev.md`](local-dev.md) — run and check the site locally.
-- [`deployment.md`](deployment.md) — GitHub Pages deployment.
+- [`deployment.md`](deployment.md) — Cloudflare Worker deployment.
 - [`notion-export.md`](notion-export.md) — how content was exported from Notion, and how to bring more over.
 
 ## Environment

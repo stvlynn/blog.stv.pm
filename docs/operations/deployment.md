@@ -2,24 +2,28 @@
 
 ## Target
 
-- GitHub Pages, deployed by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`, or manually with *Run workflow*.
-- Custom domain `blog.stv.pm` from `frontend/public/CNAME`.
+- Cloudflare Worker `blog-stv-pm`, an assets-only Worker. `frontend/cloudflare.config.ts` sets the name, asset routing, and the custom domain `blog.stv.pm`.
+- A push to `main` builds and deploys through Workers Builds. The production build command is `pnpm install --frozen-lockfile && pnpm build`, and the deploy command is `pnpm exec cf deploy dist`, both from `frontend/`.
 
-## One-time repository setup
+## One-time setup
 
-1. *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
-2. *Settings → Pages → Custom domain*: `blog.stv.pm`, then enable *Enforce HTTPS* once the certificate is issued.
-3. DNS: a `CNAME` record from `blog.stv.pm` to `stvlynn.github.io`.
+1. `cf auth login` on an account that can edit the `stv.pm` zone.
+2. `pnpm --dir frontend install`, then `pnpm --dir frontend build`.
+3. `pnpm --dir frontend exec cf deploy dist` uploads `frontend/dist` and publishes `blog.stv.pm`.
+4. Workers Builds watches `stvlynn/blog.stv.pm` on `main`. The Cloudflare GitHub App must be installed on that repository.
 
-## Pipeline
+`cf` is a frontend devDependency so the local deploy and the Workers Builds deploy use the same release.
 
-| Workflow | Trigger | Steps |
-| --- | --- | --- |
-| `ci.yml` | pull request to `main` | install, `astro check`, build |
-| `deploy.yml` | push to `main`, manual | install, `astro check`, build, upload `frontend/dist`, deploy to Pages |
+## Manual deploy
 
-Both restore `frontend/node_modules/.astro` so unchanged images are not optimized again.
+From the repository root, after `make build`:
+
+```sh
+pnpm --dir frontend exec cf deploy dist
+```
+
+This skips the Astro build and uploads the directory that already exists.
 
 ## Rollback
 
-Revert the offending commit on `main`; the deploy workflow publishes the previous state. A previous run can also be re-run from the Actions tab.
+Redeploy a previous commit from `main`, or run `cf deploy dist` from a checkout of that commit. Workers Builds keeps the build log for each push.

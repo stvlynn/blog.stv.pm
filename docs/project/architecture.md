@@ -3,7 +3,7 @@
 ## Overview
 
 ```text
-content/                       frontend/ (Astro, FSD)                     GitHub Pages
+content/                       frontend/ (Astro, FSD)                     Cloudflare Worker
   posts/<slug>/index.md   ─┐
   posts/<slug>/cover.jpg   ├─► content collections ─► routes ─► static HTML ─► blog.stv.pm
   posts/<slug>/*.html      │   (src/app/content.config.ts)            + /posts/<slug>/*.html

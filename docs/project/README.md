@@ -8,7 +8,7 @@ Steven Lynn's personal blog, served at <https://blog.stv.pm>.
 
 ## What it is
 
-- A static site built from markdown in [`content/`](../../content) and deployed to GitHub Pages.
+- A static site built from markdown in [`content/`](../../content) and deployed as a Cloudflare Worker.
 - Two locales: Chinese (default, no URL prefix) and English (`/en/`). The interface, titles and summaries are translated; post bodies keep the language they were written in (`lang` in frontmatter).
 - Content was exported once from the Notion database "Steven Lynn's Blog". The repository is now the source of truth; see [`operations/notion-export.md`](../operations/notion-export.md).
 
@@ -26,7 +26,7 @@ Steven Lynn's personal blog, served at <https://blog.stv.pm>.
 | Styling | Tailwind CSS 4 with the Sunbeam design system (vendored, MIT) |
 | Markdown | `unified` processor: GFM, math (KaTeX), directives, Shiki, client-side Mermaid |
 | Search | Build-time JSON index, ranked in the browser |
-| Hosting | GitHub Pages via GitHub Actions, custom domain `blog.stv.pm` |
+| Hosting | Cloudflare Worker (`cf deploy`), custom domain `blog.stv.pm`, built from GitHub by Workers Builds |
 
 ## Boundaries
 

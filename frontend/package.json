@@ -40,6 +40,7 @@
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
     "@types/unist": "^3.0.3",
+    "cf": "1.0.0-rc.6",
     "mdast-util-directive": "3.2.1",
     "mdast-util-to-hast": "^13.2.2",
     "typescript": "5",

@@ -18,3 +18,5 @@ out/
 # Astro
 .astro/
 frontend/dist/
+.cloudflare/
+frontend/.cloudflare/
