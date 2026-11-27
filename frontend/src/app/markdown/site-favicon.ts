@@ -3,7 +3,7 @@
  * `public/favicons`. Later builds reuse the file; delete it to fetch again.
  * Returns the public URL, or null when the site has no icon.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,11 +11,34 @@ import sharp from 'sharp';
 import { fetchBytes, queued } from './remote-fetch';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '../../../public/favicons');
+const MISSES_FILE = join(dirname(fileURLToPath(import.meta.url)), '../../../.astro/favicon-misses.json');
 const HTML_LIMIT = 300_000;
 const ICON_LIMIT = 800_000;
 const SIZE = 80;
 
 const jobs = new Map<string, Promise<string | null>>();
+const misses = loadMisses();
+
+function loadMisses(): Set<string> {
+  try {
+    return new Set(JSON.parse(readFileSync(MISSES_FILE, 'utf8')) as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+async function recordMiss(host: string): Promise<void> {
+  if (misses.has(host)) return;
+  misses.add(host);
+  try {
+    await mkdir(dirname(MISSES_FILE), { recursive: true });
+    const temporary = `${MISSES_FILE}.${process.pid}.tmp`;
+    await writeFile(temporary, JSON.stringify([...misses].sort(), null, 2));
+    await rename(temporary, MISSES_FILE);
+  } catch {
+    // Non-fatal: the in-memory set still prevents duplicate work in this run.
+  }
+}
 
 type Kind = 'png' | 'jpeg' | 'gif' | 'webp' | 'svg' | 'ico' | 'html';
 
@@ -37,6 +60,9 @@ function cached(host: string): string | null {
 export function siteFavicon(pageUrl: string): Promise<string | null> {
   const host = hostOf(pageUrl);
   if (!host) return Promise.resolve(null);
+  const found = cached(host);
+  if (found) return Promise.resolve(found);
+  if (misses.has(host)) return Promise.resolve(null);
   const running = jobs.get(host);
   if (running) return running;
   const job = queued(() => load(host, pageUrl));
@@ -51,6 +77,7 @@ async function load(host: string, pageUrl: string): Promise<string | null> {
     const image = await download(pageUrl);
     if (!image) {
       console.warn(`favicon: no icon for ${host}`);
+      await recordMiss(host);
       return null;
     }
     await mkdir(DIR, { recursive: true });
@@ -61,6 +88,7 @@ async function load(host: string, pageUrl: string): Promise<string | null> {
     return `/favicons/${host}.png`;
   } catch (error) {
     console.warn(`favicon: ${host}: ${error instanceof Error ? error.message : error}`);
+    await recordMiss(host);
     return null;
   }
 }

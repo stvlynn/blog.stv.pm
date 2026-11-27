@@ -66,6 +66,22 @@
   }
 }
 
+/* Inline site favicon prepended to external markdown links. */
+.prose img.link-favicon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-inline-end: 0.32em;
+  padding: 2px;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  background: var(--substrate-focus);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 18 14 / 0.1),
+    0 1px 1px rgb(20 18 14 / 0.05);
+  @apply rounded-continuous-[5px];
+}
+
 .prose :where(b, strong) {
   font-weight: 600;
   color: var(--foreground);
