@@ -1,8 +1,8 @@
 /*
- * Sunbeam for giscus. The comment thread runs in giscus's iframe, which
- * cannot read the site's tokens, so the palette is restated here: the same
- * warm ink scale, with ink (not yellow) for the one solid button.
- * Syntax colors are GitHub's (MIT, primer/primitives).
+ * Primer's color variables, which giscus styles its widget with, in
+ * Sunbeam's warm ink scale, with ink (not yellow) for the one solid button.
+ * components.css adds the shapes. Syntax colors are GitHub's (MIT,
+ * primer/primitives).
  */
 main {
   --color-prettylights-syntax-comment:#6e7781;

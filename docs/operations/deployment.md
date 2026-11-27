@@ -2,7 +2,7 @@
 
 ## Target
 
-- Cloudflare Worker `blog-stv-pm`, an assets-only Worker. `frontend/cloudflare.config.ts` sets the name, asset routing, and the custom domain `blog.stv.pm`.
+- Cloudflare Worker `blog-stv-pm`, an assets-only Worker. `frontend/cloudflare.config.ts` sets the name, asset routing, and the custom domain `blog.stv.pm`. Response headers come from `frontend/public/_headers` (CORS for the giscus theme and fonts).
 - A push to `main` builds and deploys through Workers Builds. The production build command is `pnpm install --frozen-lockfile && pnpm build`, and the deploy command is `pnpm exec cf deploy dist`, both from `frontend/`.
 
 ## One-time setup

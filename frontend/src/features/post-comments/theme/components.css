@@ -1,0 +1,213 @@
+/*
+ * Sunbeam's shapes for giscus's widget, on top of a palette file. Selectors
+ * start at `#__next`, where the widget scopes its own utility classes.
+ *   - Surfaces are cards: a hairline edge, continuous corners, the panel radius.
+ *   - Tabs are a segmented underline, not folder tabs.
+ *   - Controls that are pills on the site (reactions, the button) are pills.
+ */
+main {
+  --sb-radius-card: 18px;
+  --sb-radius-inner: 12px;
+  font-family: var(--sb-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@supports (corner-shape: squircle) {
+  #__next .gsc-comment-box,
+  #__next .gsc-comment > div,
+  #__next .gsc-reactions-popover {
+    corner-shape: squircle;
+    --sb-radius-card: 27px;
+    --sb-radius-inner: 18px;
+  }
+}
+
+#__next .gsc-reactions-count,
+#__next .gsc-comments-count {
+  font-family: var(--sb-font-display);
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+#__next .gsc-reactions-count {
+  color: var(--color-fg-muted);
+  font-size: 15px;
+  font-family: var(--sb-font-sans);
+}
+
+/* Reactions: pills on the flat face. */
+#__next .gsc-reactions-button,
+#__next .gsc-direct-reaction-buttons > button,
+#__next .gsc-comment-reactions button,
+#__next .gsc-social-reaction-summary-item {
+  height: 32px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--sb-flat-face);
+  color: var(--color-fg-default);
+  transition: background-color 150ms ease;
+}
+#__next .gsc-reactions-button:hover,
+#__next .gsc-direct-reaction-buttons > button:hover,
+#__next .gsc-comment-reactions button:hover,
+#__next .gsc-social-reaction-summary-item:hover {
+  background: var(--sb-flat-face-hover);
+}
+#__next .gsc-social-reaction-summary-item.has-reacted {
+  background: var(--sb-flat-face-pressed);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
+}
+
+#__next .gsc-reactions-popover {
+  border: 1px solid var(--sb-panel-edge);
+  border-radius: var(--sb-radius-card);
+  background: linear-gradient(var(--sb-panel-face-from), var(--sb-panel-face-to));
+  box-shadow: inset 0 1px 0 var(--sb-panel-highlight), var(--sb-panel-shadow);
+}
+#__next .gsc-reactions-popover::before,
+#__next .gsc-reactions-popover::after {
+  display: none;
+}
+#__next .gsc-emoji-button {
+  border-radius: 10px;
+}
+
+/* The comment box: a card whose tabs are an underline. */
+#__next .gsc-comment-box {
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--sb-radius-card);
+  background: var(--color-canvas-default);
+  box-shadow: var(--sb-card-shadow);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+#__next .gsc-comment-box:focus-within {
+  border-color: var(--color-fg-subtle);
+  box-shadow: var(--sb-card-shadow), 0 0 0 3px var(--sb-focus-ring);
+}
+
+#__next .gsc-comment-box-tabs {
+  border-bottom: 1px solid var(--color-border-muted);
+  background: transparent;
+}
+#__next .gsc-comment-box-tabs > div:first-child {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 -1px;
+  padding-inline: 16px;
+}
+#__next .gsc-comment-box-tabs > div:first-child > button {
+  margin: 0;
+  padding: 12px 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-weight: 500;
+}
+#__next .gsc-comment-box-tabs > div:first-child > button + button {
+  margin-left: 20px;
+}
+#__next .gsc-comment-box-tabs > div:first-child > button.color-bg-canvas {
+  border-bottom-color: var(--color-fg-default);
+  color: var(--color-fg-default);
+}
+
+#__next .gsc-comment-box-md-toolbar {
+  align-items: center;
+  padding-right: 8px;
+}
+#__next .gsc-toolbar-item {
+  border-radius: 8px;
+  color: var(--color-fg-muted);
+}
+#__next .gsc-toolbar-item:hover {
+  background: var(--sb-flat-face);
+  color: var(--color-fg-default);
+}
+
+#__next .gsc-comment-box-main {
+  padding: 0;
+}
+#__next .gsc-comment-box-write {
+  padding: 0;
+}
+#__next .gsc-comment-box-textarea,
+#__next .gsc-comment-box-textarea:focus {
+  min-height: 112px;
+  padding: 14px 16px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 15px;
+  line-height: 1.6;
+}
+#__next .gsc-comment-box-textarea::placeholder {
+  color: var(--color-fg-subtle);
+}
+#__next .gsc-comment-box-textarea-extras {
+  padding: 0 16px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+#__next .gsc-comment-box-markdown-hint {
+  color: var(--color-fg-subtle);
+  font-size: 12px;
+}
+
+#__next .gsc-comment-box-bottom {
+  padding: 10px 12px 12px 16px;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+/* The one solid button: an ink pill. */
+#__next .btn,
+#__next .btn-primary {
+  height: 36px;
+  padding-inline: 16px;
+  border-radius: 9999px;
+  font-weight: 500;
+}
+#__next .btn-primary {
+  border: 0;
+  box-shadow: var(--color-btn-primary-shadow);
+}
+
+/* The thread. */
+#__next .gsc-comment > div {
+  overflow: hidden;
+  border-color: var(--color-border-default);
+  border-radius: var(--sb-radius-card);
+  background: var(--color-canvas-default);
+  box-shadow: var(--sb-card-shadow);
+}
+#__next .gsc-comment-author-avatar img {
+  border-radius: 9999px;
+}
+#__next .gsc-comment-footer,
+#__next .gsc-replies {
+  border-color: var(--color-border-muted);
+}
+#__next .gsc-reply-box {
+  background: transparent;
+}
+#__next .gsc-reply-box button {
+  border-radius: 9999px;
+}
+#__next .gsc-tl-line {
+  border-color: var(--color-border-muted);
+}
+#__next .gsc-pagination-button {
+  border-radius: 9999px;
+  background: var(--sb-flat-face);
+}
+
+#__next :focus-visible {
+  outline: 2px solid var(--color-fg-default);
+  outline-offset: 2px;
+}
