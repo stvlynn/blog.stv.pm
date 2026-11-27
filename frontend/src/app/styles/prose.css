@@ -5,7 +5,6 @@
 
 .prose {
   --flow: 1.15em;
-  --breakout: min(72px, 6vw);
   font-size: 17px;
   line-height: 1.8;
   color: color-mix(in oklab, var(--foreground) 88%, var(--background));

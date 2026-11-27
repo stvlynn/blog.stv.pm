@@ -44,6 +44,8 @@ const { newer, older } = neighbours(posts, post.id);
 <PostComments locale={locale} term={post.id} />
 
 <style>
+  @reference "../../../app/styles/global.css";
+
   .layout {
     display: grid;
     grid-template-columns: minmax(0, var(--measure));
@@ -51,10 +53,11 @@ const { newer, older } = neighbours(posts, post.id);
     margin-top: clamp(40px, 6vw, 72px);
     padding-inline: var(--gutter);
   }
-  @media (min-width: 1200px) {
+  @media (width >= theme(--breakpoint-toc)) {
     .layout {
-      grid-template-columns: 220px minmax(0, var(--measure)) 220px;
-      gap: 56px;
+      grid-template-columns: 200px minmax(0, var(--measure)) 200px;
+      /* Media breaking out of the column must not reach the contents. */
+      column-gap: calc(var(--breakout) + 32px);
     }
     .layout > :global(.prose) {
       grid-column: 2;

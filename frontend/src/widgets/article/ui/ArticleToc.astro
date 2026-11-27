@@ -107,7 +107,7 @@ const MIN_ENTRIES = 3;
   }
 
   /* Wide screens: the contents sit beside the column. */
-  @media (min-width: 1200px) {
+  @media (width >= theme(--breakpoint-toc)) {
     .toc {
       position: sticky;
       top: calc(var(--header-height) + 40px);
@@ -124,7 +124,7 @@ const MIN_ENTRIES = 3;
   }
 
   /* Narrower: a floating pill with the current section opens the list. */
-  @media (max-width: 1199px) {
+  @media (width < theme(--breakpoint-toc)) {
     .pill {
       position: fixed;
       left: 50%;

@@ -10,6 +10,8 @@
 
   --page-max: 1240px;
   --measure: 44rem;
+  /* How far figures, embeds and code reach out of the text column. */
+  --breakout: min(72px, 6vw);
   --gutter: clamp(16px, 4vw, 40px);
   /* The header is a capsule floating this far from the top of the window. */
   --header-offset: 12px;
@@ -40,6 +42,15 @@
   --radius-popup-inner: var(--radius-popup-inner);
   --container-measure: var(--measure);
   --container-page: var(--page-max);
+}
+
+@theme {
+  /*
+   * Wide enough for the contents beside an article: two 200px rails, the
+   * measure, and a gap on each side that clears the breakout (72px) by 32px,
+   * inside the gutters.
+   */
+  --breakpoint-toc: 87.5rem;
 }
 
 @layer base {
