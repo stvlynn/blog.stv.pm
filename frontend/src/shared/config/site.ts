@@ -7,6 +7,17 @@ export const site = {
     github: 'https://github.com/stvlynn',
     x: 'https://x.com/Stv_Lynn',
   },
+  /**
+   * Comments are GitHub Discussions on this repository, shown by giscus.
+   * The ids come from GitHub's GraphQL API (`repository.id` and the
+   * discussion category's `id`).
+   */
+  comments: {
+    repo: 'stvlynn/blog.stv.pm',
+    repoId: 'R_kgDOV9qoRg',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOV9qoRs4DMFA4',
+  },
 } as const;
 
 /**

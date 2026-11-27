@@ -1,0 +1,156 @@
+---
+import data from './signature.data.json';
+
+interface Props {
+  /** Accessible name: whose signature this is. */
+  label: string;
+  /** Unique per instance on a page; namespaces the SVG masks. */
+  id: string;
+  /** `load` writes itself as the page first paints, `view` when scrolled to. */
+  play: 'load' | 'view';
+  class?: string;
+}
+
+const { label, id, play, class: className } = Astro.props;
+
+/** Time to write the name, shared out by stroke length. */
+const NAME_MS = 1500;
+const SHORTEST_STROKE_MS = 140;
+/** The pen leaves the paper between strokes. */
+const LIFT_MS = 70;
+/** A beat before the heart, which is drawn at its own pace. */
+const HEART_PAUSE_MS = 140;
+const HEART_MS = 460;
+
+const nameLength = data.strokes.filter((stroke) => !stroke.heart).reduce((sum, stroke) => sum + stroke.length, 0);
+let clock = 0;
+const pens = data.strokes.map((stroke) => {
+  const duration = stroke.heart ? HEART_MS : Math.max(SHORTEST_STROKE_MS, Math.round((stroke.length / nameLength) * NAME_MS));
+  if (stroke.heart) clock += HEART_PAUSE_MS;
+  const delay = clock;
+  clock += duration + LIFT_MS;
+  return { ...stroke, delay, duration };
+});
+const masks = [
+  { name: 'ink', pens: pens.filter((pen) => !pen.heart) },
+  { name: 'heart', pens: pens.filter((pen) => pen.heart) },
+];
+---
+
+<svg
+  class:list={['signature', className]}
+  viewBox={`0 0 ${data.width} ${data.height}`}
+  role="img"
+  aria-label={label}
+  data-signature={play}
+  data-play={play === 'load' ? '' : undefined}
+  style={`aspect-ratio:${data.width}/${data.height};--mask-ink:url(#${id}-ink);--mask-heart:url(#${id}-heart)`}
+>
+  <defs>
+    {
+      masks.map((mask) => (
+        <mask id={`${id}-${mask.name}`} maskUnits="userSpaceOnUse" x="0" y="0" width={data.width} height={data.height}>
+          {mask.pens.map((pen) => (
+            <path class="pen" d={pen.d} pathLength="1" stroke-width={pen.width} style={`--delay:${pen.delay}ms;--duration:${pen.duration}ms`} />
+          ))}
+        </mask>
+      ))
+    }
+  </defs>
+  <path class="ink" d={data.ink}></path>
+  <path class="heart" d={data.heart}></path>
+</svg>
+
+<style>
+  /*
+   * The glyphs are filled outlines. While the signature is being written each
+   * is seen through a mask of thick pen strokes that follow the hand's path;
+   * at rest there is no mask, so the resting frame is the artwork itself.
+   */
+  .signature {
+    display: block;
+    overflow: visible;
+  }
+  .ink {
+    fill: currentColor;
+  }
+  .heart {
+    fill: var(--signature-heart);
+  }
+  .pen {
+    fill: none;
+    /* Mask luminance, not a color: white shows the glyph. */
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+  }
+  .signature:is([data-play], [data-armed]) .ink {
+    mask: var(--mask-ink);
+  }
+  .signature:is([data-play], [data-armed]) .heart {
+    mask: var(--mask-heart);
+  }
+  .signature[data-armed] .pen {
+    stroke-dashoffset: 1.02;
+  }
+  .signature[data-play] .pen {
+    animation: write var(--duration) cubic-bezier(0.45, 0, 0.3, 1) var(--delay) both;
+  }
+  @keyframes write {
+    from {
+      /* A hair past the start, so a round cap never shows before its stroke. */
+      stroke-dashoffset: 1.02;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signature .ink,
+    .signature .heart {
+      mask: none;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad, prefersReducedMotion } from '@shared/lib';
+
+  const VISIBLE_RATIO = 0.6;
+
+  function write(signature: SVGElement) {
+    if (signature.hasAttribute('data-play')) return;
+    signature.removeAttribute('data-armed');
+    signature.setAttribute('data-play', '');
+  }
+
+  onPageLoad(() => {
+    if (prefersReducedMotion()) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        write(entry.target as SVGElement);
+      }
+    }, { threshold: VISIBLE_RATIO });
+
+    for (const signature of document.querySelectorAll<SVGElement>('[data-signature]')) {
+      const lastPen = [...signature.querySelectorAll('.pen')].at(-1)!;
+      // Written: drop the mask and rest on the artwork.
+      lastPen.addEventListener('animationend', () => signature.removeAttribute('data-play'), { signal });
+      if (signature.dataset.signature === 'view') {
+        signature.setAttribute('data-armed', '');
+        observer.observe(signature);
+      }
+      // A mouse resting on the signature's link writes it again.
+      const link = signature.closest('a');
+      if (link && matchMedia('(hover: hover)').matches) {
+        link.addEventListener('pointerenter', () => write(signature), { signal });
+      }
+    }
+    return () => {
+      controller.abort();
+      observer.disconnect();
+    };
+  });
+</script>

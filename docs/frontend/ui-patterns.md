@@ -81,3 +81,14 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 - Use semantic HTML (`button`, `a`, `label`, `nav`, `main`).
 - Every interactive element must have an accessible name.
 - Do not build fake buttons or links with `div` + click handlers.
+
+## Site chrome
+
+- **One raised layer.** The header is a single floating capsule. Nothing inside it has a container of its own: links, the language link and the search button sit directly on the capsule, and the only shape within is the thumb under the current page. Do not nest a pill inside a pill.
+- **Language** is one link to the other language; the page already shows the current one. **Theme** lives in the footer.
+- **Topic bar** is a row of underline tabs on a hairline, not a pill, so it does not compete with the header capsule. It shows "All", the largest topics, and a "More" tab that opens the full list and takes the chosen topic's name when that topic is not in the bar.
+- **Corners.** Panels, cards, covers and popups use `rounded-continuous-*`; pills stay pills. Inner radius = outer radius − inset.
+- **Signature.** `Signature` in `shared/ui` draws the author's signature once (on load in the header, on first view in the footer) and rests on the result. Its paths are generated data in `signature.data.json`; do not edit them by hand.
+- **Comments.** `features/post-comments` embeds giscus, keyed by post id so both languages share a thread. Settings are in `shared/config/site.ts`; the themes are `public/giscus/{light,dark}.css`. The giscus GitHub app must be installed on the repository.
+- **Class names.** Scoped class names must not reuse a Tailwind utility name (`ring`, `shadow`, `border`, `hidden`, …): Tailwind generates that utility and applies it on top of the scoped style.
+- **Back link.** A post starts with a back link (`features/go-back`). It points at the home page; a reader who came from a list within the site is taken back through history instead, so the list keeps its topic and scroll position.

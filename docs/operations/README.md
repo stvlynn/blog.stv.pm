@@ -17,7 +17,7 @@ Run from the repository root (each forwards to `frontend/`):
 
 ```sh
 make install     # pnpm --dir frontend install
-make dev         # dev server on http://localhost:4321
+make dev         # install if needed, stop a server already on port 4321, then start it
 make check       # astro check: TypeScript, Astro components, content schemas
 make build       # static site in frontend/dist
 make preview     # serve frontend/dist

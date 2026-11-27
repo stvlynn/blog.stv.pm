@@ -1,0 +1,39 @@
+---
+import { Icon } from '@shared/ui';
+import { localizePath, t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<a class="back" href={localizePath(locale, '/')} data-back>
+  <Icon name="ArrowLeft" size={16} class="arrow" />
+  {t(locale, 'post.back')}
+</a>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    transition: color var(--duration-press) var(--ease-out);
+  }
+  .back :global(.arrow) {
+    transition: translate var(--duration-toggle) var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .back:hover {
+      color: var(--foreground);
+    }
+    .back:hover :global(.arrow) {
+      translate: -3px 0;
+    }
+  }
+</style>

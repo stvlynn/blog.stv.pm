@@ -15,19 +15,9 @@ const { locale, posts, topic } = Astro.props;
 const matching = withTopic(posts, topic);
 ---
 
-<section class="topic page-column">
-  <h1 class="page-title">{t(locale, topicMessage(topic))}</h1>
+<!-- The chosen segment of the topic bar names the page, so its title is not repeated on screen. -->
+<section class="post-index page-column">
+  <h1 class="visually-hidden">{t(locale, topicMessage(topic))}</h1>
   <TopicBar posts={posts} locale={locale} active={topic} />
   <PostGrid posts={matching} locale={locale} />
 </section>
-
-<style>
-  .topic {
-    display: grid;
-    gap: 28px;
-    padding-top: clamp(48px, 9vw, 112px);
-  }
-  .page-title {
-    margin-bottom: 12px;
-  }
-</style>

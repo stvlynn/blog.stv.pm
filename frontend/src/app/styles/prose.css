@@ -164,7 +164,7 @@
   position: relative;
   margin-inline: calc(var(--breakout) * -0.35);
   padding: 20px 24px;
-  border-radius: 18px;
+  @apply rounded-continuous-2xl;
   background: var(--flat-face) !important;
   font-family: var(--font-stack-mono);
   font-size: 13.5px;
@@ -220,7 +220,7 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 18px;
+  @apply rounded-continuous-2xl;
   outline: 1px solid var(--image-outline);
   outline-offset: -1px;
   cursor: zoom-in;
@@ -263,7 +263,7 @@
 .bezel,
 .prose .embed-viewport,
 .prose .video video {
-  border-radius: var(--radius-panel);
+  @apply rounded-continuous-panel;
   padding: var(--panel-inset);
   border: 1px solid var(--panel-edge);
   background-clip: padding-box;
@@ -287,7 +287,7 @@
   width: 100%;
   height: 360px;
   border: 0;
-  border-radius: var(--radius-panel-inner);
+  @apply rounded-continuous-panel-inner;
   background: var(--substrate);
   transform-origin: 0 0;
   opacity: 0;
@@ -302,6 +302,204 @@
   display: block;
   width: 100%;
   background-color: var(--substrate);
+}
+
+/* Posts from X ---------------------------------------------------------- */
+
+/* A post or a link card is content of the column, so it keeps the column's width. */
+.prose .embed:where([data-embed="post"], [data-embed="link"]) {
+  margin-inline: 0;
+}
+
+.prose .embed:where([data-embed="post"], [data-embed="link"]) figcaption {
+  padding-inline: 0;
+  text-align: start;
+}
+
+/* A 28px card with a 16px inset, so what it holds is rounded by 12px. */
+.prose .x-post {
+  --x-post-inset: 16px;
+  max-width: 560px;
+  padding: var(--x-post-inset);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  background-clip: padding-box;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--foreground);
+  @apply rounded-continuous-panel;
+}
+
+.prose .x-post a {
+  text-decoration-line: none;
+}
+
+.prose .x-post-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prose .x-post-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background-color: var(--flat-face);
+}
+
+.prose .x-post-author {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.prose .x-post-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prose .x-post-handle {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prose .x-post-source {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-inline-start: auto;
+  border-radius: 9999px;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+.prose .x-post-logo {
+  width: 16px;
+  height: 16px;
+  fill: var(--muted-foreground);
+}
+
+.prose .x-post-text {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose .x-post-text a {
+  text-decoration-line: underline;
+}
+
+.prose .x-post-media {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+  @apply rounded-continuous-[12px];
+}
+
+.prose .x-post-media:not([data-count="1"]) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.prose .x-post-medium {
+  position: relative;
+  display: block;
+  background-color: var(--flat-face);
+}
+
+.prose .x-post-medium img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prose .x-post-media:not([data-count="1"]) img {
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.prose .x-post-media[data-count="3"] .x-post-medium:first-child {
+  grid-row: span 2;
+}
+
+.prose .x-post-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: auto;
+  border-radius: 9999px;
+  background-color: rgb(20 18 14 / 0.72);
+  transition: scale var(--duration-toggle) var(--ease-spring);
+}
+
+.prose .x-post-play svg {
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+}
+
+.prose .x-post-quoted {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  @apply rounded-continuous-[12px];
+}
+
+.prose .x-post-quoted .x-post-avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.prose .x-post-quoted .x-post-author {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.prose .x-post-quoted .x-post-text {
+  margin-top: 8px;
+}
+
+/* Inside the 12px block with its 12px inset, media meets the edge it is drawn in. */
+.prose .x-post-quoted .x-post-media {
+  margin-top: 10px;
+  @apply rounded-continuous-[6px];
+}
+
+.prose .x-post-foot {
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose .x-post-foot a {
+  color: var(--muted-foreground);
+}
+
+@media (hover: hover) {
+  .prose .x-post-source:hover {
+    background-color: var(--flat-face);
+  }
+
+  .prose .x-post-medium:hover .x-post-play {
+    scale: 1.06;
+  }
+
+  .prose .x-post-foot a:hover {
+    color: var(--foreground);
+  }
 }
 
 /* Bookmarks ------------------------------------------------------------- */
@@ -320,7 +518,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px 10px 10px;
-  border-radius: 18px;
+  @apply rounded-continuous-2xl;
   color: var(--foreground);
   text-decoration: none;
   line-height: 1.3;
@@ -339,13 +537,22 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  @apply rounded-continuous-lg;
   background: var(--well-face);
   box-shadow: var(--well-shadow);
   font-family: var(--font-stack-display);
   font-size: 19px;
   font-variation-settings: "opsz" 48, "SOFT" 100, "WONK" 1;
   color: var(--muted-foreground);
+}
+
+/* Favicons are drawn for a light ground, so the tile stays white in both themes. */
+.prose img.bookmark-mark {
+  display: block;
+  object-fit: contain;
+  padding: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(20 18 14 / 0.1);
 }
 
 .prose .bookmark-text {
@@ -395,7 +602,7 @@
 .prose .callout {
   position: relative;
   padding: 16px 20px 16px 56px;
-  border-radius: 20px;
+  @apply rounded-continuous-[20px];
   background: var(--flat-face);
   font-size: 0.95em;
   line-height: 1.7;
@@ -458,7 +665,7 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 10px;
+  @apply rounded-continuous-lg;
   color: var(--muted-foreground);
   opacity: 0;
   transition: opacity var(--duration-toggle) var(--ease-out), color var(--duration-toggle) var(--ease-out);
@@ -491,7 +698,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 12px;
+  @apply rounded-continuous-[12px];
   color: var(--substrate-ink);
   background: color-mix(in oklab, var(--substrate-raised) 86%, transparent);
   border: 1px solid var(--substrate-edge);

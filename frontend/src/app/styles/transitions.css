@@ -1,40 +1,61 @@
 /*
- * Page transitions for Astro's client router. The header stays put, the
- * page body crossfades with a short rise, and a post's cover and title morph
- * between the card and the article.
+ * Page transitions for Astro's client router. The floating header stays put,
+ * the page beneath it leaves quickly and the next one settles in, and a
+ * post's cover travels between its card and the article.
  */
 
 @keyframes page-out {
   to {
     opacity: 0;
-    translate: 0 -6px;
+    translate: 0 -8px;
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    translate: 0 14px;
+    translate: 0 16px;
+    filter: blur(6px);
   }
 }
 
 ::view-transition-old(page) {
-  animation: page-out 160ms var(--ease-out) both;
+  animation: page-out 150ms var(--ease-out) both;
 }
 
 ::view-transition-new(page) {
-  animation: page-in 420ms var(--ease-out) 60ms both;
+  animation: page-in 480ms var(--ease-out) 70ms both;
 }
 
+/* Shared elements glide on the drawer curve: quick to leave, slow to land. */
 ::view-transition-group(*) {
-  animation-duration: 560ms;
+  animation-duration: 520ms;
   animation-timing-function: var(--ease-drawer);
+}
+
+/* Thumbs are indicators: they move at the indicator's pace and settle like a detent. */
+::view-transition-group(nav-thumb),
+::view-transition-group(topic-thumb),
+::view-transition-group(theme-thumb) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* Something on only one of the two pages has nowhere to travel: it fades briefly. */
+::view-transition-old(*):only-child,
+::view-transition-new(*):only-child {
+  animation-duration: 240ms;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* The header floats above whatever is moving beneath it. */
+::view-transition-group(site-header) {
+  z-index: 10;
 }
 
 /* Theme change: the new theme opens as a circle from the switch. */

@@ -4,7 +4,7 @@ install: ## Install frontend dependencies
 	@pnpm --dir frontend install
 
 dev: ## Start the dev server on http://localhost:4321
-	@pnpm dev
+	@./scripts/dev.sh
 
 build: ## Build the static site into frontend/dist
 	@pnpm build

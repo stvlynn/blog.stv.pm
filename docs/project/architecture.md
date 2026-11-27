@@ -10,7 +10,7 @@ content/                       frontend/ (Astro, FSD)                     GitHub
   pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
 ```
 
-Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the hero shader, and the article enhancements (embed fitting, image zoom, code copy, Mermaid).
+Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, and the article enhancements (embed fitting, image zoom, code copy, Mermaid).
 
 ## Content model
 
@@ -19,7 +19,7 @@ Everything is decided at build time. The only client-side code is progressive en
 | `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang` |
 | `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
 
-Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`.
+Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `frontend/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `frontend/embeds/x/`, its images to `frontend/public/embeds/x/`, and the page is built from those files.
 
 ## Routing and locales
 
@@ -41,10 +41,10 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 | --- | --- |
 | `app` (Astro `srcDir`) | route files, document layout, global styles and Sunbeam tokens, content config, markdown plugins, build integration |
 | `pages` | one component per screen: home, topic, post, archive, info, not-found |
-| `widgets` | site header and footer, hero stage, post grid, topic bar, article parts, archive timeline, post neighbours |
-| `features` | theme switch, locale switch, search, embed fitting, image zoom, code copy, Mermaid, link localization |
+| `widgets` | site header and footer, post grid, topic bar, article parts, archive timeline, post neighbours |
+| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization |
 | `entities` | `post`, `topic`, `info-page` — content queries and pure rules |
-| `shared` | i18n, site config, DOM helpers, icons |
+| `shared` | i18n, site config, DOM helpers, icons, the signature |
 
 ### Documented exception
 

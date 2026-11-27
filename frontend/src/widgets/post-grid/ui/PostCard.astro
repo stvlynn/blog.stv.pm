@@ -11,173 +11,176 @@ interface Props {
   index: number;
 }
 
+/** Cards above the fold on a wide screen load their covers eagerly. */
+const EAGER_COVERS = 4;
+
 const { post, locale, featured = false, index } = Astro.props;
 const { title, summary, date, topics, cover } = post.data;
 ---
 
-<article class:list={['card', { featured }]} data-material="raised" data-card style={`--n:${index}`} transition:name={`card-${post.id}`}>
+<article class:list={['card', { featured }]} style={`--n:${index}`}>
   <a class="link" href={localizePath(locale, postPath(post.id))}>
     <div class="cover">
       <Image
         src={cover}
         alt=""
         widths={featured ? [640, 960, 1440] : [400, 640, 960]}
-        sizes={featured ? '(min-width: 1100px) 760px, 100vw' : '(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw'}
-        loading={index < 3 ? 'eager' : 'lazy'}
+        sizes={featured ? '(min-width: 1100px) 720px, 100vw' : '(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw'}
+        loading={index < EAGER_COVERS ? 'eager' : 'lazy'}
         transition:name={`cover-${post.id}`}
       />
     </div>
     <div class="body">
-      <p class="meta">
-        <time datetime={isoDate(date)} class="tabular">{formatDate(date, locale)}</time>
-        <span class="topic">{t(locale, topicMessage(topics[0]))}</span>
-      </p>
       <h2 class="title">{title[locale]}</h2>
-      <p class="summary">{summary[locale]}</p>
+      {featured && <p class="summary">{summary[locale]}</p>}
+      <p class="meta">
+        <span>{t(locale, topicMessage(topics[0]))}</span>
+        <time datetime={isoDate(date)} class="tabular">{formatDate(date, locale)}</time>
+      </p>
     </div>
   </a>
 </article>
 
 <style>
   @reference "../../../app/styles/global.css";
+  /*
+   * A card in the flow of the page is flat: a solid face and a hairline.
+   * Its cover sits 8px in, so the cover's corners are concentric with the card's.
+   */
   .card {
-    --tilt-x: 0deg;
-    --tilt-y: 0deg;
-    --sheen-x: 50%;
-    --sheen-y: 0%;
-    --sheen: 0;
     position: relative;
-    border-radius: var(--radius-panel);
-    padding: var(--panel-inset);
-    transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    isolation: isolate;
     transition:
-      transform 500ms var(--ease-out),
-      box-shadow 300ms var(--ease-out),
-      translate 300ms var(--ease-out);
-    @apply material-panel;
+      translate 300ms var(--ease-out),
+      scale var(--duration-press) var(--ease-out);
+    @apply page-card rounded-continuous-panel;
+  }
+  /* The lift's shadow fades in on its own layer, so only opacity animates. */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease-out);
+    @apply rounded-continuous-panel;
   }
   /* Rise in on a fresh load; during a client-side navigation the view transition moves them. */
   :global(html:not([data-astro-transition])) .card {
-    animation: card-in 700ms var(--ease-out) both;
-    animation-delay: calc(min(var(--n), 8) * 50ms);
+    animation: card-in 600ms var(--ease-out) both;
+    animation-delay: calc(min(var(--n), 8) * 45ms);
   }
   @keyframes card-in {
     from {
       opacity: 0;
-      translate: 0 18px;
+      translate: 0 12px;
     }
-  }
-  /* A soft highlight follows the pointer across the face, like light on enamel. */
-  .card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: var(--sheen);
-    background: radial-gradient(420px circle at var(--sheen-x) var(--sheen-y), rgb(255 255 255 / 0.16), transparent 55%);
-    mix-blend-mode: soft-light;
-    transition: opacity 400ms var(--ease-out);
   }
   @media (hover: hover) {
     .card:hover {
-      translate: 0 -3px;
-      box-shadow: inset 0 1px 0 var(--panel-highlight), var(--shadow-4);
+      translate: 0 -2px;
+    }
+    .card:hover::after {
+      opacity: 1;
     }
     .card:hover .cover :global(img) {
-      scale: 1.035;
+      scale: 1.03;
     }
   }
   .card:active {
-    translate: 0 0;
-    transition-duration: var(--duration-press);
+    scale: 0.985;
   }
   .link {
     display: grid;
-    height: 100%;
     grid-template-rows: auto 1fr;
-    outline-offset: 4px;
-    border-radius: var(--radius-panel-inner);
+    height: 100%;
+    padding: var(--panel-inset);
+    outline-offset: 2px;
+    @apply rounded-continuous-panel;
   }
   .cover {
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: var(--radius-panel-inner);
     background: var(--muted);
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+    @apply rounded-continuous-panel-inner;
   }
   .cover :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    outline: 1px solid var(--image-outline);
-    outline-offset: -1px;
-    border-radius: inherit;
     transition: scale 900ms var(--ease-out);
   }
   .body {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 16px 12px 12px;
-  }
-  .meta {
-    display: flex;
     gap: 10px;
-    align-items: baseline;
-    font-size: 12.5px;
-    color: var(--muted-foreground);
-  }
-  .topic::before {
-    content: '·';
-    margin-inline-end: 10px;
-    color: var(--faint);
+    padding: 16px 12px 10px;
   }
   .title {
-    font-family: var(--font-stack-display);
-    font-size: 21px;
+    font-size: 17px;
     font-weight: 500;
-    line-height: 1.32;
-    letter-spacing: -0.012em;
-    font-variation-settings: 'opsz' 48, 'SOFT' 30;
+    line-height: 1.42;
+    letter-spacing: -0.005em;
   }
   .summary {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.65;
+    color: var(--muted-foreground);
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 12.5px;
     color: var(--muted-foreground);
   }
 
   .featured {
     grid-column: 1 / -1;
   }
+  .featured .title {
+    font-family: var(--font-stack-display);
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 96, 'SOFT' 50;
+  }
+  :global(:lang(zh)) .featured .title {
+    letter-spacing: 0;
+  }
   @media (min-width: 900px) {
     .featured .link {
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       grid-template-rows: none;
     }
     .featured .body {
       justify-content: flex-end;
       gap: 14px;
-      padding: 28px 28px 24px 32px;
-    }
-    .featured .title {
-      font-size: clamp(28px, 3vw, 40px);
-      line-height: 1.18;
-      font-weight: 400;
-      font-variation-settings: 'opsz' 96, 'SOFT' 50;
+      padding: 28px 24px 20px 32px;
     }
     .featured .summary {
       -webkit-line-clamp: 4;
       font-size: 15.5px;
     }
+    .featured .meta {
+      margin-top: 0;
+      padding-top: 10px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .card {
       animation: none;
-      transform: none;
     }
   }
 </style>

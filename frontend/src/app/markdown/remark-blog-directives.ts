@@ -3,6 +3,9 @@
  *
  *   ::embed{src="./demo.html" title="…" ratio="16/9"}   an iframe, scaled to fit
  *   :::embed{src="./demo.html"} caption :::               …with a caption
+ *   ::embed{src="https://x.com/…/status/…"}                an X post, rendered at build time
+ *   ::embed{src="https://youtu.be/…"}                      a video player (YouTube, Bilibili, Vimeo)
+ *   ::embed{src="https://…"}                               any other page, sandboxed
  *   ::bookmark{href="https://…"}                           a link card
  *   ::video{src="./clip.mov"}                              a native video
  *   :::callout{icon="🔥"} … :::                            an aside
@@ -19,6 +22,9 @@ import type { VFile } from 'vfile';
 import { h } from 'hastscript';
 import { SKIP, visit } from 'unist-util-visit';
 import { resolvePostAsset } from './post-asset-url';
+import { resolveRemoteEmbed } from './embed-providers';
+import { siteFavicon } from './site-favicon';
+import { loadXPost, xPostElement } from './x-post';
 
 type Directive = ContainerDirective | LeafDirective | TextDirective;
 
@@ -36,44 +42,89 @@ function captionChildren(node: ContainerDirective): RootContent[] {
   return body;
 }
 
-function embedFrame(src: string, title: string | undefined, ratio: string | undefined): Element {
+const PLAYER_ALLOW = 'accelerometer; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';
+const PAGE_SANDBOX = ['allow-scripts', 'allow-same-origin', 'allow-popups', 'allow-forms', 'allow-presentation'];
+
+function embedFrame(properties: Properties, ratio: string | undefined): Element {
   return h('div', { className: ['embed-viewport'], style: ratio ? `--embed-ratio:${ratio}` : undefined }, [
-    h('iframe', { src, title, loading: 'lazy', dataEmbedFrame: '' }),
+    h('iframe', { loading: 'lazy', dataEmbedFrame: '', ...properties }),
   ]);
 }
 
-function transformEmbed(node: ContainerDirective | LeafDirective, file: VFile) {
+/** The figure's kind (`data-embed`) and what it holds, for an embed whose content is not a prepared post. */
+function embedContent(src: string, title: string | undefined, ratio: string | undefined, file: VFile): { kind: string; content: Element } {
+  const url = resolvePostAsset(src, file);
+  if (!/^https?:/.test(url)) return { kind: 'local', content: embedFrame({ src: url, title }, ratio) };
+  const remote = resolveRemoteEmbed(url);
+  const shared = { title, referrerPolicy: 'strict-origin-when-cross-origin' };
+  if (remote.kind === 'player') {
+    return { kind: 'remote', content: embedFrame({ ...shared, src: remote.src, allow: PLAYER_ALLOW, allowFullScreen: true }, ratio ?? '16/9') };
+  }
+  return { kind: 'remote', content: embedFrame({ ...shared, src: url, sandbox: PAGE_SANDBOX }, ratio ?? '16/9') };
+}
+
+function transformEmbed(node: ContainerDirective | LeafDirective, file: VFile, prepared: Map<string, Element>) {
   const { src, title, ratio } = node.attributes ?? {};
   if (!src) file.fail('embed needs a src attribute', node);
-  const url = resolvePostAsset(src, file);
-  const remote = /^https?:/.test(url);
-  const frame = embedFrame(url, title ?? undefined, ratio ?? (remote ? '16/9' : undefined));
-  const props = { className: ['embed'], dataEmbed: remote ? 'remote' : 'local' };
+  const ready = prepared.get(src);
+  const { kind, content } = ready
+    ? { kind: ready.tagName === 'a' ? 'link' : 'post', content: ready }
+    : embedContent(src, title ?? undefined, ratio ?? undefined, file);
+  const props = { className: ['embed'], dataEmbed: kind };
   if (node.type === 'leafDirective') {
-    asHast(node, 'figure', props, [frame]);
+    asHast(node, 'figure', props, [content]);
     return;
   }
   node.data = { hName: 'figure', hProperties: props };
   node.children = [
-    { type: 'paragraph', data: { hName: 'div', hChildren: [frame] }, children: [] },
+    { type: 'paragraph', data: { hName: 'div', hChildren: [content] }, children: [] },
     { type: 'paragraph', data: { hName: 'figcaption' }, children: captionChildren(node) as PhrasingContent[] },
   ];
 }
 
-function transformBookmark(node: LeafDirective, file: VFile) {
-  const href = node.attributes?.href;
-  if (!href) file.fail('bookmark needs an href attribute', node);
+function bookmarkElement(href: string, icon: string | null): Element {
   const url = new URL(href);
   const host = url.hostname.replace(/^www\./, '');
   const path = decodeURI(url.pathname + url.search).replace(/\/$/, '');
-  asHast(node, 'a', { className: ['bookmark'], href, rel: ['noopener'], target: '_blank', dataBookmark: '' }, [
-    h('span', { className: ['bookmark-mark'], ariaHidden: 'true' }, host.charAt(0).toUpperCase()),
+  const mark = icon
+    ? h('img', { className: ['bookmark-mark'], src: icon, alt: '', width: 40, height: 40 })
+    : h('span', { className: ['bookmark-mark'], ariaHidden: 'true' }, host.charAt(0).toUpperCase());
+  return h('a', { className: ['bookmark'], href, rel: ['noopener'], target: '_blank', dataBookmark: '' }, [
+    mark,
     h('span', { className: ['bookmark-text'] }, [
       h('span', { className: ['bookmark-host'] }, host),
       ...(path ? [h('span', { className: ['bookmark-path'] }, path)] : []),
     ]),
     arrowIcon,
   ]);
+}
+
+function transformBookmark(node: LeafDirective, file: VFile, icon: string | null) {
+  const href = node.attributes?.href;
+  if (!href) file.fail('bookmark needs an href attribute', node);
+  const { properties, children } = bookmarkElement(href, icon);
+  asHast(node, 'a', properties, children as Element[]);
+}
+
+/**
+ * Embeds that need the network before they can be drawn: X posts. A post X
+ * no longer serves is shown as a link card to it.
+ */
+async function prepareEmbeds(tree: Root): Promise<Map<string, Element>> {
+  const sources = new Set<string>();
+  visit(tree, (node) => {
+    if ((node.type !== 'leafDirective' && node.type !== 'containerDirective') || node.name !== 'embed') return;
+    const src = node.attributes?.src;
+    if (src && /^https?:/.test(src) && resolveRemoteEmbed(src).kind === 'post') sources.add(src);
+  });
+  const prepared = new Map<string, Element>();
+  await Promise.all([...sources].map(async (src) => {
+    const remote = resolveRemoteEmbed(src);
+    if (remote.kind !== 'post') return;
+    const post = await loadXPost(remote.id);
+    prepared.set(src, post ? xPostElement(post) : bookmarkElement(src, await siteFavicon(src)));
+  }));
+  return prepared;
 }
 
 function transformVideo(node: LeafDirective, file: VFile) {
@@ -131,16 +182,26 @@ function groupBookmarks(parent: Parent) {
 }
 
 export function remarkBlogDirectives() {
-  return (tree: Root, file: VFile) => {
+  return async (tree: Root, file: VFile) => {
+    const hrefs = new Set<string>();
+    visit(tree, (node) => {
+      if (node.type === 'leafDirective' && node.name === 'bookmark' && typeof node.attributes?.href === 'string') hrefs.add(node.attributes.href);
+    });
+    const icons = new Map<string, string | null>();
+    const [prepared] = await Promise.all([
+      prepareEmbeds(tree),
+      ...[...hrefs].map(async (href) => icons.set(href, await siteFavicon(href))),
+    ]);
+
     visit(tree, (node, index, parent) => {
       if (node.type !== 'containerDirective' && node.type !== 'leafDirective' && node.type !== 'textDirective') return;
       const key = `${node.type}:${node.name}`;
       switch (key) {
         case 'leafDirective:embed':
         case 'containerDirective:embed':
-          return transformEmbed(node as LeafDirective | ContainerDirective, file);
+          return transformEmbed(node as LeafDirective | ContainerDirective, file, prepared);
         case 'leafDirective:bookmark':
-          return transformBookmark(node as LeafDirective, file);
+          return transformBookmark(node as LeafDirective, file, icons.get(String(node.attributes?.href)) ?? null);
         case 'leafDirective:video':
           return transformVideo(node as LeafDirective, file);
         case 'containerDirective:callout':

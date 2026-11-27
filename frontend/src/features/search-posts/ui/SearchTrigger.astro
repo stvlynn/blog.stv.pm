@@ -9,44 +9,26 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<button type="button" class="trigger material-face" aria-label={t(locale, 'search.open')} aria-keyshortcuts="Meta+K" data-search-open>
-  <Icon name="Search" size={15} />
-  <kbd>{t(locale, 'search.shortcut')}</kbd>
+<button type="button" class="trigger" aria-label={t(locale, 'search.open')} title={t(locale, 'search.open')} aria-keyshortcuts="Meta+K Control+K /" data-search-open>
+  <Icon name="Search" size={17} />
 </button>
 
 <style>
+  @reference "../../../app/styles/global.css";
   .trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 36px;
-    padding-inline: 12px 6px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     border-radius: 9999px;
     color: var(--muted-foreground);
-    transition: color var(--duration-toggle) var(--ease-out);
+    transition: background-color var(--duration-press) var(--ease-out);
+    @apply pressable;
   }
-  .trigger:hover {
-    color: var(--foreground);
-  }
-  kbd {
-    display: inline-grid;
-    place-items: center;
-    height: 24px;
-    padding-inline: 7px;
-    border-radius: 9999px;
-    background: var(--well-face);
-    box-shadow: var(--well-shadow);
-    font: 500 11px/1 var(--font-stack-mono);
-    letter-spacing: 0.04em;
-  }
-  @media (max-width: 720px) {
-    .trigger {
-      width: 36px;
-      padding: 0;
-      justify-content: center;
-    }
-    kbd {
-      display: none;
+  @media (hover: hover) {
+    .trigger:hover {
+      background-color: var(--flat-face);
+      color: var(--foreground);
     }
   }
 </style>

@@ -1,7 +1,6 @@
 ---
 import type { Post } from '@entities/post';
-import type { Locale } from '@shared/i18n';
-import { HeroStage } from '@widgets/hero-stage';
+import { t, type Locale } from '@shared/i18n';
 import { TopicBar } from '@widgets/topic-bar';
 import { PostGrid } from '@widgets/post-grid';
 
@@ -13,16 +12,8 @@ interface Props {
 const { locale, posts } = Astro.props;
 ---
 
-<HeroStage locale={locale} />
-<section class="posts page-column">
+<section class="post-index page-column">
+  <h1 class="visually-hidden">{t(locale, 'home.tagline')}</h1>
   <TopicBar posts={posts} locale={locale} />
   <PostGrid posts={posts} locale={locale} featureFirst />
 </section>
-
-<style>
-  .posts {
-    display: grid;
-    gap: 28px;
-    margin-top: clamp(48px, 7vw, 88px);
-  }
-</style>

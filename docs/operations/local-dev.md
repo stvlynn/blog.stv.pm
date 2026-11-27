@@ -9,6 +9,8 @@ make install
 make dev           # http://localhost:4321 (Chinese) and /en/ (English)
 ```
 
+`make dev` installs frontend dependencies when `frontend/node_modules/.bin/astro` is missing. It then stops a dev server already running for this repo, including whatever is listening on port 4321, and starts a new one.
+
 The dev server reads `../content` (allowed in `astro.config.ts` → `vite.server.fs.allow`) and serves embedded HTML and video from `/posts/<slug>/<file>` through the `post-assets` integration.
 
 ## Writing a post
@@ -30,6 +32,7 @@ The first build optimizes every image (a few minutes); later builds reuse `front
 
 ## Common issues
 
+- **A change to a markdown plugin does not show up** — rendered bodies are cached. Delete `frontend/.astro/data-store.json` and `frontend/node_modules/.astro/data-store.json`, then restart.
 - **Images return 500 in dev** — the file is outside `vite.server.fs.allow`; content must stay under `content/`.
 - **`Cannot apply unknown utility class`** — a component `<style>` uses `@apply` without `@reference` to `app/styles/global.css`.
 - **A module `astro` needs at runtime is not found during build** (`cookie`, `clsx`) — pnpm does not hoist Astro's own dependencies into the prerender bundle's reach, so they are direct dependencies of `frontend/package.json`.

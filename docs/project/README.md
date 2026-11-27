@@ -15,7 +15,7 @@ Steven Lynn's personal blog, served at <https://blog.stv.pm>.
 ## What it is not
 
 - No backend, database or user accounts. The `backend/` and `deploy/` folders are untouched template scaffolding.
-- No comments, analytics or third-party scripts.
+- Comments live in GitHub Discussions through giscus, loaded only when a reader scrolls to them. No analytics.
 
 ## Technology stack
 

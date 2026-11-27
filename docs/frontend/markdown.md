@@ -36,7 +36,30 @@ Caption, with **markdown**.
 :::
 ```
 
-Same-origin documents are scaled to fit the column (a demo designed on a 920px stage keeps its layout) and grow to their content's height. Remote pages work too: `::embed{src="https://…" ratio="16/9"}`.
+Same-origin documents are scaled to fit the column (a demo designed on a 920px stage keeps its layout) and grow to their content's height.
+
+## Embedded links
+
+`::embed` with a remote URL embeds what the link points to. The same link in `::bookmark` stays a link card.
+
+```md
+::embed{src="https://x.com/<user>/status/<id>"}
+::embed{src="https://www.youtube.com/watch?v=<id>"}
+::embed{src="https://example.com/demo" ratio="4/3"}
+```
+
+| Link | Renders |
+| --- | --- |
+| X post (`x.com`, `twitter.com`) | the post as static markup: author, text, images, the post it quotes. A video is its poster and plays on X. |
+| YouTube, Bilibili, Vimeo video | the provider's player in a lazy iframe; YouTube through `youtube-nocookie.com`, Vimeo with `dnt=1` |
+| any other page | a lazy, sandboxed iframe at 16:9 unless `ratio` is set |
+
+Rules the pipeline follows (`embed-providers.ts`, `x-post.ts`):
+
+- **No third-party script.** Nothing from the provider loads until a player iframe scrolls into view; an X post loads nothing from X at all.
+- **X posts are fetched once, at build time.** The post is stored in `frontend/embeds/x/<id>.json` and its images in `frontend/public/embeds/x/`; commit both. Delete the JSON to fetch the post again.
+- **A post X no longer serves** (deleted, protected, or X unreachable with no stored copy) renders as a link card, and the build prints a warning.
+- **To add a provider**, map its URLs to a player URL in `embed-providers.ts`. Only add providers whose player is made to be framed.
 
 Inline HTML can be embedded without a file:
 
@@ -52,7 +75,9 @@ A raw `<iframe>` in markdown is passed through unchanged.
 
 | Syntax | Renders |
 | --- | --- |
-| `::bookmark{href="https://…"}` | link card; consecutive cards form a grid |
+| `::bookmark{href="https://…"}` | link card with the site's favicon; consecutive cards form a grid |
+
+The favicon is fetched from the linked site at build time and cached in `frontend/public/favicons/`. Delete a file there to fetch it again. A site that has no icon shows its initial instead.
 | `::video{src="./clip.mov"}` | native video |
 | `:::callout{icon="🔥"}` … `:::` | aside |
 | `::::columns` / `:::column{ratio="50"}` … `:::` / `::::` | side-by-side blocks |

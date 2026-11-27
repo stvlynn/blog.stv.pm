@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { topicMessage, topicPath, type Topic } from '@entities/topic';
+import { BackLink } from '@features/go-back';
 import { formatDate, isoDate, localizePath, t, type Locale } from '@shared/i18n';
 
 interface Props {
@@ -15,7 +16,6 @@ interface Props {
     minutes: number;
     topics: Topic[];
     cover: ImageMetadata;
-    icon?: string;
     bodyLocale: Locale;
   };
 }
@@ -23,24 +23,9 @@ interface Props {
 const { locale, title, summary, post } = Astro.props;
 ---
 
-<header class:list={['header', { plain: !post }]}>
-  {
-    post && (
-      <div class="cover" data-material="raised">
-        <Image
-          src={post.cover}
-          alt=""
-          widths={[800, 1280, 1920, 2560]}
-          sizes="(min-width: 1240px) 1240px, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          transition:name={`cover-${post.id}`}
-        />
-      </div>
-    )
-  }
+<header class="header">
   <div class="text">
-    {post?.icon && <span class="icon" aria-hidden="true">{post.icon}</span>}
+    {post && <BackLink locale={locale} />}
     <h1 class="title">{title}</h1>
     <p class="summary">{summary}</p>
     {
@@ -52,7 +37,7 @@ const { locale, title, summary, post } = Astro.props;
           <ul class="topics">
             {post.topics.map((topic) => (
               <li>
-                <a href={localizePath(locale, topicPath(topic))} class="material-face">{t(locale, topicMessage(topic))}</a>
+                <a href={localizePath(locale, topicPath(topic))}>{t(locale, topicMessage(topic))}</a>
               </li>
             ))}
           </ul>
@@ -60,50 +45,34 @@ const { locale, title, summary, post } = Astro.props;
       )
     }
   </div>
+  {
+    post && (
+      <div class="cover">
+        <Image
+          src={post.cover}
+          alt=""
+          widths={[800, 1280, 1920, 2400]}
+          sizes="(min-width: 1120px) 1040px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          transition:name={`cover-${post.id}`}
+        />
+      </div>
+    )
+  }
 </header>
 
 <style>
   @reference "../../../app/styles/global.css";
   .header {
-    max-width: var(--page-max);
-    margin-inline: auto;
     padding-inline: var(--gutter);
-    padding-top: 8px;
-  }
-  .cover {
-    border-radius: 40px;
-    padding: var(--panel-inset);
-    @apply material-panel;
-  }
-  .cover :global(img) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 21 / 9;
-    max-height: 62vh;
-    object-fit: cover;
-    border-radius: calc(40px - var(--panel-inset));
-    outline: 1px solid var(--image-outline);
-    outline-offset: -1px;
   }
   .text {
     max-width: var(--measure);
-    margin: clamp(36px, 6vw, 64px) auto 0;
-    animation: lift 700ms var(--ease-out) 120ms both;
+    margin: clamp(32px, 6vw, 80px) auto 0;
   }
-  .plain .text {
-    margin-top: clamp(48px, 9vw, 112px);
-  }
-  @keyframes lift {
-    from {
-      opacity: 0;
-      translate: 0 16px;
-    }
-  }
-  .icon {
-    display: block;
-    margin-bottom: 14px;
-    font-size: 34px;
-    line-height: 1;
+  .text :global(.back) + .title {
+    margin-top: 16px;
   }
   .title {
     font-family: var(--font-stack-display);
@@ -113,8 +82,11 @@ const { locale, title, summary, post } = Astro.props;
     letter-spacing: -0.025em;
     font-variation-settings: 'opsz' 144, 'SOFT' 40;
   }
+  :global(:lang(zh)) .title {
+    letter-spacing: 0;
+  }
   .summary {
-    margin-top: 18px;
+    margin-top: 20px;
     font-size: clamp(16.5px, 1.6vw, 19px);
     line-height: 1.65;
     color: var(--muted-foreground);
@@ -125,8 +97,6 @@ const { locale, title, summary, post } = Astro.props;
     align-items: center;
     gap: 8px 18px;
     margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
     font-size: 13px;
     color: var(--muted-foreground);
   }
@@ -144,14 +114,30 @@ const { locale, title, summary, post } = Astro.props;
     border-radius: 9999px;
     font-size: 12.5px;
     color: var(--foreground);
+    @apply material-face pressable;
+  }
+  /* The cover is a picture, not a surface: no material, only its outline. */
+  .cover {
+    max-width: 1040px;
+    margin: clamp(32px, 5vw, 56px) auto 0;
+    overflow: hidden;
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+    @apply rounded-continuous-tile;
+  }
+  .cover :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 68vh;
+    object-fit: cover;
   }
   @media (max-width: 720px) {
     .cover {
-      border-radius: 28px;
+      @apply rounded-continuous-[20px];
     }
     .cover :global(img) {
       aspect-ratio: 16 / 10;
-      border-radius: var(--radius-panel-inner);
     }
     .topics {
       margin-inline-start: 0;

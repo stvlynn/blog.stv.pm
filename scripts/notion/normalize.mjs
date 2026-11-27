@@ -87,7 +87,7 @@ function transformProse(text, ctx) {
     const [, tag, rawSource, inner = ''] = m;
     const label = inner.trim();
     const source = resolveSource(rawSource, ctx.manifest, ctx.slug);
-    if (tag === 'bookmark' || (tag === 'embed' && /^https?:/.test(source))) {
+    if (tag === 'bookmark') {
       out += `::bookmark{href=${attr(source)}}`;
     } else if (tag === 'video') {
       out += `::video{src=${attr(source)}}`;

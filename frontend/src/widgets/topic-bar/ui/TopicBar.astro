@@ -1,6 +1,7 @@
 ---
 import { withTopic, type Post } from '@entities/post';
 import { topicMessage, topicPath, topicSlugs, type Topic } from '@entities/topic';
+import { Icon } from '@shared/ui';
 import { localizePath, t, type Locale } from '@shared/i18n';
 
 interface Props {
@@ -9,87 +10,232 @@ interface Props {
   active?: Topic;
 }
 
+/**
+ * How many of the busiest topics sit in the bar itself; the rest are in the
+ * menu. `wide` are dropped first as the window narrows, then `narrow`.
+ */
+const IN_BAR = { narrow: 2, wide: 5 };
+
 const { posts, locale, active } = Astro.props;
-const items = [
-  { href: localizePath(locale, '/'), label: t(locale, 'topics.all'), count: posts.length, current: active === undefined },
-  ...topicSlugs
-    .map((topic) => ({ topic, count: withTopic(posts, topic).length }))
-    .filter(({ count }) => count > 0)
-    .sort((a, b) => b.count - a.count)
-    .map(({ topic, count }) => ({ href: localizePath(locale, topicPath(topic)), label: t(locale, topicMessage(topic)), count, current: topic === active })),
-];
+const topics = topicSlugs
+  .map((topic) => ({ topic, count: withTopic(posts, topic).length }))
+  .filter(({ count }) => count > 0)
+  .sort((a, b) => b.count - a.count)
+  .map(({ topic, count }, rank) => ({
+    topic,
+    count,
+    href: localizePath(locale, topicPath(topic)),
+    label: t(locale, topicMessage(topic)),
+    current: topic === active,
+    tier: rank < IN_BAR.narrow ? 'narrow' : rank < IN_BAR.wide ? 'wide' : 'menu',
+  }));
+const held = topics.find(({ current }) => current);
 ---
 
-<nav class="bar" aria-label={t(locale, 'topics.label')} data-topic-bar>
+<nav class="topics" aria-label={t(locale, 'topics.label')} data-topic-bar>
   <ul class="track">
+    <li>
+      <a class="item" href={localizePath(locale, '/')} aria-current={active === undefined ? 'page' : undefined} data-astro-history="replace">
+        {active === undefined && <span class="thumb" transition:name="topic-thumb" />}
+        <span class="label">{t(locale, 'topics.all')}</span>
+      </a>
+    </li>
     {
-      items.map(({ href, label, count, current }) => (
-        <li>
-          <a class="chip" href={href} aria-current={current ? 'page' : undefined} data-astro-history="replace">
-            {current && <span class="thumb material-thumb" transition:name="topic-thumb" />}
-            <span class="label">{label}</span>
-            <span class="count tabular">{count}</span>
-          </a>
-        </li>
-      ))
+      topics
+        .filter(({ tier }) => tier !== 'menu')
+        .map(({ href, label, current, tier }) => (
+          <li data-tier={tier}>
+            <a class="item" href={href} aria-current={current ? 'page' : undefined} data-astro-history="replace">
+              {current && <span class="thumb" transition:name="topic-thumb" />}
+              <span class="label">{label}</span>
+            </a>
+          </li>
+        ))
     }
+    <!-- The last tab opens the menu, and stands for the chosen topic whenever that topic is not in the bar. -->
+    <li data-holds={held?.tier}>
+      <button type="button" class="item more" popovertarget="topic-menu" data-topic-more>
+        {held && <span class="thumb" transition:name="topic-thumb" />}
+        {held && <span class="label held">{held.label}</span>}
+        <span class="label rest">{t(locale, 'topics.more')}</span>
+        <Icon name="ChevronDown" size={14} class="chevron" />
+      </button>
+    </li>
   </ul>
+
+  <div class="menu" id="topic-menu" popover data-material="raised" data-topic-menu>
+    <ul>
+      {
+        topics.map(({ href, label, count, current }) => (
+          <li>
+            <a href={href} aria-current={current ? 'page' : undefined} data-astro-history="replace">
+              <span>{label}</span>
+              {current && <Icon name="Check" size={14} />}
+              <span class="count tabular">{count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </nav>
 
 <style>
   @reference "../../../app/styles/global.css";
-  .bar {
-    position: relative;
-    margin-inline: calc(var(--gutter) * -1);
-    mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
-  }
+  /*
+   * Underline tabs: plain words on a hairline, the chosen one in ink with a
+   * rule under it. The header above is the page's one capsule, so this row
+   * has no container of its own.
+   */
   .track {
     display: flex;
-    gap: 2px;
-    width: max-content;
-    max-width: none;
-    padding: 4px;
-    margin-inline: var(--gutter);
-    border-radius: 9999px;
-    @apply material-well;
+    gap: clamp(20px, 2.4vw, 32px);
+    border-bottom: 1px solid var(--border);
   }
-  .bar {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .bar::-webkit-scrollbar {
-    display: none;
-  }
-  .chip {
+  .item {
     position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: 9999px;
-    font-size: 13.5px;
-    line-height: 32px;
+    display: grid;
+    grid-auto-flow: column;
+    place-items: center;
+    place-content: center;
+    gap: 4px;
+    height: 44px;
+    font-size: 14px;
+    font-weight: 500;
     white-space: nowrap;
     color: var(--muted-foreground);
-    transition: color var(--duration-toggle) var(--ease-out);
+    transition: color var(--duration-press) var(--ease-out);
   }
-  .chip:hover,
-  .chip[aria-current='page'] {
+  .item:hover,
+  .item[aria-current='page'] {
     color: var(--foreground);
   }
+  /* The rule sits on the hairline and covers it. */
   .thumb {
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
+    inset: auto 0 -1px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: var(--foreground);
   }
-  .label,
-  .count {
+  .label {
     position: relative;
   }
+  .more :global(.chevron) {
+    position: relative;
+    transition: rotate var(--duration-toggle) var(--ease-spring);
+  }
+  .topics:has(.menu:popover-open) .more :global(.chevron) {
+    rotate: 180deg;
+  }
+
+  /* The last tab reads "More" until it holds the chosen topic. */
+  .more .held,
+  .more .thumb {
+    display: none;
+  }
+  [data-holds='menu'] .held,
+  [data-holds='menu'] .thumb {
+    display: block;
+  }
+  [data-holds='menu'] .rest {
+    display: none;
+  }
+  [data-holds='menu'] .more {
+    color: var(--foreground);
+  }
+
+  /* The window narrows: topics leave the bar, and the last tab holds the chosen one. */
+  @media (max-width: 860px) {
+    [data-tier='wide'] {
+      display: none;
+    }
+    [data-holds='wide'] .held,
+    [data-holds='wide'] .thumb {
+      display: block;
+    }
+    [data-holds='wide'] .rest {
+      display: none;
+    }
+    [data-holds='wide'] .more {
+      color: var(--foreground);
+    }
+  }
+  @media (max-width: 520px) {
+    [data-tier='narrow'] {
+      display: none;
+    }
+    [data-holds='narrow'] .held,
+    [data-holds='narrow'] .thumb {
+      display: block;
+    }
+    [data-holds='narrow'] .rest {
+      display: none;
+    }
+    [data-holds='narrow'] .more {
+      color: var(--foreground);
+    }
+  }
+
+  /* The menu: a raised popup of 14px with a 4px inset, so its rows are 10px. */
+  .menu {
+    --menu-width: min(400px, 100vw - 2 * var(--gutter));
+    position: fixed;
+    inset: auto;
+    top: var(--anchor-bottom, 0);
+    left: clamp(var(--gutter), var(--anchor-right, 0px) - var(--menu-width), 100vw - var(--menu-width) - var(--gutter));
+    width: var(--menu-width);
+    margin: 4px 0 0;
+    padding: var(--popup-inset);
+    transform-origin: top center;
+    transition:
+      opacity var(--duration-popup-exit) var(--ease-out),
+      scale var(--duration-popup-exit) var(--ease-out),
+      display var(--duration-popup-exit) allow-discrete,
+      overlay var(--duration-popup-exit) allow-discrete;
+    opacity: 0;
+    scale: 0.98;
+    @apply material-panel rounded-continuous-popup;
+  }
+  .menu:popover-open {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--duration-popup);
+    transition-timing-function: var(--ease-spring);
+  }
+  @starting-style {
+    .menu:popover-open {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  .menu ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 2px;
+  }
+  .menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding-inline: 10px;
+    font-size: 14px;
+    color: var(--muted-foreground);
+    transition: background-color var(--duration-press) var(--ease-out);
+    @apply rounded-continuous-popup-inner;
+  }
+  .menu a:hover {
+    background-color: var(--flat-face);
+    color: var(--foreground);
+  }
+  .menu a[aria-current='page'] {
+    color: var(--foreground);
+    font-weight: 500;
+  }
   .count {
-    font-family: var(--font-stack-mono);
-    font-size: 10.5px;
+    margin-inline-start: auto;
+    font-size: 12px;
     color: var(--faint);
   }
 </style>
@@ -97,11 +243,24 @@ const items = [
 <script>
   import { onPageLoad } from '@shared/lib';
 
-  // Keep the chosen topic in view when the bar overflows.
   onPageLoad(() => {
-    const bar = document.querySelector<HTMLElement>('[data-topic-bar]');
-    const current = bar?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!bar || !current) return;
-    bar.scrollLeft = current.offsetLeft - bar.clientWidth / 2 + current.clientWidth / 2;
+    const menu = document.querySelector<HTMLElement>('[data-topic-menu]');
+    const trigger = document.querySelector<HTMLElement>('[data-topic-more]');
+    if (!menu || !trigger) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const close = () => menu.matches(':popover-open') && menu.hidePopover();
+
+    // The menu opens in the top layer; hang it from the tab that opened it.
+    menu.addEventListener('beforetoggle', (event) => {
+      if ((event as ToggleEvent).newState !== 'open') return;
+      const rect = trigger.getBoundingClientRect();
+      menu.style.setProperty('--anchor-bottom', `${rect.bottom}px`);
+      menu.style.setProperty('--anchor-right', `${rect.right}px`);
+    }, { signal });
+    addEventListener('scroll', close, { passive: true, signal });
+    addEventListener('resize', close, { signal });
+    document.addEventListener('astro:before-preparation', close, { signal });
+    return () => controller.abort();
   });
 </script>

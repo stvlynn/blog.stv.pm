@@ -1,0 +1,42 @@
+{
+  "id": "2119698589849161814",
+  "url": "https://x.com/Stv_Lynn/status/2119698589849161814",
+  "lang": "zh",
+  "createdAt": "2026-11-09T07:48:20.000Z",
+  "author": {
+    "name": "Steven Lynn",
+    "handle": "Stv_Lynn",
+    "avatar": "/embeds/x/avatar-1329449687062032385.webp"
+  },
+  "text": [
+    {
+      "text": "我觉得这是一件可以想象的事\n\n现在我们可以有一个基础假设：人人都有一个趁手可用的 personal agent，随着 deepseek flash 系列的模型普及，这点并不难\n\n那么，开发者可以不再为端到端的效果负责，只需要交付原子化的标准件，用户根据自己的实际需求让自己的 agent 去组装和客制化"
+    }
+  ],
+  "media": [],
+  "quoted": {
+    "id": "2119687669366276474",
+    "url": "https://x.com/Stv_Lynn/status/2119687669366276474",
+    "lang": "zh",
+    "createdAt": "2026-11-09T07:04:56.000Z",
+    "author": {
+      "name": "Steven Lynn",
+      "handle": "Stv_Lynn",
+      "avatar": "/embeds/x/avatar-1329449687062032385.webp"
+    },
+    "text": [
+      {
+        "text": "Arion 语音输入法 0.1.4 版本更新了一个小功能\n\n点击反馈的时候，会给到你一个 prompt，粘贴到你的 codex、workbuddy 里\n\n它会帮你缩小问题范围，定位和脱敏日志，然后帮助你在 GitHub 创建 Issue\n\n如果检测到你正在使用旗舰模型，会推荐你直接克隆代码开始修复和提交 PR\n\n用户就是最懂需求的开发者"
+      }
+    ],
+    "media": [
+      {
+        "src": "/embeds/x/2119687669366276474-1.webp",
+        "width": 1120,
+        "height": 735,
+        "alt": "",
+        "video": true
+      }
+    ]
+  }
+}

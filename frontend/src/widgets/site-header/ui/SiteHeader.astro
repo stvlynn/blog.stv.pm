@@ -1,9 +1,8 @@
 ---
 import { getInfoPages, infoPagePath } from '@entities/info-page';
-import { ThemeSwitch } from '@features/switch-theme';
 import { LocaleSwitch } from '@features/switch-locale';
 import { SearchTrigger } from '@features/search-posts';
-import { Icon } from '@shared/ui';
+import { Icon, Signature } from '@shared/ui';
 import { localizePath, stripLocale, t, type Locale } from '@shared/i18n';
 import { site } from '@shared/config';
 
@@ -21,21 +20,23 @@ const nav = [
 ---
 
 <header class="header" transition:name="site-header">
-  <div class="bar">
+  <div class="bar" data-material="raised">
     <a class="brand" href={localizePath(locale, '/')} aria-current={current === '/' ? 'page' : undefined}>
-      <span class="mark" aria-hidden="true"></span>
-      <span class="name">{site.author}</span>
+      <!-- Kept across navigations, so the signature is written once per visit. -->
+      <span class="sign" transition:persist="brand-signature">
+        <Signature label={site.author} id="brand-signature" play="load" />
+      </span>
     </a>
 
     <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
       <ul class="links">
         {
           nav.map(({ path, label }) => {
-            const active = current === path || (path === '/archive/' && current.startsWith('/topics/'));
+            const active = current === path;
             return (
               <li>
                 <a href={localizePath(locale, path)} aria-current={active ? 'page' : undefined}>
-                  {active && <span class="pill" transition:name="nav-pill" />}
+                  {active && <span class="thumb" transition:name="nav-thumb" />}
                   <span class="label">{label}</span>
                 </a>
               </li>
@@ -43,15 +44,12 @@ const nav = [
           })
         }
       </ul>
-      <div class="switches">
-        <LocaleSwitch locale={locale} />
-        <ThemeSwitch locale={locale} />
-      </div>
+      <LocaleSwitch locale={locale} />
     </nav>
 
     <div class="tools">
       <SearchTrigger locale={locale} />
-      <button type="button" class="menu material-face" popovertarget="site-menu" aria-label={t(locale, 'nav.primary')}>
+      <button type="button" class="menu" popovertarget="site-menu" aria-label={t(locale, 'nav.primary')}>
         <Icon name="Menu" size={17} />
       </button>
     </div>
@@ -60,62 +58,55 @@ const nav = [
 
 <style>
   @reference "../../../app/styles/global.css";
+  /*
+   * The header is the one piece of chrome that floats, so it is the one
+   * raised layer on the page. It is a single capsule: nothing inside it has
+   * a container of its own, and the only shape within is the thumb under the
+   * current page's link.
+   */
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
+    display: grid;
+    place-items: center;
     height: var(--header-height);
-    background: color-mix(in oklab, var(--background) 94%, transparent);
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--duration-toggle) var(--ease-out);
-  }
-  :global(html[data-scrolled]) .header {
-    border-bottom-color: var(--border);
+    padding-inline: var(--gutter);
+    pointer-events: none;
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 16px;
-    max-width: var(--page-max);
-    height: 100%;
-    margin-inline: auto;
-    padding-inline: var(--gutter);
+    gap: 4px;
+    max-width: 100%;
+    height: var(--header-bar);
+    padding: 7px;
+    border-radius: 9999px;
+    pointer-events: auto;
+    @apply material-panel;
+    box-shadow:
+      inset 0 1px 0 var(--panel-highlight),
+      var(--shadow-3);
   }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-stack-display);
-    font-size: 19px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    font-variation-settings: 'opsz' 36, 'SOFT' 50;
+    display: grid;
+    place-items: center;
+    height: 42px;
+    padding-inline: 14px 10px;
+    border-radius: 9999px;
+    @apply pressable;
   }
-  /* A sun disc with a sliver of shade: the Sunbeam mark, drawn in CSS. */
-  .mark {
-    position: relative;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, var(--yellow-300), var(--yellow-500) 60%, var(--yellow-700));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 2px rgb(110 70 0 / 0.25);
-    transition: rotate 600ms var(--ease-spring);
+  .sign {
+    display: block;
+    height: 34px;
   }
-  .mark::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: linear-gradient(115deg, transparent 58%, rgb(20 18 14 / 0.18) 58%);
-  }
-  .brand:hover .mark {
-    rotate: 120deg;
+  .sign :global(svg) {
+    height: 100%;
   }
   .nav {
     display: flex;
     align-items: center;
-    gap: 16px;
-    flex: 1;
+    gap: 4px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -128,18 +119,19 @@ const nav = [
   .links {
     display: flex;
     gap: 2px;
-    margin-inline: auto;
   }
   .links a {
     position: relative;
-    display: inline-grid;
+    display: grid;
     place-items: center;
-    height: 34px;
+    height: 40px;
     padding-inline: 14px;
     border-radius: 9999px;
     font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
     color: var(--muted-foreground);
-    transition: color var(--duration-toggle) var(--ease-out);
+    @apply pressable;
   }
   .links a:hover,
   .links a[aria-current='page'] {
@@ -148,31 +140,30 @@ const nav = [
   .label {
     position: relative;
   }
-  .pill {
+  .thumb {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: var(--flat-face);
-  }
-  .switches {
-    display: flex;
-    gap: 8px;
+    @apply material-thumb;
   }
   .tools {
     display: flex;
     align-items: center;
-    gap: 8px;
   }
   .menu {
     display: none;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 9999px;
     color: var(--muted-foreground);
+    @apply pressable;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 760px) {
+    .bar {
+      width: 100%;
+    }
     .tools {
       margin-inline-start: auto;
     }
@@ -187,13 +178,16 @@ const nav = [
       inset: calc(var(--header-height) - 4px) var(--gutter) auto auto;
       flex-direction: column;
       align-items: stretch;
-      gap: 12px;
-      width: min(280px, calc(100vw - 2 * var(--gutter)));
+      gap: 0;
+      width: min(240px, calc(100vw - 2 * var(--gutter)));
       padding: var(--panel-inset);
-      border-radius: var(--radius-panel);
       transform-origin: top right;
-      transition: opacity var(--duration-popup) var(--ease-spring), scale var(--duration-popup) var(--ease-spring), display var(--duration-popup) allow-discrete, overlay var(--duration-popup) allow-discrete;
-      @apply material-panel;
+      transition:
+        opacity var(--duration-popup) var(--ease-spring),
+        scale var(--duration-popup) var(--ease-spring),
+        display var(--duration-popup) allow-discrete,
+        overlay var(--duration-popup) allow-discrete;
+      @apply material-panel rounded-continuous-panel;
     }
     @starting-style {
       .nav:popover-open {
@@ -203,17 +197,24 @@ const nav = [
     }
     .links {
       flex-direction: column;
-      margin: 0;
     }
     .links a {
       justify-items: start;
-      height: 42px;
-      border-radius: var(--radius-panel-inner);
+      height: 44px;
+      padding-inline: 16px;
       font-size: 15px;
+      @apply rounded-continuous-panel-inner;
     }
-    .switches {
-      justify-content: space-between;
-      padding: 4px;
+    .thumb {
+      @apply rounded-continuous-panel-inner;
+    }
+    .nav :global(.locales a) {
+      justify-items: start;
+      width: 100%;
+      height: 44px;
+      padding-inline: 16px;
+      font-size: 15px;
+      @apply rounded-continuous-panel-inner;
     }
   }
 </style>
@@ -222,16 +223,9 @@ const nav = [
   import { onPageLoad } from '@shared/lib';
 
   onPageLoad(() => {
-    const html = document.documentElement;
-    const update = () => html.toggleAttribute('data-scrolled', scrollY > 8);
-    update();
-    addEventListener('scroll', update, { passive: true });
     const menu = document.getElementById('site-menu');
     const closeMenu = () => menu?.matches(':popover-open') && menu.hidePopover();
     document.addEventListener('astro:before-preparation', closeMenu);
-    return () => {
-      removeEventListener('scroll', update);
-      document.removeEventListener('astro:before-preparation', closeMenu);
-    };
+    return () => document.removeEventListener('astro:before-preparation', closeMenu);
   });
 </script>

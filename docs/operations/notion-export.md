@@ -20,5 +20,5 @@ The posts came from the Notion database "Steven Lynn's Blog" through the Notion 
    LIST
    ```
 
-4. Run `make normalize`. It rewrites Notion tags (`<image>`, `<embed>`, `<bookmark>`, `<video>`, `<callout>`, `<columns>`, `<quote>`, colored spans) into the [markdown dialect](../frontend/markdown.md), resolves file references through `.notion-assets.tsv`, renames files with non-URL-safe names, and folds a gray caption paragraph into the media block above it. It is idempotent.
+4. Run `make normalize`. It rewrites Notion tags (`<image>`, `<embed>`, `<bookmark>`, `<video>`, `<callout>`, `<columns>`, `<quote>`, colored spans) into the [markdown dialect](../frontend/markdown.md), resolves file references through `.notion-assets.tsv`, renames files with non-URL-safe names, and folds a gray caption paragraph into the media block above it. A Notion embed of a remote link becomes `::embed`, a Notion bookmark becomes `::bookmark`. It is idempotent.
 5. `make check`.

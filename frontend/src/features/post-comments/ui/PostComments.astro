@@ -1,0 +1,119 @@
+---
+import { site } from '@shared/config';
+import { t, type Locale } from '@shared/i18n';
+import { giscusLanguage, giscusThemePath, type GiscusScheme } from '../model/giscus';
+
+interface Props {
+  locale: Locale;
+  /** Names the discussion. The same in every locale, so translations share one thread. */
+  term: string;
+}
+
+const { locale, term } = Astro.props;
+
+/*
+ * giscus fetches the theme from its own server, which cannot reach a dev
+ * server on localhost; in development it uses its stock themes instead.
+ */
+const theme = (scheme: GiscusScheme) => (import.meta.env.DEV ? scheme : new URL(giscusThemePath[scheme], Astro.site).href);
+---
+
+<section
+  class="comments"
+  aria-label={t(locale, 'comments.label')}
+  data-comments
+  data-repo={site.comments.repo}
+  data-repo-id={site.comments.repoId}
+  data-category={site.comments.category}
+  data-category-id={site.comments.categoryId}
+  data-term={term}
+  data-lang={giscusLanguage[locale]}
+  data-theme-light={theme('light')}
+  data-theme-dark={theme('dark')}
+>
+  <div class="giscus"></div>
+</section>
+
+<style>
+  .comments {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: clamp(56px, 8vw, 96px) auto 0;
+    padding: clamp(32px, 5vw, 48px) var(--gutter) 0;
+    /* The thread is tall once loaded; hold some room so the footer does not jump far. */
+    min-height: 240px;
+  }
+  .comments::before {
+    content: '';
+    display: block;
+    height: 1px;
+    margin-bottom: clamp(32px, 5vw, 48px);
+    background: var(--border);
+  }
+  /* The embedder and the iframe agree on the color scheme, which keeps the iframe transparent. */
+  .comments :global(.giscus-frame) {
+    width: 100%;
+    border: 0;
+    color-scheme: light;
+  }
+  :global(.dark) .comments :global(.giscus-frame) {
+    color-scheme: dark;
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+  import { GISCUS_ORIGIN } from '../model/giscus';
+
+  /** Start loading the thread this far before it scrolls into view. */
+  const LOAD_AHEAD = '800px';
+
+  const isDark = () => document.documentElement.classList.contains('dark');
+
+  onPageLoad(() => {
+    const section = document.querySelector<HTMLElement>('[data-comments]');
+    if (!section) return;
+    const data = section.dataset;
+    const theme = () => (isDark() ? data.themeDark! : data.themeLight!);
+
+    const load = () => {
+      const script = document.createElement('script');
+      script.src = `${GISCUS_ORIGIN}/client.js`;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      Object.assign(script.dataset, {
+        repo: data.repo,
+        repoId: data.repoId,
+        category: data.category,
+        categoryId: data.categoryId,
+        mapping: 'specific',
+        term: data.term,
+        strict: '1',
+        reactionsEnabled: '1',
+        emitMetadata: '0',
+        inputPosition: 'top',
+        theme: theme(),
+        lang: data.lang,
+      });
+      section.append(script);
+    };
+
+    const loader = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      loader.disconnect();
+      load();
+    }, { rootMargin: LOAD_AHEAD });
+    loader.observe(section);
+
+    // Follow the site's theme switch.
+    const themeWatcher = new MutationObserver(() => {
+      const frame = section.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, GISCUS_ORIGIN);
+    });
+    themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    return () => {
+      loader.disconnect();
+      themeWatcher.disconnect();
+    };
+  });
+</script>

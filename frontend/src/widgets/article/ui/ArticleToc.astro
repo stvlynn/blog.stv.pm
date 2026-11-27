@@ -16,9 +16,9 @@ const MIN_ENTRIES = 3;
   entries.length >= MIN_ENTRIES && (
     <nav class="toc" aria-label={t(locale, 'post.toc')} data-toc>
       <button type="button" class="pill material-panel" data-material="raised" popovertarget="toc-list" aria-label={t(locale, 'post.toc')}>
-        <svg class="ring" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="8" class="ring-track" />
-          <circle cx="10" cy="10" r="8" class="ring-value" pathLength="1" />
+        <svg class="dial" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" class="dial-track" />
+          <circle cx="10" cy="10" r="8" class="dial-value" pathLength="1" />
         </svg>
         <span class="pill-label" data-toc-current>{entries[0].text}</span>
       </button>
@@ -86,20 +86,20 @@ const MIN_ENTRIES = 3;
     border-radius: 2px;
     background: var(--border);
   }
-  .ring {
+  .dial {
     width: 18px;
     height: 18px;
     rotate: -90deg;
     flex: none;
   }
-  .ring circle {
+  .dial circle {
     fill: none;
     stroke-width: 2.5;
   }
-  .ring-track {
+  .dial-track {
     stroke: var(--border);
   }
-  .ring-value {
+  .dial-value {
     stroke: var(--foreground);
     stroke-dasharray: 1;
     stroke-dashoffset: calc(1 - var(--progress));
@@ -155,11 +155,10 @@ const MIN_ENTRIES = 3;
       max-height: 60dvh;
       overflow-y: auto;
       padding: 14px 16px 14px 20px;
-      border-radius: var(--radius-panel);
       translate: -50% 0;
       transition: opacity var(--duration-popup) var(--ease-spring), scale var(--duration-popup) var(--ease-spring), display var(--duration-popup) allow-discrete, overlay var(--duration-popup) allow-discrete;
       transform-origin: bottom center;
-      @apply material-panel;
+      @apply material-panel rounded-continuous-panel;
     }
     @starting-style {
       .list:popover-open {

@@ -34,7 +34,7 @@ notion: 4133fe3de6dc8112b4eec3235936f179
 
 现在我们可以直接立下一个新的基础假设，那就是<b>每个人的电脑上都有一个趁手可用的 personal Agent</b>。随着 DeepSeek Flash 系列这类轻量、高速又经济的模型普及，以及 workbuddy、豆包工作这种门槛极低的 personal agent 产品出现。这件事的门槛已经低到可以成为一个默认假设。
 
-::bookmark{href="https://x.com/Stv_Lynn/status/2119698589849161814?a=EvyfzNL2w2LH5xIkzWQ&s=20"}
+::embed{src="https://x.com/Stv_Lynn/status/2119698589849161814"}
 
 当“人人都有 personal Agent”成立时，前面那个困扰了软件行业几十年的乘法题，解法一下子变了。
 
