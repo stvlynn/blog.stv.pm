@@ -3,35 +3,59 @@ title:
   zh: 项目
   en: Projects
 summary:
-  zh: 模型、数据集与机器人。
-  en: Models, datasets and bots.
+  zh: 开源产品、Agent 工具链与开发者社区。
+  en: Open-source products, agent tooling, and developer communities.
 order: 2
 lang: zh
 notion: 1343fe3de6dc8061bbf8e4fb38a7c6f2
 ---
 
-# LLM
+## 产品与开源项目
 
-## 🤗 HuggingFace
+### [Lyra](https://lyra.stv.pm)
 
-::bookmark{href="https://huggingface.co/stvlynn/Reflection-Chinese-32B"}
+以无限画布承载共享上下文的多人、多 Agent 协作空间。将资料、任务、过程与产物沉淀为节点，由人负责目标与判断、多个 Agent 围绕同一上下文分工接力，使复杂协作可追踪、可复用。获 YouWare 黑客松一等奖。
 
-::bookmark{href="https://huggingface.co/stvlynn/Gemma-2-2b-Chinese-it"}
+### [dsh.fish](https://github.com/stvlynn/dsh.fish)
 
-::bookmark{href="https://huggingface.co/stvlynn/Qwen-7B-Chat-Cantonese"}
+DeepSeek Harness 插件与 Agent Skills 注册中心，内置自动化插件收录与 6 种语言 i18n 分发体系，上线一周日访问量达 30 万，已收录 8,000+ 插件。
 
-## 魔搭社区
+### [OpenTrip](https://github.com/stvlynn/OpenTrip)
 
-::bookmark{href="https://modelscope.cn/models/stvlynn/Qwen-7B-Chat-Cantonese"}
+面向小团体的协作旅行规划 SaaS（中英双语 PWA），整合地图行程、日程、投票、共同账本与旅行 Agent。获腾讯内部 Agent 黑客松「最高人气奖」与三等奖。
 
-::bookmark{href="https://modelscope.cn/datasets/stvlynn/Cantonese-Dialogue"}
+### [twi.am](https://github.com/stvlynn/twi.am)
 
-## ChatBot
+基于 Dify Agent 的 AI 社交画像产品，分析 Twitter 内容并生成可分享的 MBTI 小票。上线一周获 100 万浏览量，124 stars。
 
-::bookmark{href="https://t.me/Nihongo_Jisho_bot"}
+### [AnyCam](https://github.com/stvlynn/anycam)
 
-::bookmark{href="https://t.me/twitter_mbti_bot"}
+AI 时空相机，融合自拍、地图地点、日期时段与 Street View 环境参考生成在地照片。获字节 Trae 黑客松一等奖。
 
-# GitHub
+### [KumoApp](https://github.com/ProjectKumo/KumoApp)
 
-::bookmark{href="https://github.com/stvlynn"}
+基于 SwiftUI 的原生 macOS Mihomo 客户端，同时提供面向用户与 Agent 的 CLI，278 stars。
+
+## Agent 生态与开发者工具
+
+### [Dify 插件矩阵](https://marketplace.dify.ai/search/all?q=stvlynn)
+
+面向真实开发工作流的 12 个 Dify 插件，覆盖 PPTX/DOCX 文档生成、FFmpeg、SSH/SFTP、EdgeOne、AgentAPI、RSSHub、LM Studio、Knowledge Base 与 X/Twitter，累计下载 155,000+ 次。
+
+### [Hello Dify](https://github.com/stvlynn/hello-dify)
+
+围绕 Dify 开发者学习路径构建的中、英、日三语教程站点，整合最佳实践、全文搜索与互动示例，300+ DAU。
+
+### [DingTalk Wukong Skills](https://github.com/stvlynn/dingtalk-wukong-skills) & [Agent Skills](https://github.com/stvlynn/skills)
+
+面向钉钉生态、专业文档处理与日常开发工作流的可复用 Agent Skills 精选集，兼容 Skills CLI，累计 170+ stars。
+
+## 社区
+
+### [FirstLab](https://discord.gg/PwZDHH4mv3)
+
+联合发起的中、英、日多语言技术社区，连接 500+ 技术贡献者，持续组织跨语言开源协作并孵化开发者工具。
+
+---
+
+更多代码与实验见 [GitHub (@stvlynn)](https://github.com/stvlynn)。

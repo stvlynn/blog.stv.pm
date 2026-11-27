@@ -3,7 +3,7 @@ title:
   zh: 记录雅思考试经历与一点学习心得
   en: Two IELTS Attempts and What I Learned
 summary:
-  zh: 本文作者分享了两次雅思考试的经历和心得。第一次考试因准备不足和身体不适导致成绩不理想，主要问题在于口语。第二次考试前，作者通过参加口语课程和刷题等方式进行了充分准备，成绩有所提升，但口语仍需加强。作者认为，明确学习目的和目标、注重语法和表达、多练习口语是提高雅思成绩的关键。此外，作者还讨论了机考与笔试的选择、生物钟调整以及信息获取的重要性。
+  zh: 两次雅思考试的复盘：从首考失利到二战提分，总结口语突破、机考与笔试取舍以及备考信息筛选的实用经验。
   en: Two IELTS sittings. The first went badly — little preparation, a fever, and weak speaking. Before the second came speaking lessons and practice tests, and every band rose. What helps most is a clear purpose, attention to grammar and expression, and lots of speaking — plus notes on computer vs. paper tests, sleep schedules and bad information online.
 date: 2023-01-06
 tags: [Essay]

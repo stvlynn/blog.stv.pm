@@ -11,6 +11,7 @@ topics: [math-modeling]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc806b8c26d4ee13648975
+draft: true
 ---
 
 # 前言

@@ -3,7 +3,7 @@ title:
   zh: 可能是全网第一个粤语Qwen/从零开始的LLM微调教程
   en: "Possibly the First Cantonese Qwen: Fine-Tuning an LLM from Scratch"
 summary:
-  zh: 本文介绍了如何进行粤语Qwen-7B模型的微调，包括准备工作、数据集准备、环境搭建、数据预处理、模型下载、训练过程等步骤。强调了数据集的多样性对训练的重要性，并提供了具体的操作指南和注意事项，以帮助读者顺利完成微调过程。
+  zh: 从数据集构建、环境配置到训练与推理，完整记录从零微调粤语版 Qwen-7B 的实践过程，以及为什么数据多样性决定了微调上限。
   en: A walkthrough of fine-tuning Qwen-7B for Cantonese — preparation, datasets, environment, preprocessing, model download and training — with practical notes on why dataset diversity matters most.
 date: 2024-05-05
 tags: [LLM]

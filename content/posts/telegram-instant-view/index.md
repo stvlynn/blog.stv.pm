@@ -3,7 +3,7 @@ title:
   zh: Telegram Instant View即时预览适配过程记录
   en: Adding Telegram Instant View Support to a Blog
 summary:
-  zh: 本文记录了Telegram即时预览的适配过程，包括登录Instant View、编写规则和提交审核的步骤。用户需创建模板并输入域名，编写相应的规则以适配网页内容，最后提交至少10个链接以供审核。适配工作由用户维护，官方通过排名选择最佳模板。
+  zh: 为个人博客适配 Telegram Instant View 的完整过程：编写页面解析规则模板、调试排版细节并提交官方审核。
   en: How to make a site render in Telegram's Instant View — sign in to the Instant View editor, write a template of rules for your domain, then submit at least ten links for review. Templates are maintained by users, and Telegram picks the best one per site by ranking.
 date: 2023-08-07
 tags: [Web]

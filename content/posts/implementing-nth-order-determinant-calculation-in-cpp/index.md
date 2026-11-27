@@ -11,6 +11,7 @@ topics: [math-modeling, dev-practice]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc8028a99fdccef6f94b3e
+draft: true
 ---
 
 > 在这里感谢我的学长以及[Bowen Young](https://bowenyoung.cn/)

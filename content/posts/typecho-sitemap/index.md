@@ -11,6 +11,7 @@ topics: [web-infra]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc8098bc23d8aa56f69db6
+draft: true
 ---
 
 Typecho-sitemap是由baiyunjiang开发的Typecho插件，通过自动生成sitemap站点地图，有助于网站收录

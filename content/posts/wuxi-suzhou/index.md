@@ -3,7 +3,7 @@ title:
   zh: 旅行日志：无锡&苏州小记
   en: "Travel Log: Two Days in Wuxi and Suzhou"
 summary:
-  zh: 这篇旅行日志记录了作者在无锡和苏州的两日游。无锡被描述为一个现代化但又不完全现代的城市，适合居住，交通便利。作者体验了当地美食，如无锡小笼包和大肉面，并游览了崇安寺步行街和清名桥。第二天前往苏州，享受了美丽的城市风景，参观了多个景点，包括金鸡湖和平江历史街区。整体行程充满自由和乐趣。
+  zh: 无锡与苏州两日随行笔记：从小笼包、清名桥夜景到金鸡湖与平江路，记录两座江南城市在现代与旧城之间的不同气质。
   en: Two days in Wuxi and Suzhou. Wuxi feels modern without quite being modern — very livable and well connected — with sweet soup dumplings, noodles, Chong'an Temple street and Qingming Bridge at night. Then Suzhou's skyline at Jinji Lake and the Pingjiang historic quarter. A free, easy trip.
 date: 2023-07-10
 tags: [Travel]

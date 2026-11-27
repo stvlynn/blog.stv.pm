@@ -11,6 +11,7 @@ topics: [ai-product]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc80f69c04e0c7f703a5ee
+draft: true
 ---
 
 本文关键词：Google, AI, Bard, ChatGPT, OpenAI, 微软, Meta, LaMDA模型, 语言模型, 跨语言能力, 数学能力, 逻辑推理能力

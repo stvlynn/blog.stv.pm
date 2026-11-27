@@ -11,6 +11,7 @@ topics: [math-modeling, dev-practice]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc80baa63dc459204bcce7
+draft: true
 ---
 
 > 拉格朗日插值法是由Joseph-Louis Lagrange提出的插值的多项式，是估算函数数值的重要工具之一

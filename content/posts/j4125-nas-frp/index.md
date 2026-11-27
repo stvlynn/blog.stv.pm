@@ -11,6 +11,7 @@ topics: [self-hosting]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc80d8a863cc40e60a084c
+draft: true
 ---
 
 在今年年初我购入了j4125工控机

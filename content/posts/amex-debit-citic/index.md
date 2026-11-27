@@ -3,7 +3,7 @@ title:
   zh: 中信银行美国运通借记卡评测
   en: "Review: China CITIC Bank's American Express Debit Card"
 summary:
-  zh: 这篇文章讨论了一张中信银行的美国运通借记卡，指出其优缺点。虽然该卡具有免换汇的优势，但如果已有其他信用卡，则不必申请。申请过程简单，但仅凭身份证开通的日限额较低，需额外证明身份以提高额度。测试表明，该卡可绑定Paypal和Google Pay，但Apple Pay存在限制。总体而言，文章建议不推荐办理此卡。
+  zh: 实测中信银行美国运通借记卡的申请流程、日限额限制与 PayPal / Google Pay / Apple Pay 绑定情况，以及为什么不推荐单独办理。
   en: The CITIC Amex debit card spares you currency conversion, but if you already hold another card you don't need it. Applying is easy, yet activation with only an ID card caps the daily limit low. It works with PayPal and Google Pay, not Apple Pay. Verdict — not recommended.
 date: 2023-07-01
 tags: [Card]

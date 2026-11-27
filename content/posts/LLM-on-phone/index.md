@@ -3,11 +3,11 @@ title:
   zh: 在闲置手机上部署大模型并开启公网访问
   en: Running an LLM on a Spare Phone, Reachable from Anywhere
 summary:
-  zh: 本文介绍了如何在闲置手机上部署微软的phi3大模型，并实现公网访问。步骤包括在Termux中安装依赖、使用Ollama部署模型、通过Ngrok实现公网访问，以及获取绑定token的过程。还提供了关于如何在Android及其他设备上使用该模型的建议，以及对生成速度的优化建议。
+  zh: 在闲置安卓手机上用 Termux 和 Ollama 跑起 Phi-3，再通过 ngrok 暴露到公网的完整实验记录与推理速度优化笔记。
   en: How to run Microsoft's Phi-3 on an idle phone and expose it to the internet — dependencies in Termux, serving the model with Ollama, tunnelling with ngrok and binding the token — plus tips for using it from Android and other devices and for speeding up generation.
 date: 2024-05-01
 tags: [LLM]
-topics: [ai-tools, self-hosting]
+topics: [models, dev-practice]
 cover: ./cover.jpg
 lang: zh
 notion: 1333fe3de6dc80368408c39e1cb95758

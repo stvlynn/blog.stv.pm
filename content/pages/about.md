@@ -3,117 +3,21 @@ title:
   zh: 关于
   en: About
 summary:
-  zh: 关于本站与我，以及这些年用过的电子设备。
-  en: About this site and me, and the devices I've used over the years.
+  zh: 关于我，以及留在这个角落里的一些文字。
+  en: A few words about me and the notes kept in this corner.
 order: 1
 lang: zh
 notion: 1333fe3de6dc813f82d0c7266d0067c1
 ---
 
-# 关于本站
+我是 Steven Lynn，熟识的朋友习惯叫我 `stv`，这也是域名 `stv.pm` 的来历。
 
-<b>原站点使用Typecho，因为性能很差所以本站已与2024年11月4日更换为Notion+NextJS方案</b>
+现在常驻深圳，日常的工作与 AI 和 Agent 有关。早些年在 Dify 待过一段日子，从那时候起慢慢养成了把脑子里的念头直接做成东西的习惯。相比于停留在纸面上的推演，我更喜欢亲手把想法搭出来试试水深，有时是一块让人和 Agent 一起协作的画布，有时是为了省掉几步繁琐操作顺手写的小工具，有时只是拆开别人做好的软件，看看平静的水面下到底怎么咬合运转。后来和几位朋友一起发起 FirstLab，也是想找一群同样对造东西保有好奇心的人，跨着语言和时区做点有意思的事。
 
-原站点仍然可以浏览：
+因为每天都和模型打交道，我比多数时候都更清楚地意识到，单论推演、检索与产出的速度，模型的能力早已经远远超过了我自己。当 AGI 不再只是一个遥远的概念，而是以肉眼可见的速度接管一切可被量化的效率时，人很容易产生一种被逐渐吞噬的失重感。
 
-::bookmark{href="https://blog-legacy.stv.lol/"}
+但也恰恰是在看清这种差距之后，很多原本紧绷的执念反而松开了。模型可以穷尽概率、可以在几秒钟内给出最周全的答案，可它终究没有肉身，不会替任何人度过哪怕一个下午。比起在算力与效率的赛道上被模型吞噬，我更希望在真实的世界里留下点什么：去见具体的人，走没走过的街巷，做真正由自己的审美与偏爱驱动的东西，承担真实选择带来的重量。某种意义上，这也是我理解的今生今世存在的意义，不是作为一件更高效的工具去运转，而是作为一个活生生的人去经历、去偏爱、去创造，在交付给时间的那些作品、关系与文字里，留下一点「我曾真切地来过这里」的痕迹。
 
-# 关于我 <i>Steven Lynn</i>
+这个博客断断续续写了好几年。早年间留下的多是折腾机器、服务器和旅途的零散记录；工作以后，视线渐渐落到技术浪潮里具体的人、团队与处境上，也记下某段时间里想明白或还没想明白的事，偶尔穿插几篇走过的城市和日常切片。它不是什么成体系的专栏，只是一本摊开的备忘录。
 
-- 一个成绩不好很平庸的大学生
-- INTJ
-- 偶尔玩玩摄影
-- AI Dev
-- Dify Technical Writer
-- 非计算机专业，也没有系统地学习过，只有碎片化的了解，本站的所有内容不具有专业性
-- 日语学习中，润日计划中
-
-有些熟人也将我简写为stv或者stvn，这也是本站域名的由来
-
-# 使用过的电子设备
-
-## 现役设备
-
-| Mobile | Tablet | Laptop |
-| --- | --- | --- |
-| Samsung Galaxy S23 & iPhone 15 Pro | iPad Air4 | Asus Zenbook Duo Pro & MacBook Air M1 |
-
-## 历史设备
-
-### 功能机
-
-#### Nokia
-
-- Nokia 3310
-- Nokia E71
-- Nokia E72i
-
-#### Sony Ericsson
-
-- Sony Ericsson W995
-
-#### Motorola
-
-- 不太记得具体型号了
-
-#### Huawei
-
-- Huawei G6600
-
-### 智能机
-
-#### Samsung
-
-- Galaxy S
-- Galaxy S4
-- Galaxy S8
-- Galaxy S9
-- Galaxy S10
-- Galaxy Note 10
-
-#### Apple
-
-- iPhone 4
-- iPhone SE
-- iPhone 6
-- iPhone X$_R$
-- iPad Air
-- iPad Air 4
-- iPhone 13 mini
-
-#### Google
-
-- Nexus 5
-- Nexus 6P
-- Pixel 2xl
-
-#### Sharp
-
-- Aquos 404sh
-- Aquos R2
-
-#### Xiaomi
-
-- Xiaomi 9 Transparent Edition
-- Xiaomi Mix4
-
-#### LG
-
-- LG G7
-
-#### Oneplus
-
-- Oneplus One
-
-#### 其他
-
-- Essential Phone
-- Palm Phone
-- 多亲2pro
-- Blackberry Priv
-
-### 穿戴设备
-
-- MiBand 1
-- MiBand 6 NFC
-- Moto 360 2gen
+平时做出来的代码和玩具都收在 [项目](/projects/) 与 [GitHub](https://github.com/stvlynn) 里，更日常的碎碎念大多留在 [X (@Stv_Lynn)](https://x.com/Stv_Lynn) 上。如果这里的某篇文字刚好和你有过相似的困惑或共鸣，随时欢迎 [找我聊聊](https://t.me/stvlynn)。

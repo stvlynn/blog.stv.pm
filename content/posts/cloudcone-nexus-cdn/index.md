@@ -11,6 +11,7 @@ topics: [web-infra]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc808b986bc4d6ae3617f2
+draft: true
 ---
 
 Cloudcone出了一个\$4.5/年的CDN，一个月5GB的流量，国内能直连台湾中华电信的节点，体验不错，并且有waf防护，正好把博客的小站升级一下

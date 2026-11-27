@@ -11,6 +11,7 @@ topics: [self-hosting]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc809f9f57cfce0e29a261
+draft: true
 ---
 
 # 前言

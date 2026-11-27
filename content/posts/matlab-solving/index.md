@@ -11,6 +11,7 @@ topics: [math-modeling]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc80bd88f1cdcb472eab23
+draft: true
 ---
 
 今天朋友圈刷到这样一个求助，是一道小学数学题

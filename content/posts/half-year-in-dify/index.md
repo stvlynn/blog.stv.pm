@@ -3,7 +3,7 @@ title:
   zh: 我与 Dify 的半年
   en: Six Months with Dify
 summary:
-  zh: 这篇博客记录了作者在 LLMOps 初创企业 Dify 的六个月实习经历，实习期间作者从最初的技术写作转向社区运营，受益于公司鼓励创造和GenAI工具使用的文化，个人能力得到快速提升。作者表达了对Dify企业文化的高度认可，并分享了自己从对文档工作的枯燥感到不满到在社区运营中找到乐趣的转变，同时也在探索未来的发展方向，包括在日本攻读硕士学位。
+  zh: 在 Dify 实习半年的复盘：从技术文档转向社区与开发者生态，记录我在一家鼓励创造的 AI 初创公司里获得的成长与思考。
   en: Six months as an intern at the LLMOps startup Dify — moving from technical writing to community work in a culture that rewards making things and using generative AI tools. Why the culture fits, how documentation felt dull while community work turned out to be fun, and what comes next, including plans for a master's degree in Japan.
 date: 2025-03-08
 tags: [Essay]

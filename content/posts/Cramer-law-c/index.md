@@ -11,6 +11,7 @@ topics: [math-modeling, dev-practice]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc808993ffc88318f3e4c2
+draft: true
 ---
 
 > 克拉默法则(Cramer's law)是线性代数中的一条定理，用行列式来计算出线性等式组中的所有解，被用于计算n元一次方程

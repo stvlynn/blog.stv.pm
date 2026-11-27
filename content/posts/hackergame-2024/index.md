@@ -3,7 +3,7 @@ title:
   zh: Hackergame 2024 思路小结
   en: Hackergame 2024 Write-up
 summary:
-  zh: 本文总结了作者在Hackergame 2024 CTF比赛中通过多种技巧和工具解决各类难题的经验。
+  zh: 记录 Hackergame 2024 CTF 的解题思路：几乎没写什么复杂代码，更多靠工具组合、信息检索和一点逆向直觉拿下几道有趣的题。
   en: How I worked through Hackergame 2024 CTF challenges with a grab bag of tricks and tools — and very little code.
 date: 2024-11-09
 tags: [Coding]

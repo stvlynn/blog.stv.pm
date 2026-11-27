@@ -1,21 +1,21 @@
 import type { MessageKey } from '@shared/i18n';
 
 export const topicSlugs = [
-  'agent-engineering',
   'ai-product',
+  'agent-engineering',
   'ai-market',
-  'ai-tools',
-  'models',
-  'dev-practice',
-  'web-infra',
-  'self-hosting',
-  'math-modeling',
-  'learning',
   'career',
+  'dev-practice',
+  'models',
+  'web-infra',
   'life',
   'travel',
-  'finance',
   'gadgets',
+  'finance',
+  'learning',
+  'ai-tools',
+  'self-hosting',
+  'math-modeling',
   'culture',
 ] as const;
 

@@ -11,6 +11,7 @@ topics: [web-infra]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc807f8aefc8fbcc29d913
+draft: true
 ---
 
 几个月之前托管docker的服务器RAM告急，于是我把博客搬迁到了8G的树莓派4B上，通过Cloudflare Tunnel打洞。但是上个星期搬家之后我发现树莓派的SSH密码忘了，重置密码又需要接显示器，虽然也有不用显示器的方法但是又不想弄，另外之前用的Typecho博客系统实在是年久失修，相比wordpress一堆炫酷的插件可玩性实在是差，并且动态网页速度太慢，早该换换了，于是就有了这篇文章。

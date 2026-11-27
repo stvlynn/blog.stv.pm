@@ -20,7 +20,6 @@ const { posts, locale, active } = Astro.props;
 const topics = topicSlugs
   .map((topic) => ({ topic, count: withTopic(posts, topic).length }))
   .filter(({ count }) => count > 0)
-  .sort((a, b) => b.count - a.count)
   .map(({ topic, count }, rank) => ({
     topic,
     count,

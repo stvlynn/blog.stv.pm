@@ -3,7 +3,7 @@ title:
   zh: 黑客松、日本、入职：我的2024下半年的总结
   en: "Hackathon, Japan, First Job: My Second Half of 2024"
 summary:
-  zh: 作者在下半年经历了充实的生活，参与了杭州Adventure X黑客松并获得了两个赛道的三等奖，期间结识了许多志同道合的朋友。随后，作者计划并实现了去日本的旅行，参观了Dify在东京的活动，并在此期间考虑了加入Dify的可能性。回国后，作者成功入职Dify，体验了开放的工作环境，并反思了传统教育体系的局限性。作者认为，离开束缚自我的环境是解决焦虑和提升创造力的关键。
+  zh: 2024 下半年的三段转折：在杭州 Adventure X 黑客松拿到两个三等奖、临时起意飞去东京参加 Dify 线下活动，以及回国后正式加入 Dify。
   en: A full half-year — third place in two tracks at the Adventure X hackathon in Hangzhou and many like-minded friends; a spur-of-the-moment trip to Japan for a Dify meetup in Tokyo; then joining Dify and finding an open place to work. Reflections on the limits of traditional schooling, and why leaving an environment that holds you back is the real cure for anxiety.
 date: 2024-11-04
 tags: [Essay]

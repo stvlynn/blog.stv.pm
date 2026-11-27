@@ -11,6 +11,7 @@ topics: [math-modeling, dev-practice]
 cover: ./cover.jpg
 lang: zh
 notion: 1343fe3de6dc8083b605eaec43192dca
+draft: true
 ---
 
 > 牛顿插值法是数值分析中一种用于插值的多项式，由Issac Newton提出，是估算函数值的重要方法之一

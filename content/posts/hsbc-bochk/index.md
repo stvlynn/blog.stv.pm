@@ -3,7 +3,7 @@ title:
   zh: 香港借记卡：汇丰(HSBC)&中银香港(BOCHK)开卡过程全记录
   en: "Opening Hong Kong Debit Accounts at HSBC and BOCHK: A Full Walkthrough"
 summary:
-  zh: 本文记录了在香港开设中国银行和汇丰银行账户的全过程。汇丰银行的开户过程高效且服务态度良好，而中银香港的开户流程相对规范且严格，需提供开户目的和通关小票。建议提前预约以避免排队，并注意开户理由的准备，以免在其他分行遇到困难。
+  zh: 实测赴港开设汇丰（HSBC）与中银香港（BOCHK）账户的完整流程、材料准备、预约策略与分行踩坑提示。
   en: How opening accounts at HSBC and Bank of China (Hong Kong) actually went. HSBC was quick and friendly; BOCHK was more formal, asking for a purpose and the immigration slip. Book ahead to skip the queue and prepare your reason for opening, or other branches may turn you away.
 date: 2023-10-04
 tags: [Card]
