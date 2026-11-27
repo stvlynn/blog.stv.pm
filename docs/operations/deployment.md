@@ -24,6 +24,10 @@ pnpm --dir frontend exec cf deploy dist
 
 This skips the Astro build and uploads the directory that already exists.
 
+## Build token recovery
+
+If a production build stops during initialization because its API token is invalid, open `blog-stv-pm` in Cloudflare and go to **Settings → Builds → API token**. Select or create a token owned by a current account member, then retry the failed build. Check the **Workers Builds: blog-stv-pm** status on the commit to confirm the deployment.
+
 ## Rollback
 
 Redeploy a previous commit from `main`, or run `cf deploy dist` from a checkout of that commit. Workers Builds keeps the build log for each push.
