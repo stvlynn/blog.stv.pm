@@ -10,11 +10,13 @@ title: { zh: 标题, en: Title }
 summary: { zh: 摘要, en: Summary }
 date: 2026-08-07
 topics: [agent-engineering, dev-practice]   # slugs from entities/topic
-cover: ./cover.jpg                           # required, next to index.md
+cover: ./cover.jpg                           # required, named cover.<ext>, next to index.md
 icon: 🛶                                     # optional
 lang: zh                                     # language of the body
 ---
 ```
+
+The cover file must be named `cover` (`cover.jpg`, `cover.png`, …): the Open Graph card reads it from that path, because Astro does not expose an imported image's source file. A post whose cover has another name fails the build.
 
 ## Headings
 

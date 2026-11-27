@@ -1,6 +1,7 @@
 ---
 import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
+import { ogImagePath } from '@app/og';
 import { InfoPage as InfoPageView } from '@pages/info';
 import { getInfoPages, type InfoPage } from '@entities/info-page';
 import { localeParams, type Locale } from '@shared/i18n';
@@ -15,6 +16,8 @@ export async function getStaticPaths() {
 const { locale, page } = Astro.props as { locale: Locale; page: InfoPage };
 ---
 
-<Document locale={locale} since={await firstYear()} title={page.data.title[locale]} description={page.data.summary[locale]}>
+<Document locale={locale} since={await firstYear()} title={page.data.title[locale]} description={page.data.summary[locale]}
+  ogImage={ogImagePath.page(locale, page.id)}
+>
   <InfoPageView locale={locale} page={page} />
 </Document>

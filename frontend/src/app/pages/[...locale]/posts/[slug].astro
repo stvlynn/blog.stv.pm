@@ -1,6 +1,7 @@
 ---
 import Document from '@app/layouts/Document.astro';
 import { firstYear } from '@app/lib';
+import { ogImagePath } from '@app/og';
 import { PostPage } from '@pages/post';
 import { getPosts, type Post } from '@entities/post';
 import { localeParams, type Locale } from '@shared/i18n';
@@ -20,7 +21,7 @@ const { locale, post, posts } = Astro.props as { locale: Locale; post: Post; pos
   since={await firstYear()}
   title={post.data.title[locale]}
   description={post.data.summary[locale]}
-  image={post.data.cover}
+  ogImage={ogImagePath.post(locale, post.id)}
   type="article"
   published={post.data.date}
 >

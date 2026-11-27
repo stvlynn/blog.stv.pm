@@ -16,7 +16,7 @@ The dev server reads `../content` (allowed in `astro.config.ts` → `vite.server
 ## Writing a post
 
 1. Create `content/posts/<slug>/index.md` with the frontmatter in [`frontend/markdown.md`](../frontend/markdown.md).
-2. Put `cover.jpg` (16:10 works best) and any images, HTML demos or videos in the same folder.
+2. Put `cover.jpg` or `cover.png` (16:10 works best; the file must be named `cover`) and any images, HTML demos or videos in the same folder.
 3. `make check` validates the frontmatter against the schema in `frontend/src/app/content.config.ts`.
 
 New topics need a slug in `frontend/src/entities/topic/model/topics.ts` and a name per locale in `frontend/src/shared/i18n/dictionaries/`.

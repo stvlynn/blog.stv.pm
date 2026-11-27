@@ -32,6 +32,8 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 | `/about/`, `/projects/`, `/friends/` | `src/app/pages/[...locale]/[page].astro` |
 | `/rss.xml`, `/en/rss.xml` | `src/app/pages/[...locale]/rss.xml.ts` |
 | `/search-index.json` | `src/app/pages/search-index.json.ts` |
+| `/og/site.jpg`, `/og/posts/<slug>.jpg`, `/og/pages/<id>.jpg` (and under `/en/`) | `src/app/pages/[...locale]/og/` |
+| `/giscus/light.css`, `/giscus/dark.css` | `src/app/pages/giscus/[scheme].css.ts` |
 
 `[...locale]` is `undefined` for Chinese and `en` for English (`localeParams()` in `shared/i18n`). Post bodies are rendered once; links between posts are written locale-free (`/posts/<slug>`) and pointed at the reader's locale in the browser by `features/localize-links`.
 
@@ -55,3 +57,5 @@ Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`,
 - **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
 - **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. Everything honours `prefers-reduced-motion`.
 - **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
+- **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `sunbeam.css` and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
+- **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.

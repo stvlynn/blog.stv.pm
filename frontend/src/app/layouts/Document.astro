@@ -1,8 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import '../styles/global.css';
+import { OG_IMAGE_SIZE, ogImagePath } from '@app/og';
 import { ThemeScript } from '@features/switch-theme';
 import { BackScript } from '@features/go-back';
 import { SearchDialog } from '@features/search-posts';
@@ -16,19 +15,19 @@ interface Props {
   /** Page title; the site title alone on the home page. */
   title?: string;
   description?: string;
-  image?: ImageMetadata;
+  /** Path of the page's Open Graph card; the site card by default. */
+  ogImage?: string;
   type?: 'website' | 'article';
   published?: Date;
   /** First year of writing, for the footer. */
   since: number;
 }
 
-const { locale, title, description = t(locale, 'site.description'), image, type = 'website', published, since } = Astro.props;
+const { locale, title, description = t(locale, 'site.description'), ogImage = ogImagePath.site(locale), type = 'website', published, since } = Astro.props;
 const siteTitle = t(locale, 'site.title');
 const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
 const path = stripLocale(Astro.url.pathname);
 const canonical = new URL(localizePath(locale, path), Astro.site);
-const ogImage = image ? new URL((await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src, Astro.site) : undefined;
 ---
 
 <!doctype html>
@@ -53,9 +52,13 @@ const ogImage = image ? new URL((await getImage({ src: image, width: 1200, heigh
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={siteTitle} />
     <meta property="og:locale" content={languageTags[locale].replace('-', '_')} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_IMAGE_SIZE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE_SIZE.height)} />
+    <meta property="og:image:alt" content={title ?? siteTitle} />
     {published && <meta property="article:published_time" content={published.toISOString()} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content="summary_large_image" />
     <ThemeScript />
     <BackScript />
     <ClientRouter fallback="swap" />
