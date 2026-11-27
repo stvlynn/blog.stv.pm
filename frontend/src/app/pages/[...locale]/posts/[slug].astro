@@ -1,0 +1,28 @@
+---
+import Document from '@app/layouts/Document.astro';
+import { firstYear } from '@app/lib';
+import { PostPage } from '@pages/post';
+import { getPosts, type Post } from '@entities/post';
+import { localeParams, type Locale } from '@shared/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return localeParams().flatMap(({ params, props }) =>
+    posts.map((post) => ({ params: { ...params, slug: post.id }, props: { ...props, post, posts } })),
+  );
+}
+
+const { locale, post, posts } = Astro.props as { locale: Locale; post: Post; posts: Post[] };
+---
+
+<Document
+  locale={locale}
+  since={await firstYear()}
+  title={post.data.title[locale]}
+  description={post.data.summary[locale]}
+  image={post.data.cover}
+  type="article"
+  published={post.data.date}
+>
+  <PostPage locale={locale} post={post} posts={posts} />
+</Document>

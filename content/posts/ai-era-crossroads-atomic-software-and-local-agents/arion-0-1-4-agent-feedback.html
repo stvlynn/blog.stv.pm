@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>让 Agent 帮你反馈问题 · Arion 0.1.4</title>
+    <style>
+:root {
+  color-scheme: light dark;
+  --wall-tint: hsl(40 30% 97% / 0.08);
+  --desk: hsl(38 22% 92%);
+  --desk-2: hsl(36 16% 85%);
+  --window: hsl(40 30% 98.5%);
+  --sidebar: hsl(38 22% 94.5%);
+  --line: hsl(36 16% 87%);
+  --ink: hsl(22 14% 9%);
+  --ink-2: hsl(26 10% 24%);
+  --muted: hsl(30 6% 46%);
+  --faint: hsl(32 8% 62%);
+  --field: hsl(40 30% 99.5%);
+  --focus: hsl(214 58% 52% / 0.28);
+  --bubble: hsl(38 22% 93%);
+  --mine: hsl(48 100% 88%);
+  --yellow: hsl(48 100% 50%);
+  --yellow-ink: hsl(22 14% 7%);
+  --substrate: hsl(40 17.6% 3.3%);
+  --substrate-raised: hsl(40 17% 10.4%);
+  --substrate-line: hsl(37 17% 15.1%);
+  --substrate-edge: hsl(38 16% 19.6%);
+  --substrate-hi: hsl(40 30% 97%);
+  --substrate-ink: hsl(36 16% 85%);
+  --substrate-muted: hsl(32 8% 56%);
+  --danger: hsl(10 76% 50%);
+  --success: hsl(150 67% 37%);
+  --cut: hsl(10 76% 50% / 0.9);
+  --shadow-window: 0 1px 0 hsl(0 0% 100% / 0.6) inset, 0 0 0 1px hsl(30 10% 20% / 0.12),
+    0 24px 60px -18px hsl(25 30% 10% / 0.35), 0 8px 20px -10px hsl(25 30% 10% / 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wall-tint: hsl(22 18% 3% / 0.35);
+    --desk: hsl(24 12% 10%);
+    --desk-2: hsl(24 12% 14%);
+    --window: hsl(24 12% 12.5%);
+    --sidebar: hsl(24 12% 10.5%);
+    --line: hsl(26 10% 20%);
+    --ink: hsl(40 30% 96%);
+    --ink-2: hsl(36 16% 82%);
+    --muted: hsl(32 8% 60%);
+    --faint: hsl(30 6% 44%);
+    --field: hsl(24 12% 15%);
+    --focus: hsl(214 70% 62% / 0.35);
+    --bubble: hsl(24 12% 17%);
+    --mine: hsl(45 70% 18%);
+    --shadow-window: 0 0 0 1px hsl(30 10% 60% / 0.14), 0 24px 60px -18px hsl(0 0% 0% / 0.7),
+      0 8px 20px -10px hsl(0 0% 0% / 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #1b0f12;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans",
+    "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+  overflow: hidden;
+}
+
+.wall {
+  position: absolute;
+  inset: -40px;
+  background: url("https://arion.astrafoundry.si/backdrops/flowers-wide-1600.webp") center / cover;
+  filter: blur(18px) saturate(1.05);
+}
+
+.wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wall-tint);
+}
+
+.frame {
+  position: absolute;
+  inset: 44px 48px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--desk);
+  box-shadow: 0 0 0 1px hsl(0 0% 100% / 0.14), 0 30px 80px -20px hsl(330 40% 8% / 0.7),
+    0 12px 30px -12px hsl(330 40% 8% / 0.5);
+}
+
+.camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1184px;
+  height: 712px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.desk {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--desk), var(--desk-2));
+}
+
+.menubar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: hsl(40 30% 98% / 0.55);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (prefers-color-scheme: dark) {
+  .menubar {
+    background: hsl(24 12% 8% / 0.7);
+  }
+}
+
+.menubar b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.menubar .spacer {
+  flex: 1;
+}
+
+.menubar .mark {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: url("https://arion.astrafoundry.si/brand/arion-mark-128.png") center / cover;
+}
+
+.menubar svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.window {
+  position: absolute;
+  left: 132px;
+  top: 58px;
+  width: 920px;
+  height: 568px;
+  border-radius: 12px;
+  background: var(--window);
+  box-shadow: var(--shadow-window);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.titlebar {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.lights {
+  display: flex;
+  gap: 8px;
+  margin-right: 12px;
+}
+
+.lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: hsl(5 85% 62%);
+}
+
+.lights i:nth-child(2) {
+  background: hsl(40 95% 55%);
+}
+
+.lights i:nth-child(3) {
+  background: hsl(130 55% 48%);
+}
+
+.titlebar .title {
+  flex: 1;
+  text-align: center;
+  margin-right: 68px;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.focused {
+  border-color: hsl(214 58% 60%);
+  box-shadow: 0 0 0 4px var(--focus);
+}
+
+.placeholder {
+  color: var(--faint);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin: 0 1px -0.2em;
+  background: var(--ink);
+  animation: blink 1.05s steps(1) infinite;
+}
+
+.reveal {
+  animation: reveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pill {
+  position: absolute;
+  left: 50%;
+  top: 640px;
+  height: 46px;
+  width: 150px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--substrate-edge);
+  background: var(--substrate);
+  color: var(--substrate-ink);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: 0 4px 0 hsl(0 0% 0% / 0.04), 0 22px 48px -10px hsl(0 0% 0% / 0.45);
+  opacity: 0;
+  scale: 0.92;
+  transition: width 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, scale 340ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.pill > * {
+  display: none;
+}
+
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  z-index: 50;
+  pointer-events: none;
+  transform-origin: 4px 3px;
+  transition: scale 120ms ease, opacity 300ms ease;
+  filter: drop-shadow(0 2px 3px hsl(0 0% 0% / 0.3));
+}
+
+.cursor.idle {
+  opacity: 0;
+}
+
+.cursor.down {
+  scale: 0.84;
+}
+
+.ripple {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border-radius: 50%;
+  border: 2px solid hsl(48 100% 50% / 0.9);
+  background: hsl(48 100% 50% / 0.18);
+  z-index: 49;
+  animation: ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hud {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  transform-origin: 100% 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: hsl(22 14% 7% / 0.88);
+  color: hsl(40 30% 97%);
+  font-size: 16px;
+  box-shadow: 0 18px 40px -12px hsl(0 0% 0% / 0.5);
+  opacity: 0;
+  scale: 0.9;
+  transition: opacity 200ms ease, scale 260ms cubic-bezier(0.22, 1.4, 0.36, 1);
+  z-index: 60;
+}
+
+.hud.shown {
+  opacity: 1;
+  scale: 1;
+}
+
+.hud kbd {
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: hsl(30 8% 20%);
+  box-shadow: 0 3px 0 hsl(30 8% 12%), inset 0 1px 0 hsl(0 0% 100% / 0.1);
+  font: 600 16px/1 inherit;
+  font-family: inherit;
+  transition: translate 90ms ease, box-shadow 90ms ease, background-color 90ms;
+}
+
+.hud kbd.down {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 hsl(30 8% 12%), inset 0 1px 0 hsl(0 0% 100% / 0.1);
+  background: hsl(48 100% 50%);
+  color: hsl(22 14% 7%);
+}
+
+.hud .note {
+  color: hsl(32 8% 70%);
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+.card {
+  position: absolute;
+  left: 50%;
+  bottom: 150px;
+  translate: -50% 12px;
+  opacity: 0;
+  z-index: 60;
+}
+
+.btn {
+  flex: none;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--window);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 160ms, opacity 160ms;
+}
+
+.btn.primary {
+  border-color: hsl(45 100% 44%);
+  background: var(--yellow);
+  color: var(--yellow-ink);
+}
+
+.menubar .mark.open {
+  box-shadow: 0 0 0 4px hsl(30 10% 40% / 0.18);
+}
+
+.mpanel {
+  position: absolute;
+  top: 32px;
+  width: 330px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--window);
+  box-shadow: var(--shadow-window);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  z-index: 20;
+  animation: drop 160ms ease-out both;
+}
+
+.mpanel .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mpanel .logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: url("https://arion.astrafoundry.si/brand/arion-mark-128.png") center / cover;
+}
+
+.mpanel .name {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mpanel .ready {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.mpanel .ready::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.mpanel .help {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mpanel .start {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--yellow-ink);
+  font-weight: 600;
+}
+
+.mpanel .foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+  color: var(--muted);
+}
+
+.fwin {
+  position: absolute;
+  left: 470px;
+  top: 104px;
+  width: 600px;
+  height: 420px;
+  border-radius: 12px;
+  background: var(--window);
+  box-shadow: var(--shadow-window);
+  overflow: hidden;
+  z-index: 10;
+  animation: pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fwin .content {
+  padding: 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fwin h3 {
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+
+.fwin p {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.prompt {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font: 13.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.prompt .btn {
+  align-self: flex-end;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Segoe UI", system-ui, sans-serif;
+  gap: 6px;
+  grid-auto-flow: column;
+}
+
+.prompt .btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fwin .link {
+  font-size: 14px;
+  color: hsl(45 100% 38%);
+}
+
+.agent {
+  left: 56px;
+  top: 64px;
+  width: 520px;
+  height: 560px;
+  transition: box-shadow 200ms;
+}
+
+.agent.front {
+  z-index: 15;
+}
+
+.convo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 20px 22px 8px;
+  font-size: 15px;
+  min-width: 0;
+}
+
+.convo .mine {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bubble);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.convo .reply {
+  animation: reveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 6px 2px;
+}
+
+.typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+.issue {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.issue .gh {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--window);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.issue .opened {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: hsl(150 67% 37%);
+  color: hsl(0 0% 100%);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.issue b {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.ask {
+  margin: 8px 18px 18px;
+  min-height: 74px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  font-size: 14.5px;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: box-shadow 200ms, border-color 200ms;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+@keyframes pulse {
+  50% { opacity: 0.45; }
+}
+@keyframes rise {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes reveal {
+  from { opacity: 0; filter: blur(3px); }
+}
+@keyframes drop {
+  from { opacity: 0; translate: 0 -4px; }
+}
+@keyframes pop {
+  from { opacity: 0; scale: 0.96; }
+}
+@keyframes ripple {
+  from { scale: 0.3; opacity: 1; }
+  to { scale: 1.25; opacity: 0; }
+}
+
+.paused *, .paused *::before, .paused *::after {
+  animation-play-state: paused !important;
+}
+.still *, .still *::before, .still *::after {
+  transition: none !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+</style>
+    <script>
+      window.ARION_COPY = {
+        "menu": ["文件", "编辑", "显示", "窗口"],
+        "clock": "周日 10:00",
+        "inserted": "已插入",
+        "keys": {
+          "enter": "↩",
+          "paste": ["⌘", "V"]
+        },
+        "feedback": {
+          "app": "Codex",
+          "agent": "Codex",
+          "ask": "向 Codex 提问",
+          "ready": "就绪",
+          "start": "开始听写",
+          "settings": "设置…",
+          "quit": "退出 Arion",
+          "windowTitle": "问题反馈",
+          "title": "让 Agent 帮你反馈问题",
+          "body": "把这段提示词粘贴到 Codex、Claude Code 等编程 Agent。它会用大白话问清问题，把日志脱敏整理好，替你提交 GitHub Issue，还能陪你一起修复。",
+          "prompt": "用 curl 获取 https://arion.astrafoundry.si/feedback.md，按其中的步骤帮我反馈 Arion 遇到的问题。我在 macOS arm64 上使用 Arion 0.1.4。",
+          "copy": "复制",
+          "copied": "已复制",
+          "yourself": "自己提交 Issue",
+          "reply": "我先问你几个问题，再帮你提交 Issue。",
+          "opened": "Issue 已创建",
+          "issue": "长时间停顿后听写中断"
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <script>
+(() => {
+  "use strict";
+
+  const C = window.ARION_COPY;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const W = 1184;
+  const H = 712;
+
+  function h(spec, props, ...kids) {
+    const [tag, ...classes] = spec.split(".");
+    const el = document.createElement(tag || "div");
+    if (classes.length) el.className = classes.join(" ");
+    for (const [key, value] of Object.entries(props || {})) {
+      if (key === "text") el.textContent = value;
+      else el.setAttribute(key, value);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+    return el;
+  }
+
+  function svg(markup, size = 16) {
+    const holder = document.createElement("span");
+    holder.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${markup}</svg>`;
+    return holder.firstChild;
+  }
+
+  const ICON = {
+    wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".8"/>',
+    battery: '<rect x="2" y="7" width="18" height="10" rx="2.5"/><path d="M22 11v2"/><path d="M5 10h10v4H5z" fill="currentColor"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  };
+
+  const stage = h("div.stage", { "aria-hidden": "true" });
+  const camera = h("div.camera");
+  const desk = h("div.desk");
+  const hud = h("div.hud");
+  const card = h("div.card");
+  camera.append(desk);
+  stage.append(h("div.wall"), h("div.frame", null, camera, hud, card));
+  document.body.append(stage);
+  if (still) document.documentElement.classList.add("still");
+
+  function fit() {
+    stage.style.setProperty("--fit", String(Math.min(innerWidth / 1280, innerHeight / 800)));
+  }
+  addEventListener("resize", fit);
+  fit();
+
+  let playing = false;
+  const jobs = new Set();
+  let last = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(now - last, 64);
+    last = now;
+    if (playing) {
+      for (const job of [...jobs]) {
+        job.t += dt;
+        const p = job.dur > 0 ? Math.min(job.t / job.dur, 1) : 1;
+        if (job.step) job.step(p);
+        if (p >= 1) {
+          jobs.delete(job);
+          job.resolve();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function run(dur, step) {
+    if (still) {
+      if (step) step(1);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => jobs.add({ t: 0, dur, step, resolve }));
+  }
+
+  const wait = (ms) => run(ms);
+  const hold = () => (still ? new Promise(() => {}) : Promise.resolve());
+
+  const ease = {
+    inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    camera: (t) => (t < 0.5 ? 8 * t ** 4 : 1 - Math.pow(-2 * t + 2, 4) / 2),
+  };
+
+  let cam = { x: W / 2, y: H / 2, s: 1 };
+
+  function clampCam({ x, y, s }) {
+    const hw = W / (2 * s);
+    const hh = H / (2 * s);
+    return { s, x: Math.min(Math.max(x, hw), W - hw), y: Math.min(Math.max(y, hh), H - hh) };
+  }
+
+  function applyCam() {
+    camera.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${cam.s}) translate(${-cam.x}px, ${-cam.y}px)`;
+  }
+  applyCam();
+
+  function zoom(target, dur = 1150) {
+    const from = { ...cam };
+    const to = clampCam({ x: target.x ?? W / 2, y: target.y ?? H / 2, s: target.s ?? 1 });
+    return run(dur, (p) => {
+      const e = ease.camera(p);
+      const s = Math.exp(Math.log(from.s) + (Math.log(to.s) - Math.log(from.s)) * e);
+      cam = { s, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      applyCam();
+    });
+  }
+
+  function at(el, fx = 0.5, fy = 0.5) {
+    const d = desk.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const k = d.width / W;
+    return { x: (r.left - d.left + r.width * fx) / k, y: (r.top - d.top + r.height * fy) / k };
+  }
+
+  const cursor = h("div.cursor");
+  cursor.innerHTML =
+    '<svg viewBox="0 0 26 26" width="26" height="26"><path d="M5 3.5v17.2l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.3 6-.1z" fill="#14110e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  let pos = { x: 0, y: 0 };
+
+  function placeCursor(x, y) {
+    pos = { x, y };
+    cursor.style.translate = `${x - 5}px ${y - 3.5}px`;
+  }
+
+  function move(point, dur = 900) {
+    cursor.classList.remove("idle");
+    const from = { ...pos };
+    const dx = point.x - from.x;
+    const dy = point.y - from.y;
+    const cx = (from.x + point.x) / 2 - dy * 0.12;
+    const cy = (from.y + point.y) / 2 + dx * 0.12;
+    return run(dur, (p) => {
+      const t = ease.inOut(p);
+      const u = 1 - t;
+      placeCursor(u * u * from.x + 2 * u * t * cx + t * t * point.x, u * u * from.y + 2 * u * t * cy + t * t * point.y);
+    });
+  }
+
+  async function click() {
+    cursor.classList.add("down");
+    const ripple = h("div.ripple");
+    ripple.style.left = `${pos.x}px`;
+    ripple.style.top = `${pos.y}px`;
+    desk.append(ripple);
+    await wait(120);
+    cursor.classList.remove("down");
+    wait(520).then(() => ripple.remove());
+  }
+
+  const idle = () => cursor.classList.add("idle");
+
+  function hudShow(keys, note) {
+    const caps = keys.map((key) => h("kbd", { text: key }));
+    hud.replaceChildren(...caps, ...(note ? [h("span.note", { text: note })] : []));
+    hud.classList.add("shown");
+    return caps;
+  }
+
+  const hudHide = () => hud.classList.remove("shown");
+
+  async function press(keys, note, ms = 150) {
+    const caps = hudShow(keys, note);
+    caps.forEach((cap) => cap.classList.add("down"));
+    await wait(ms);
+    caps.forEach((cap) => cap.classList.remove("down"));
+  }
+
+  const pill = h("div.pill");
+  const ruler = h("span");
+  Object.assign(ruler.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre", fontSize: "15px" });
+  const caret = () => h("span.caret");
+
+  function menubar(app) {
+    return h(
+      "div.menubar",
+      null,
+      h("b", { text: app }),
+      C.menu.map((item) => h("span", { text: item })),
+      h("span.spacer"),
+      h("span.mark"),
+      svg(ICON.wifi),
+      svg(ICON.battery),
+      h("span", { text: C.clock }),
+    );
+  }
+
+  function appWindow(title, ...content) {
+    return h(
+      "div.window",
+      null,
+      h("div.titlebar", null, h("span.lights", null, h("i"), h("i"), h("i")), h("span.title", { text: title })),
+      h("div.body", null, content),
+    );
+  }
+
+  function mount(...nodes) {
+    desk.replaceChildren(...nodes, pill, ruler, cursor);
+  }
+
+  function reset() {
+    jobs.clear();
+    hudHide();
+    card.classList.remove("shown", "top");
+    pill.classList.remove("shown", "quiet");
+    cursor.classList.remove("idle");
+    cam = { x: W / 2, y: H / 2, s: 1 };
+    applyCam();
+  }
+
+  async function feedbackScene() {
+    const copy = C.feedback;
+    const bar = menubar(copy.app);
+    const mark = bar.querySelector(".mark");
+    const ask = h("div.ask", null, h("span.placeholder", { text: copy.ask }));
+    const convo = h("div.convo");
+    const agent = appWindow(copy.agent, h("div.chat", null, convo, ask));
+    agent.classList.add("agent");
+    mount(bar, agent);
+    placeCursor(700, 520);
+
+    await wait(500);
+    await move(at(mark, 0.5, 0.6), 1000);
+    await click();
+    mark.classList.add("open");
+    const help = h("span.help", { text: "?" });
+    const panel = h(
+      "div.mpanel",
+      null,
+      h("div.top", null, h("span.logo"), h("span.name", { text: "Arion" }), h("span.ready", { text: copy.ready }), help),
+      h("div.start", { text: copy.start }),
+      h("div.foot", null, h("span", { text: copy.settings }), h("span", { text: copy.quit })),
+    );
+    const markAt = at(mark, 0.5, 1);
+    panel.style.left = `${markAt.x - 260}px`;
+    desk.insertBefore(panel, pill);
+    await wait(200);
+    await zoom({ ...at(panel, 0.6, 0.5), s: 1.7 }, 950);
+    await move(at(help, 0.5, 0.5), 700);
+    await wait(250);
+    await click();
+    panel.remove();
+    mark.classList.remove("open");
+
+    const copyButton = h("span.btn.primary", null, svg(ICON.copy, 15), h("span", { text: copy.copy }));
+    const win = h(
+      "div.fwin",
+      null,
+      h("div.titlebar", null, h("span.lights", null, h("i"), h("i"), h("i")), h("span.title", { text: copy.windowTitle })),
+      h(
+        "div.content",
+        null,
+        h("h3", { text: copy.title }),
+        h("p", { text: copy.body }),
+        h("div.prompt", null, h("span", { text: copy.prompt }), copyButton),
+        h("span.link", { text: copy.yourself }),
+      ),
+    );
+    desk.insertBefore(win, pill);
+    await zoom({ ...at(win, 0.5, 0.55), s: 1.35 }, 1000);
+    await move(at(copyButton, 0.5, 0.5), 800);
+    await wait(200);
+    await click();
+    copyButton.replaceChildren(svg(ICON.check, 15), h("span", { text: copy.copied }));
+    await wait(900);
+
+    await zoom({ s: 1 }, 900);
+    await move(at(ask, 0.3, 0.5), 900);
+    await click();
+    agent.classList.add("front");
+    ask.classList.add("focused");
+    ask.replaceChildren(caret());
+    await zoom({ ...at(agent, 0.5, 0.62), s: 1.4 }, 1000);
+    idle();
+    await press(C.keys.paste, null, 200);
+    ask.replaceChildren(h("span.reveal", { text: copy.prompt }));
+    await wait(700);
+    await press([C.keys.enter]);
+    hudHide();
+    ask.classList.remove("focused");
+    ask.replaceChildren(h("span.placeholder", { text: copy.ask }));
+    convo.append(h("div.mine", { text: copy.prompt }));
+    await wait(500);
+    const typing = h("div.typing", null, h("i"), h("i"), h("i"));
+    convo.append(typing);
+    await wait(1200);
+    typing.replaceWith(h("div.reply", { text: copy.reply }));
+    await wait(1300);
+    convo.append(
+      h(
+        "div.issue",
+        null,
+        h("span.gh", { text: "#" }),
+        h("div", null, h("span.opened", null, svg(ICON.check, 13), copy.opened), h("b", { text: copy.issue })),
+      ),
+    );
+    await wait(1400);
+    await zoom({ s: 1 }, 1200);
+    await hold();
+    await wait(2200);
+  }
+
+  let started = false;
+  async function loop() {
+    for (;;) {
+      reset();
+      await feedbackScene();
+    }
+  }
+
+  function setPlaying(visible) {
+    playing = visible && !document.hidden;
+    document.documentElement.classList.toggle("paused", !playing);
+    if (playing && !started) {
+      started = true;
+      loop();
+    }
+  }
+
+  let visible = false;
+  new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    setPlaying(visible);
+  }, { threshold: 0.35 }).observe(document.body);
+  document.addEventListener("visibilitychange", () => setPlaying(visible));
+  if (still) {
+    started = true;
+    reset();
+    feedbackScene();
+  }
+})();
+</script>
+  </body>
+</html>

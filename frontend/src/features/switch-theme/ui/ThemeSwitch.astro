@@ -1,0 +1,100 @@
+---
+import { Icon, type IconName } from '@shared/ui';
+import { t, type Locale, type MessageKey } from '@shared/i18n';
+import { themePreferences } from '../model/theme';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const icons: Record<(typeof themePreferences)[number], IconName> = { light: 'Sun', system: 'SunMoon', dark: 'Moon' };
+---
+
+<div class="segmented" role="radiogroup" aria-label={t(locale, 'theme.label')} data-theme-switch>
+  <span class="segmented-thumb" style={`--count:${themePreferences.length}`} data-thumb transition:name="theme-thumb"></span>
+  {
+    themePreferences.map((preference) => (
+      <button
+        type="button"
+        role="radio"
+        class="segmented-item"
+        aria-checked="false"
+        aria-label={t(locale, `theme.${preference}` as MessageKey)}
+        title={t(locale, `theme.${preference}` as MessageKey)}
+        data-preference={preference}
+      >
+        <Icon name={icons[preference]} size={15} />
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { onPageLoad, prefersReducedMotion } from '@shared/lib';
+  import { THEME_STORAGE_KEY, type ThemePreference } from '../model/theme';
+
+  const query = matchMedia('(prefers-color-scheme: dark)');
+
+  function sync(root: HTMLElement) {
+    const current = (document.documentElement.dataset.themePreference ?? 'system') as ThemePreference;
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-preference]')) {
+      button.setAttribute('aria-checked', String(button.dataset.preference === current));
+    }
+  }
+
+  function apply(preference: ThemePreference) {
+    localStorage.setItem(THEME_STORAGE_KEY, preference);
+    const html = document.documentElement;
+    html.dataset.themePreference = preference;
+    html.classList.toggle('dark', preference === 'dark' || (preference === 'system' && query.matches));
+  }
+
+  /** Opens the new theme as a circle from the pressed button. */
+  function reveal(button: HTMLElement, preference: ThemePreference) {
+    const html = document.documentElement;
+    const willBeDark = preference === 'dark' || (preference === 'system' && query.matches);
+    if (!document.startViewTransition || prefersReducedMotion() || willBeDark === html.classList.contains('dark')) {
+      apply(preference);
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    html.style.setProperty('--reveal-x', `${x}px`);
+    html.style.setProperty('--reveal-y', `${y}px`);
+    html.style.setProperty('--reveal-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    html.dataset.themeTransition = '';
+    const transition = document.startViewTransition(() => apply(preference));
+    transition.finished.finally(() => delete html.dataset.themeTransition);
+  }
+
+  onPageLoad(() => {
+    const roots = [...document.querySelectorAll<HTMLElement>('[data-theme-switch]')];
+    const controller = new AbortController();
+    for (const root of roots) {
+      sync(root);
+      root.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-preference]');
+        if (!button) return;
+        const preference = button.dataset.preference as ThemePreference;
+        reveal(button, preference);
+        roots.forEach(sync);
+      }, { signal: controller.signal });
+    }
+    return () => controller.abort();
+  });
+</script>
+
+<style>
+  /* The thumb follows the stored preference that ThemeScript writes on <html>. */
+  [data-thumb] {
+    --index: 1;
+  }
+  :global(html[data-theme-preference='light']) [data-thumb] {
+    --index: 0;
+  }
+  :global(html[data-theme-preference='dark']) [data-thumb] {
+    --index: 2;
+  }
+</style>

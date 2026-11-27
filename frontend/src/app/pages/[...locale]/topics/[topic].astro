@@ -1,0 +1,23 @@
+---
+import Document from '@app/layouts/Document.astro';
+import { firstYear } from '@app/lib';
+import { TopicPage } from '@pages/topic';
+import { getPosts, withTopic } from '@entities/post';
+import { topicMessage, topicSlugs, type Topic } from '@entities/topic';
+import { localeParams, t, type Locale } from '@shared/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const topics = topicSlugs.filter((topic) => withTopic(posts, topic).length > 0);
+  return localeParams().flatMap(({ params, props }) =>
+    topics.map((topic) => ({ params: { ...params, topic }, props: { ...props, topic } })),
+  );
+}
+
+const { locale, topic } = Astro.props as { locale: Locale; topic: Topic };
+const posts = await getPosts();
+---
+
+<Document locale={locale} since={await firstYear()} title={t(locale, topicMessage(topic))}>
+  <TopicPage locale={locale} posts={posts} topic={topic} />
+</Document>

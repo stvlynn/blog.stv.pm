@@ -1,39 +1,25 @@
 # Operations
 
-This section covers how the project is run, built, deployed, and monitored.
-
 ## Documents
 
-- [`local-dev.md`](local-dev.md) — local development setup.
-- [`deployment.md`](deployment.md) — deployment guide.
+- [`local-dev.md`](local-dev.md) — run and check the site locally.
+- [`deployment.md`](deployment.md) — GitHub Pages deployment.
+- [`notion-export.md`](notion-export.md) — how content was exported from Notion, and how to bring more over.
 
 ## Environment
 
-Fill in concrete environment requirements here once the technology stack is chosen:
-
-- Runtime version: `__RUNTIME_VERSION__`
-- Required environment variables: `DATABASE_URL`, `PORT`, `LOG_LEVEL`, etc.
-- Local services: database, cache, message broker.
+- Node.js 24 (`.nvmrc`; Astro 7 needs ≥ 22.23.4) and pnpm 9 (`packageManager` in `package.json`).
+- No environment variables, services or secrets.
 
 ## Commands
 
-Define the standard commands for this project. Placeholders:
+Run from the repository root (each forwards to `frontend/`):
 
 ```sh
-# Install dependencies
-__INSTALL_COMMAND__
-
-# Run tests
-__TEST_COMMAND__
-
-# Run type checks
-__TYPECHECK_COMMAND__
-
-# Start the backend
-__START_BACKEND__
-
-# Start the frontend
-__START_FRONTEND__
+make install     # pnpm --dir frontend install
+make dev         # dev server on http://localhost:4321
+make check       # astro check: TypeScript, Astro components, content schemas
+make build       # static site in frontend/dist
+make preview     # serve frontend/dist
+make normalize   # convert Notion markup left in content/
 ```
-
-Replace these with real commands when the stack is selected.

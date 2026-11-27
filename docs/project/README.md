@@ -1,41 +1,34 @@
 # Project
 
-This section describes the project at a high level: what it is, what it is not, and how the major parts fit together.
+Steven Lynn's personal blog, served at <https://blog.stv.pm>.
 
 ## Documents
 
-- [`architecture.md`](architecture.md) — system architecture, module boundaries, and data flow.
+- [`architecture.md`](architecture.md) — how content becomes the site, module boundaries, and data flow.
 
-## Project overview
+## What it is
 
-This repository is an **agentic-coding template**. It is meant to be copied at the start of a new project so that coding agents can immediately understand the conventions and boundaries.
+- A static site built from markdown in [`content/`](../../content) and deployed to GitHub Pages.
+- Two locales: Chinese (default, no URL prefix) and English (`/en/`). The interface, titles and summaries are translated; post bodies keep the language they were written in (`lang` in frontmatter).
+- Content was exported once from the Notion database "Steven Lynn's Blog". The repository is now the source of truth; see [`operations/notion-export.md`](../operations/notion-export.md).
 
-Because it is a template, concrete technology choices are intentionally left as placeholders. When you copy this template, fill in:
+## What it is not
 
-- Programming language and runtime version.
-- Frontend framework and state-management approach.
-- Backend framework and transport (HTTP, gRPC, events, CLI).
-- Database, cache, and message broker.
-- Hosting and deployment target.
+- No backend, database or user accounts. The `backend/` and `deploy/` folders are untouched template scaffolding.
+- No comments, analytics or third-party scripts.
+
+## Technology stack
+
+| Concern | Choice |
+| --- | --- |
+| Runtime | Node.js 24 (`.nvmrc`), pnpm 9 |
+| Framework | Astro 7, static output, client router with view transitions |
+| Styling | Tailwind CSS 4 with the Sunbeam design system (vendored, MIT) |
+| Markdown | `unified` processor: GFM, math (KaTeX), directives, Shiki, client-side Mermaid |
+| Search | Build-time JSON index, ranked in the browser |
+| Hosting | GitHub Pages via GitHub Actions, custom domain `blog.stv.pm` |
 
 ## Boundaries
 
-The template enforces two architectural boundaries:
-
-- **Frontend:** [Feature-Sliced Design (FSD)](../frontend/README.md).
-- **Backend:** [Domain-Driven Design (DDD) layered architecture](../backend/README.md).
-
-Anything that crosses both boundaries — for example, a shared type contract between frontend and backend — should be documented in [`architecture.md`](architecture.md).
-
-## What belongs here
-
-- Project goals and non-goals.
-- High-level architecture and module relationships.
-- Technology-stack decisions.
-- Cross-cutting concerns that touch both frontend and backend.
-
-## What does not belong here
-
-- Detailed layer rules (those live in [`frontend/`](../frontend/README.md) and [`backend/`](../backend/README.md)).
-- Operational procedures (those live in [`operations/`](../operations/README.md)).
-- Testing or code-review policy (those live in [`quality/`](../quality/README.md)).
+- Frontend follows [Feature-Sliced Design](../frontend/README.md); the project-specific layout is in [`frontend/structure.md`](../frontend/structure.md).
+- Markdown authoring rules live in [`frontend/markdown.md`](../frontend/markdown.md).

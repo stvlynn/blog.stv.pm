@@ -1,0 +1,16 @@
+---
+import Document from '@app/layouts/Document.astro';
+import { firstYear } from '@app/lib';
+import { ArchivePage } from '@pages/archive';
+import { getPosts } from '@entities/post';
+import { localeParams, t, type Locale } from '@shared/i18n';
+
+export const getStaticPaths = localeParams;
+
+const { locale } = Astro.props as { locale: Locale };
+const posts = await getPosts();
+---
+
+<Document locale={locale} since={await firstYear()} title={t(locale, 'archive.title')}>
+  <ArchivePage locale={locale} posts={posts} />
+</Document>

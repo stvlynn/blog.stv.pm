@@ -1,0 +1,20 @@
+---
+import Document from '@app/layouts/Document.astro';
+import { firstYear } from '@app/lib';
+import { InfoPage as InfoPageView } from '@pages/info';
+import { getInfoPages, type InfoPage } from '@entities/info-page';
+import { localeParams, type Locale } from '@shared/i18n';
+
+export async function getStaticPaths() {
+  const pages = await getInfoPages();
+  return localeParams().flatMap(({ params, props }) =>
+    pages.map((page) => ({ params: { ...params, page: page.id }, props: { ...props, page } })),
+  );
+}
+
+const { locale, page } = Astro.props as { locale: Locale; page: InfoPage };
+---
+
+<Document locale={locale} since={await firstYear()} title={page.data.title[locale]} description={page.data.summary[locale]}>
+  <InfoPageView locale={locale} page={page} />
+</Document>

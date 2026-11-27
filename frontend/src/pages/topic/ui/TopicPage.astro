@@ -1,0 +1,33 @@
+---
+import { withTopic, type Post } from '@entities/post';
+import { topicMessage, type Topic } from '@entities/topic';
+import { t, type Locale } from '@shared/i18n';
+import { TopicBar } from '@widgets/topic-bar';
+import { PostGrid } from '@widgets/post-grid';
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+  topic: Topic;
+}
+
+const { locale, posts, topic } = Astro.props;
+const matching = withTopic(posts, topic);
+---
+
+<section class="topic page-column">
+  <h1 class="page-title">{t(locale, topicMessage(topic))}</h1>
+  <TopicBar posts={posts} locale={locale} active={topic} />
+  <PostGrid posts={matching} locale={locale} />
+</section>
+
+<style>
+  .topic {
+    display: grid;
+    gap: 28px;
+    padding-top: clamp(48px, 9vw, 112px);
+  }
+  .page-title {
+    margin-bottom: 12px;
+  }
+</style>

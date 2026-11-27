@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import type { InfoPage } from '@entities/info-page';
+import type { Locale } from '@shared/i18n';
+import { ArticleBody, ArticleHeader } from '@widgets/article';
+
+interface Props {
+  locale: Locale;
+  page: InfoPage;
+}
+
+const { locale, page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<article>
+  <ArticleHeader locale={locale} title={page.data.title[locale]} summary={page.data.summary[locale]} />
+  <div class="layout">
+    <ArticleBody locale={locale} bodyLocale={page.data.lang}>
+      <Content />
+    </ArticleBody>
+  </div>
+</article>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure));
+    justify-content: center;
+    margin-top: clamp(40px, 6vw, 64px);
+    padding-inline: var(--gutter);
+  }
+</style>

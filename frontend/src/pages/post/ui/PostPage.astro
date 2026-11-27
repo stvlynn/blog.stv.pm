@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import { neighbours, readingMinutes, type Post } from '@entities/post';
+import type { Locale } from '@shared/i18n';
+import { ArticleBody, ArticleHeader, ArticleToc } from '@widgets/article';
+import { PostNeighbours } from '@widgets/post-neighbours';
+
+interface Props {
+  locale: Locale;
+  post: Post;
+  posts: Post[];
+}
+
+const { locale, post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const { newer, older } = neighbours(posts, post.id);
+---
+
+<article>
+  <ArticleHeader
+    locale={locale}
+    title={post.data.title[locale]}
+    summary={post.data.summary[locale]}
+    post={{
+      id: post.id,
+      date: post.data.date,
+      minutes: readingMinutes(post.body ?? ''),
+      topics: post.data.topics,
+      cover: post.data.cover,
+      icon: post.data.icon,
+      bodyLocale: post.data.lang,
+    }}
+  />
+  <div class="layout">
+    <ArticleBody locale={locale} bodyLocale={post.data.lang}>
+      <Content />
+    </ArticleBody>
+    <aside class="aside">
+      <ArticleToc locale={locale} headings={headings} />
+    </aside>
+  </div>
+</article>
+<PostNeighbours locale={locale} newer={newer} older={older} />
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure));
+    justify-content: center;
+    margin-top: clamp(40px, 6vw, 64px);
+    padding-inline: var(--gutter);
+  }
+  @media (min-width: 1200px) {
+    .layout {
+      grid-template-columns: 220px minmax(0, var(--measure)) 220px;
+      gap: 56px;
+    }
+    .layout > :global(.prose) {
+      grid-column: 2;
+    }
+    .aside {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>

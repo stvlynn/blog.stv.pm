@@ -5,8 +5,8 @@ This directory is the single source of truth for how this project is built, orga
 ## Domain map
 
 - [`project/`](project/README.md) — project overview, goals, architecture, and boundaries.
-- [`frontend/`](frontend/README.md) — Feature-Sliced Design (FSD) conventions.
-- [`backend/`](backend/README.md) — Domain-Driven Design (DDD) layered conventions.
+- [`frontend/`](frontend/README.md) — Feature-Sliced Design (FSD) conventions, the project's structure, and the markdown dialect.
+- [`backend/`](backend/README.md) — Domain-Driven Design (DDD) layered conventions (template; the blog has no backend).
 - [`operations/`](operations/README.md) — local development, CI/CD, and deployment.
 - [`quality/`](quality/README.md) — testing strategy, code-review expectations, and Agent Skills.
 - [`decisions/`](decisions/README.md) — architecture decision records (ADRs).

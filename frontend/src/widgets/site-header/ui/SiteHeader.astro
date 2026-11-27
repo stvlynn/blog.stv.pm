@@ -1,0 +1,237 @@
+---
+import { getInfoPages, infoPagePath } from '@entities/info-page';
+import { ThemeSwitch } from '@features/switch-theme';
+import { LocaleSwitch } from '@features/switch-locale';
+import { SearchTrigger } from '@features/search-posts';
+import { Icon } from '@shared/ui';
+import { localizePath, stripLocale, t, type Locale } from '@shared/i18n';
+import { site } from '@shared/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const current = stripLocale(Astro.url.pathname);
+const pages = await getInfoPages();
+const nav = [
+  { path: '/archive/', label: t(locale, 'nav.archive') },
+  ...pages.map((page) => ({ path: infoPagePath(page.id), label: page.data.title[locale] })),
+];
+---
+
+<header class="header" transition:name="site-header">
+  <div class="bar">
+    <a class="brand" href={localizePath(locale, '/')} aria-current={current === '/' ? 'page' : undefined}>
+      <span class="mark" aria-hidden="true"></span>
+      <span class="name">{site.author}</span>
+    </a>
+
+    <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
+      <ul class="links">
+        {
+          nav.map(({ path, label }) => {
+            const active = current === path || (path === '/archive/' && current.startsWith('/topics/'));
+            return (
+              <li>
+                <a href={localizePath(locale, path)} aria-current={active ? 'page' : undefined}>
+                  {active && <span class="pill" transition:name="nav-pill" />}
+                  <span class="label">{label}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <div class="switches">
+        <LocaleSwitch locale={locale} />
+        <ThemeSwitch locale={locale} />
+      </div>
+    </nav>
+
+    <div class="tools">
+      <SearchTrigger locale={locale} />
+      <button type="button" class="menu material-face" popovertarget="site-menu" aria-label={t(locale, 'nav.primary')}>
+        <Icon name="Menu" size={17} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-height);
+    background: color-mix(in oklab, var(--background) 94%, transparent);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--duration-toggle) var(--ease-out);
+  }
+  :global(html[data-scrolled]) .header {
+    border-bottom-color: var(--border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: var(--page-max);
+    height: 100%;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-stack-display);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'opsz' 36, 'SOFT' 50;
+  }
+  /* A sun disc with a sliver of shade: the Sunbeam mark, drawn in CSS. */
+  .mark {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--yellow-300), var(--yellow-500) 60%, var(--yellow-700));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 1px 2px rgb(110 70 0 / 0.25);
+    transition: rotate 600ms var(--ease-spring);
+  }
+  .mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(115deg, transparent 58%, rgb(20 18 14 / 0.18) 58%);
+  }
+  .brand:hover .mark {
+    rotate: 120deg;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    inset: auto;
+    position: static;
+  }
+  .links {
+    display: flex;
+    gap: 2px;
+    margin-inline: auto;
+  }
+  .links a {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    height: 34px;
+    padding-inline: 14px;
+    border-radius: 9999px;
+    font-size: 14px;
+    color: var(--muted-foreground);
+    transition: color var(--duration-toggle) var(--ease-out);
+  }
+  .links a:hover,
+  .links a[aria-current='page'] {
+    color: var(--foreground);
+  }
+  .label {
+    position: relative;
+  }
+  .pill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--flat-face);
+  }
+  .switches {
+    display: flex;
+    gap: 8px;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .menu {
+    display: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 900px) {
+    .tools {
+      margin-inline-start: auto;
+    }
+    .menu {
+      display: inline-grid;
+    }
+    .nav:not(:popover-open) {
+      display: none;
+    }
+    .nav:popover-open {
+      position: fixed;
+      inset: calc(var(--header-height) - 4px) var(--gutter) auto auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      width: min(280px, calc(100vw - 2 * var(--gutter)));
+      padding: var(--panel-inset);
+      border-radius: var(--radius-panel);
+      transform-origin: top right;
+      transition: opacity var(--duration-popup) var(--ease-spring), scale var(--duration-popup) var(--ease-spring), display var(--duration-popup) allow-discrete, overlay var(--duration-popup) allow-discrete;
+      @apply material-panel;
+    }
+    @starting-style {
+      .nav:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+    .links {
+      flex-direction: column;
+      margin: 0;
+    }
+    .links a {
+      justify-items: start;
+      height: 42px;
+      border-radius: var(--radius-panel-inner);
+      font-size: 15px;
+    }
+    .switches {
+      justify-content: space-between;
+      padding: 4px;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+
+  onPageLoad(() => {
+    const html = document.documentElement;
+    const update = () => html.toggleAttribute('data-scrolled', scrollY > 8);
+    update();
+    addEventListener('scroll', update, { passive: true });
+    const menu = document.getElementById('site-menu');
+    const closeMenu = () => menu?.matches(':popover-open') && menu.hidePopover();
+    document.addEventListener('astro:before-preparation', closeMenu);
+    return () => {
+      removeEventListener('scroll', update);
+      document.removeEventListener('astro:before-preparation', closeMenu);
+    };
+  });
+</script>

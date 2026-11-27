@@ -1,0 +1,42 @@
+import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import remarkDirective from 'remark-directive';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+import { site } from './src/shared/config/site';
+import { remarkBlogDirectives } from './src/app/markdown/remark-blog-directives';
+import { remarkHtmlEmbed } from './src/app/markdown/remark-html-embed';
+import { rehypeFigures } from './src/app/markdown/rehype-figures';
+import { rehypeInternalLinks } from './src/app/markdown/rehype-internal-links';
+import { postAssets } from './src/app/integrations/post-assets';
+
+export default defineConfig({
+  site: site.url,
+  srcDir: './src/app',
+  devToolbar: { enabled: false },
+  trailingSlash: 'always',
+  build: { format: 'directory' },
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  integrations: [sitemap(), postAssets()],
+  image: { layout: 'constrained', responsiveStyles: true },
+  markdown: {
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'vitesse-dark' },
+      defaultColor: false,
+      wrap: false,
+    },
+    processor: unified({
+      remarkPlugins: [remarkMath, remarkDirective, remarkBlogDirectives, remarkHtmlEmbed],
+      rehypePlugins: [[rehypeKatex, { strict: false }], rehypeFigures, rehypeInternalLinks],
+    }),
+  },
+  vite: {
+    plugins: [tailwindcss()],
+    // Content lives beside the app, in ../content; let the dev server read it.
+    server: { fs: { allow: ['.', '../content'] } },
+  },
+});

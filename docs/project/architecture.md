@@ -1,73 +1,57 @@
 # Architecture
 
-> High-level system architecture. Update this file when the project grows or when major modules are added.
-
 ## Overview
 
-This project follows a clean separation between:
-
-- **Frontend** — structured with [Feature-Sliced Design (FSD)](../frontend/README.md).
-- **Backend** — structured with [Domain-Driven Design (DDD)](../backend/README.md) layered architecture.
-
-The two sides communicate through well-defined contracts. The backend exposes the domain through adapters in the `interfaces` layer; the frontend consumes those contracts in the `features` and `entities` layers.
-
-## Context diagram
-
 ```text
-+-----------+        HTTP / events        +-----------------------------+
-|  Frontend |  <------------------------->  |  Backend interfaces layer   |
-|   (FSD)   |                             |  (controllers / adapters)   |
-+-----------+                             +-----------------------------+
-                                                      |
-                                                      v
-+-----------+                             +-----------------------------+
-|   User    |                             |  Application layer          |
-|           |                             |  (use cases / services)     |
-+-----------+                             +-----------------------------+
-                                                      |
-                                                      v
-                                          +-----------------------------+
-                                          |  Domain layer               |
-                                          |  (entities / value objects) |
-                                          +-----------------------------+
-                                                      ^
-                                                      |
-                                          +-----------------------------+
-                                          |  Infrastructure layer       |
-                                          |  (DB / external services)   |
-                                          +-----------------------------+
+content/                       frontend/ (Astro, FSD)                     GitHub Pages
+  posts/<slug>/index.md   ─┐
+  posts/<slug>/cover.jpg   ├─► content collections ─► routes ─► static HTML ─► blog.stv.pm
+  posts/<slug>/*.html      │   (src/app/content.config.ts)            + /posts/<slug>/*.html
+  pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
 ```
+
+Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the hero shader, and the article enhancements (embed fitting, image zoom, code copy, Mermaid).
+
+## Content model
+
+| Collection | Location | Id | Notes |
+| --- | --- | --- | --- |
+| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang` |
+| `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
+
+Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`.
+
+## Routing and locales
+
+| URL | Route file |
+| --- | --- |
+| `/`, `/en/` | `src/app/pages/[...locale]/index.astro` |
+| `/posts/<slug>/` | `src/app/pages/[...locale]/posts/[slug].astro` |
+| `/topics/<topic>/` | `src/app/pages/[...locale]/topics/[topic].astro` |
+| `/archive/` | `src/app/pages/[...locale]/archive.astro` |
+| `/about/`, `/projects/`, `/friends/` | `src/app/pages/[...locale]/[page].astro` |
+| `/rss.xml`, `/en/rss.xml` | `src/app/pages/[...locale]/rss.xml.ts` |
+| `/search-index.json` | `src/app/pages/search-index.json.ts` |
+
+`[...locale]` is `undefined` for Chinese and `en` for English (`localeParams()` in `shared/i18n`). Post bodies are rendered once; links between posts are written locale-free (`/posts/<slug>`) and pointed at the reader's locale in the browser by `features/localize-links`.
 
 ## Module boundaries
 
-| Module | Responsibility | Example |
-|--------|----------------|---------|
-| Frontend `app` | Application setup, providers, routing entry | bootstrapping the SPA |
-| Frontend `pages` | Page composition and routing parameter handling | `/orders` page |
-| Frontend `widgets` | Self-contained UI blocks composed of features | order summary card |
-| Frontend `features` | End-to-end user scenarios | place order, cancel order |
-| Frontend `entities` | Domain data and rules | `Order`, `User` |
-| Frontend `shared` | Reusable primitives and utilities | button, date formatter |
-| Backend `interfaces` | Transport adapters | HTTP controller |
-| Backend `application` | Use-case orchestration | `PlaceOrderService` |
-| Backend `domain` | Business rules | `Order`, `OrderStatus` |
-| Backend `infrastructure` | Concrete implementations | repository using PostgreSQL |
+| Layer | In this project |
+| --- | --- |
+| `app` (Astro `srcDir`) | route files, document layout, global styles and Sunbeam tokens, content config, markdown plugins, build integration |
+| `pages` | one component per screen: home, topic, post, archive, info, not-found |
+| `widgets` | site header and footer, hero stage, post grid, topic bar, article parts, archive timeline, post neighbours |
+| `features` | theme switch, locale switch, search, embed fitting, image zoom, code copy, Mermaid, link localization |
+| `entities` | `post`, `topic`, `info-page` — content queries and pure rules |
+| `shared` | i18n, site config, DOM helpers, icons |
+
+### Documented exception
+
+Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`, and the route files in `src/app/pages/` belong to the **app** layer (routing entry). They stay thin: build static paths, wrap an FSD page from `src/pages/` in `app/layouts/Document.astro`.
 
 ## Cross-cutting concerns
 
-- **Authentication / authorization** — document the chosen strategy here once it is decided.
-- **Error handling** — both sides must use the contract defined in [`backend/api-conventions.md`](../backend/api-conventions.md).
-- **Logging and observability** — see [`backend/logging.md`](../backend/logging.md).
-- **Validation** — backend validates at the boundary; frontend validates for immediate UX feedback, but the backend is the source of truth.
-
-## Technology-stack placeholders
-
-Replace these with real decisions:
-
-- Runtime: `__RUNTIME__`
-- Frontend framework: `__FRONTEND_FRAMEWORK__`
-- Backend framework: `__BACKEND_FRAMEWORK__`
-- Database: `__DATABASE__`
-- Cache: `__CACHE__`
-- Message broker: `__MESSAGE_BROKER__`
-- Hosting: `__HOSTING__`
+- **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
+- **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. Everything honours `prefers-reduced-motion`.
+- **Copy** — every interface string is a key in `shared/i18n/dictionaries`.

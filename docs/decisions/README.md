@@ -13,6 +13,7 @@ Write an ADR when the decision:
 ## Existing decisions
 
 - [`adr-template.md`](adr-template.md) — template for new ADRs.
+- [`001-astro-static-blog.md`](001-astro-static-blog.md) — Astro static site with a markdown content folder.
 
 ## Naming
 

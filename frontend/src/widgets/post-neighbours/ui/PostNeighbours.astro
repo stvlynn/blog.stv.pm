@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import { postPath, type Post } from '@entities/post';
+import { Icon } from '@shared/ui';
+import { localizePath, t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+  newer?: Post;
+  older?: Post;
+}
+
+const { locale, newer, older } = Astro.props;
+const items = [
+  older && { post: older, label: t(locale, 'post.previous'), icon: 'ArrowLeft' as const, side: 'older' },
+  newer && { post: newer, label: t(locale, 'post.next'), icon: 'ArrowRight' as const, side: 'newer' },
+].filter((item) => !!item);
+---
+
+<nav class="neighbours">
+  {
+    items.map(({ post, label, icon, side }) => (
+      <a class:list={['item', side]} href={localizePath(locale, postPath(post.id))} data-material="raised">
+        <Image src={post.data.cover} alt="" widths={[160, 320]} sizes="120px" class="thumb" transition:name={`cover-${post.id}`} />
+        <span class="text">
+          <span class="label">
+            <Icon name={icon} size={13} />
+            {label}
+          </span>
+          <span class="title">{post.data.title[locale]}</span>
+        </span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .neighbours {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    max-width: calc(var(--measure) + 160px);
+    margin: clamp(72px, 10vw, 120px) auto 0;
+    padding-inline: var(--gutter);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: var(--panel-inset);
+    border-radius: var(--radius-panel);
+    transition: translate 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+    @apply material-panel;
+  }
+  .item:hover {
+    translate: 0 -2px;
+    box-shadow: inset 0 1px 0 var(--panel-highlight), var(--shadow-4);
+  }
+  .newer {
+    grid-column: 2;
+    flex-direction: row-reverse;
+    text-align: end;
+  }
+  .item :global(.thumb) {
+    flex: none;
+    width: 96px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-panel-inner);
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  .text {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .newer .label {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+  .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--font-stack-display);
+    font-size: 16px;
+    line-height: 1.35;
+    font-variation-settings: 'opsz' 36, 'SOFT' 30;
+  }
+  @media (max-width: 720px) {
+    .neighbours {
+      grid-template-columns: 1fr;
+    }
+    .newer {
+      grid-column: 1;
+    }
+    .item :global(.thumb) {
+      width: 72px;
+    }
+  }
+</style>

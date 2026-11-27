@@ -1,5 +1,15 @@
 # Testing
 
+## Current gates
+
+The blog has no unit or end-to-end tests yet. Every change must pass:
+
+- `make check` — `astro check`: TypeScript, Astro components, and content frontmatter against the collection schemas.
+- `make build` — renders every page in both locales; a broken directive, missing asset or unknown topic fails the build.
+- A look in the browser at desktop and phone widths, in light and dark themes, for UI changes.
+
+Pure functions in `entities/` (`readingMinutes`, `monthlyCounts`, `neighbours`) and the markdown plugins are the first candidates for unit tests.
+
 ## Test pyramid
 
 1. **Unit tests** — fast, isolated tests for domain logic and pure functions.

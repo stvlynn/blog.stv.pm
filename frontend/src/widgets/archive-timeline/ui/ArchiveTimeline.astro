@@ -1,0 +1,269 @@
+---
+import { getImage } from 'astro:assets';
+import { groupByYear, monthlyCounts, postPath, type Post } from '@entities/post';
+import { topicMessage } from '@entities/topic';
+import { formatDate, isoDate, localizePath, t, type Locale } from '@shared/i18n';
+
+interface Props {
+  posts: Post[];
+  locale: Locale;
+}
+
+const { posts, locale } = Astro.props;
+const years = groupByYear(posts);
+const months = monthlyCounts(posts);
+const peak = Math.max(...months.map(({ count }) => count));
+const previews = new Map(
+  await Promise.all(posts.map(async (post) => [post.id, (await getImage({ src: post.data.cover, width: 360, format: 'webp' })).src] as const)),
+);
+---
+
+<div class="archive" data-archive>
+  <figure class="chart" aria-label={t(locale, 'archive.months')}>
+    <ol class="bars">
+      {
+        months.map(({ month, count }) => (
+          <li class:list={['bar', { empty: count === 0, january: month.endsWith('-01') }]} style={`--v:${count / peak}`} title={`${month} · ${count}`}>
+            {month.endsWith('-01') && <span class="year tabular">{month.slice(0, 4)}</span>}
+          </li>
+        ))
+      }
+    </ol>
+  </figure>
+
+  {
+    years.map(([year, items]) => (
+      <section class="year-group" id={`y${year}`}>
+        <h2 class="year-title tabular">
+          {year}
+          <span class="count">{t(locale, 'archive.count', { n: items.length })}</span>
+        </h2>
+        <ol class="rows">
+          {items.map((post) => (
+            <li>
+              <a class="row" href={localizePath(locale, postPath(post.id))} data-preview={previews.get(post.id)}>
+                <time datetime={isoDate(post.data.date)} class="date tabular">{formatDate(post.data.date, locale, 'short')}</time>
+                <span class="title">{post.data.title[locale]}</span>
+                <span class="topic">{t(locale, topicMessage(post.data.topics[0]))}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+  <div class="preview" aria-hidden="true" data-material="raised" data-preview-card><img alt="" /></div>
+</div>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .archive {
+    position: relative;
+  }
+  .chart {
+    margin-bottom: clamp(56px, 8vw, 96px);
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 120px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    position: relative;
+    flex: 1;
+    height: calc(6px + var(--v) * 94px);
+    border-radius: 3px 3px 1px 1px;
+    background: var(--foreground);
+    opacity: 0.85;
+    transform-origin: bottom;
+    animation: grow 900ms var(--ease-out) both;
+    animation-delay: calc(var(--v) * 200ms);
+    transition: opacity var(--duration-toggle) var(--ease-out);
+  }
+  .bar.empty {
+    height: 3px;
+    background: var(--border);
+    opacity: 1;
+  }
+  .bars:hover .bar:not(:hover) {
+    opacity: 0.35;
+  }
+  @keyframes grow {
+    from {
+      scale: 1 0;
+    }
+  }
+  .year {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 32px);
+    font-family: var(--font-stack-mono);
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .january::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    bottom: -26px;
+    height: 20px;
+    width: 1px;
+    background: var(--border);
+  }
+  .year-group {
+    display: grid;
+    grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 28px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: var(--header-height);
+  }
+  .year-title {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    align-self: start;
+    display: grid;
+    font-family: var(--font-stack-display);
+    font-size: clamp(44px, 6vw, 76px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+  }
+  .count {
+    margin-top: 10px;
+    font-family: var(--font-stack-sans);
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 16px;
+    padding: 12px 14px;
+    margin-inline: -14px;
+    border-radius: 14px;
+    transition: background-color var(--duration-press) var(--ease-out);
+  }
+  .row:hover {
+    background: var(--flat-face);
+  }
+  .date {
+    font-family: var(--font-stack-mono);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .title {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .topic {
+    font-size: 12.5px;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .preview {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 30;
+    width: 220px;
+    padding: 6px;
+    border-radius: 22px;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.9;
+    rotate: var(--r, 0deg);
+    translate: var(--x, 0) var(--y, 0);
+    transition: opacity 220ms var(--ease-out), scale 320ms var(--ease-spring);
+    @apply material-panel;
+  }
+  .preview[data-shown] {
+    opacity: 1;
+    scale: 1;
+  }
+  .preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+  @media (max-width: 720px) {
+    .year-group {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .year-title {
+      position: static;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .row {
+      grid-template-columns: 46px minmax(0, 1fr);
+    }
+    .topic,
+    .preview {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad, prefersReducedMotion } from '@shared/lib';
+
+  const FOLLOW = 0.18;
+  const OFFSET = { x: 28, y: -70 };
+
+  // A small cover preview follows the pointer over the list, trailing it a little.
+  onPageLoad(() => {
+    const root = document.querySelector<HTMLElement>('[data-archive]');
+    if (!root || !matchMedia('(hover: hover)').matches) return;
+    const card = root.querySelector<HTMLElement>('[data-preview-card]')!;
+    const image = card.querySelector('img')!;
+    const target = { x: 0, y: 0 };
+    const position = { x: 0, y: 0 };
+    let frame = 0;
+    const reduced = prefersReducedMotion();
+
+    const tick = () => {
+      const dx = target.x - position.x;
+      position.x += dx * (reduced ? 1 : FOLLOW);
+      position.y += (target.y - position.y) * (reduced ? 1 : FOLLOW);
+      card.style.setProperty('--x', `${position.x}px`);
+      card.style.setProperty('--y', `${position.y}px`);
+      card.style.setProperty('--r', `${Math.max(-6, Math.min(6, dx * 0.08))}deg`);
+      frame = Math.abs(dx) > 0.5 || Math.abs(target.y - position.y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    const onMove = (event: PointerEvent) => {
+      const row = (event.target as HTMLElement).closest<HTMLAnchorElement>('[data-preview]');
+      if (!row) {
+        delete card.dataset.shown;
+        return;
+      }
+      if (image.getAttribute('src') !== row.dataset.preview) image.src = row.dataset.preview!;
+      target.x = event.clientX + OFFSET.x;
+      target.y = event.clientY + OFFSET.y;
+      if (!('shown' in card.dataset)) {
+        position.x = target.x;
+        position.y = target.y;
+      }
+      card.dataset.shown = '';
+      frame ||= requestAnimationFrame(tick);
+    };
+    const hide = () => delete card.dataset.shown;
+    root.addEventListener('pointermove', onMove);
+    root.addEventListener('pointerleave', hide);
+    addEventListener('scroll', hide, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', hide);
+    };
+  });
+</script>

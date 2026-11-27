@@ -1,0 +1,55 @@
+---
+import type { Post } from '@entities/post';
+import type { Locale } from '@shared/i18n';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: Post[];
+  locale: Locale;
+  /** Gives the newest post a wide card. */
+  featureFirst?: boolean;
+}
+
+const { posts, locale, featureFirst = false } = Astro.props;
+---
+
+<div class="grid" data-post-grid>
+  {posts.map((post, index) => <PostCard post={post} locale={locale} featured={featureFirst && index === 0} index={index} />)}
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: clamp(14px, 2vw, 22px);
+  }
+</style>
+
+<script>
+  import { onPageLoad, prefersReducedMotion } from '@shared/lib';
+
+  const MAX_TILT_DEG = 3;
+
+  onPageLoad(() => {
+    if (prefersReducedMotion() || !matchMedia('(hover: hover)').matches) return;
+    const controller = new AbortController();
+    for (const card of document.querySelectorAll<HTMLElement>('[data-card]')) {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        card.style.setProperty('--tilt-x', `${(0.5 - y) * MAX_TILT_DEG}deg`);
+        card.style.setProperty('--tilt-y', `${(x - 0.5) * MAX_TILT_DEG}deg`);
+        card.style.setProperty('--sheen-x', `${x * 100}%`);
+        card.style.setProperty('--sheen-y', `${y * 100}%`);
+        card.style.setProperty('--sheen', '1');
+      }, { signal: controller.signal });
+      const reset = () => {
+        for (const name of ['--tilt-x', '--tilt-y', '--sheen']) card.style.removeProperty(name);
+      };
+      card.addEventListener('pointerleave', reset, { signal: controller.signal });
+      card.addEventListener('click', reset, { signal: controller.signal });
+    }
+    return () => controller.abort();
+  });
+</script>

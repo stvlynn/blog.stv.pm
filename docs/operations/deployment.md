@@ -1,46 +1,25 @@
 # Deployment
 
-> How the project is built and deployed.
+## Target
 
-## Deployment target
+- GitHub Pages, deployed by GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`, or manually with *Run workflow*.
+- Custom domain `blog.stv.pm` from `frontend/public/CNAME`.
 
-- Hosting: `__HOSTING__`
-- CI/CD platform: `__CI_CD__`
-- Container registry: `__REGISTRY__`
+## One-time repository setup
 
-## Build
+1. *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
+2. *Settings → Pages → Custom domain*: `blog.stv.pm`, then enable *Enforce HTTPS* once the certificate is issued.
+3. DNS: a `CNAME` record from `blog.stv.pm` to `stvlynn.github.io`.
 
-```sh
-__BUILD_COMMAND__
-```
+## Pipeline
 
-## Deploy
+| Workflow | Trigger | Steps |
+| --- | --- | --- |
+| `ci.yml` | pull request to `main` | install, `astro check`, build |
+| `deploy.yml` | push to `main`, manual | install, `astro check`, build, upload `frontend/dist`, deploy to Pages |
 
-```sh
-__DEPLOY_COMMAND__
-```
-
-Deployment assets (Dockerfiles, Kubernetes manifests) live in [`deploy/`](../../deploy/README.md). They are placeholders and must be adjusted to the project's actual stack and hosting environment.
-
-## Database migrations
-
-- Run migrations as part of the deployment pipeline.
-- Back up production data before running destructive migrations.
-- Migrations should be idempotent and reversible when possible.
+Both restore `frontend/node_modules/.astro` so unchanged images are not optimized again.
 
 ## Rollback
 
-- Keep the previous release available for quick rollback.
-- Document the rollback command and expected recovery time.
-
-## Health checks
-
-- Expose a `/health` endpoint.
-- Health checks should verify database connectivity and critical dependencies.
-- Do not include dependency details in the public health response that could aid attackers.
-
-## Monitoring
-
-- Collect logs with structured JSON.
-- Set up alerts for error rate, latency, and dependency failures.
-- Use correlation IDs to trace requests across services.
+Revert the offending commit on `main`; the deploy workflow publishes the previous state. A previous run can also be re-run from the Actions tab.

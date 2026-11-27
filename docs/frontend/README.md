@@ -24,3 +24,8 @@ This section defines how the frontend is organized using **Feature-Sliced Design
 ## Core principle
 
 Code is organized by **scope of change**, not by technical type. A feature contains everything it needs — UI, state, API, and utilities — so that changes to one feature do not leak into unrelated files.
+
+## This project
+
+- [`structure.md`](structure.md) — where each layer lives in `frontend/`, styling and client-script conventions.
+- [`markdown.md`](markdown.md) — the markdown dialect posts are written in (embeds, directives, math).

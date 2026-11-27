@@ -1,0 +1,419 @@
+/*
+ * Sunbeam materials: flat and raised.
+ *
+ * A layer has one material, and everything in it takes that material. The
+ * page and its chrome are flat. A layer that floats above them (a panel, a
+ * popover, a menu, a dialog) is raised, and so is every control inside it.
+ * Mark a layer with `data-material="raised"`, or `"flat"` to flatten a part
+ * inside a raised one. `Panel` does this for you.
+ *
+ *   flat    a fill and nothing else: no border, no shadow, no gradient.
+ *   raised  a faint top-to-bottom gradient, a translucent 1px edge, a 1px
+ *           inner highlight along the top, and layered warm shadows. In dark
+ *           mode the face is a lighter gray than the panel under it, and
+ *           its shadows are half black.
+ *
+ * Controls read the nearest layer through two space toggles. In a flat
+ * layer `--when-flat` is `initial`, so `var(--when-flat, X)` gives X, while
+ * `var(--when-raised, Y)` gives nothing; a raised layer swaps them. The
+ * toggles hold no colors, so the colors resolve at the control itself and a
+ * `.dark` or `.light` part inside a layer still gets its own.
+ *
+ * Edges are written as border-width, border-style and border-color, never the
+ * `border` shorthand: a minifier (Lightning CSS in Next.js and Tailwind)
+ * reads two toggled colors in the shorthand as one and keeps only the flat
+ * one, so a raised face lost its edge and showed a currentColor ring.
+ */
+
+@layer base {
+  :root,
+  [data-material="flat"] {
+    --when-flat: initial;
+    --when-raised: ;
+  }
+
+  [data-material="raised"] {
+    --when-flat: ;
+    --when-raised: initial;
+  }
+}
+
+/* The face of a button or other control: flat or raised, as its layer is. */
+@utility material-face {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--when-raised, var(--raised-edge)) var(--when-flat, transparent);
+  background-clip: var(--when-raised, padding-box) var(--when-flat, border-box);
+  background-color: var(--when-raised, var(--raised-face-to))
+    var(--when-flat, var(--flat-face));
+  background-image: var(
+      --when-raised,
+      linear-gradient(var(--raised-face-from), var(--raised-face-to))
+    )
+    var(--when-flat, none);
+  box-shadow: var(
+      --when-raised,
+      inset 0 1px 0 var(--raised-highlight),
+      var(--raised-shadow)
+    )
+    var(--when-flat, 0 0 #0000);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--when-raised, var(--raised-face-to))
+        var(--when-flat, var(--flat-face-hover));
+      background-image: var(
+          --when-raised,
+          linear-gradient(
+            var(--raised-face-from),
+            color-mix(in oklab, var(--raised-face-to) 50%, var(--raised-face-from))
+          )
+        )
+        var(--when-flat, none);
+    }
+  }
+
+  &:active {
+    background-color: var(--when-raised, var(--raised-face-pressed))
+      var(--when-flat, var(--flat-face-pressed));
+    background-image: none;
+    box-shadow: var(--when-raised, var(--raised-shadow-pressed))
+      var(--when-flat, 0 0 #0000);
+  }
+}
+
+/* The face of the one primary action: flat yellow, or raised yellow. */
+@utility material-face-primary {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--when-raised, var(--raised-primary-edge))
+    var(--when-flat, transparent);
+  background-clip: var(--when-raised, padding-box) var(--when-flat, border-box);
+  background-color: var(--when-raised, var(--raised-primary-to))
+    var(--when-flat, var(--primary));
+  background-image: var(
+      --when-raised,
+      linear-gradient(var(--raised-primary-from), var(--raised-primary-to))
+    )
+    var(--when-flat, none);
+  box-shadow: var(
+      --when-raised,
+      inset 0 1px 0 var(--raised-primary-highlight),
+      var(--raised-shadow)
+    )
+    var(--when-flat, 0 0 #0000);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--when-raised, var(--raised-primary-to))
+        var(--when-flat, color-mix(in oklab, var(--primary) 88%, var(--foreground)));
+    }
+  }
+
+  &:active {
+    background-image: none;
+    box-shadow: var(--when-raised, var(--raised-shadow-pressed))
+      var(--when-flat, 0 0 #0000);
+  }
+}
+
+/* The chosen segment of a segmented control: raised, or a flat solid fill. */
+@utility material-thumb {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--when-raised, var(--raised-edge)) var(--when-flat, transparent);
+  background-clip: var(--when-raised, padding-box) var(--when-flat, border-box);
+  background-color: var(--when-raised, var(--raised-face-to))
+    var(--when-flat, var(--flat-thumb));
+  background-image: var(
+      --when-raised,
+      linear-gradient(var(--raised-face-from), var(--raised-face-to))
+    )
+    var(--when-flat, none);
+  box-shadow: var(
+      --when-raised,
+      inset 0 1px 0 var(--raised-highlight),
+      var(--raised-shadow)
+    )
+    var(--when-flat, 0 0 #0000);
+}
+
+/* A recessed track that holds choices: a segmented control's, a switch's. */
+@utility material-well {
+  background-color: var(--when-raised, var(--well-face))
+    var(--when-flat, var(--flat-face));
+  box-shadow: var(--when-raised, var(--well-shadow)) var(--when-flat, 0 0 #0000);
+}
+
+/* A floating raised layer. Pair it with data-material="raised". */
+@utility material-panel {
+  border: 1px solid var(--panel-edge);
+  background-clip: padding-box;
+  background-color: var(--panel-face-to);
+  background-image: linear-gradient(var(--panel-face-from), var(--panel-face-to));
+  box-shadow:
+    inset 0 1px 0 var(--panel-highlight),
+    var(--panel-shadow);
+  color: var(--foreground);
+}
+
+/*
+ * Rounded corners that curve continuously, as Apple's do, where the browser
+ * draws `corner-shape`; elsewhere they stay quarter circles. A squircle
+ * starts its curve where a circle of the same radius does but bends more
+ * tightly, so the radius grows by 1.5 to keep the corner as soft as the
+ * circular one it replaces. Use it on panels and cards, not on pills.
+ */
+@utility rounded-continuous-* {
+  border-radius: --value(--radius-*, [length]);
+
+  @supports (corner-shape: squircle) {
+    corner-shape: squircle;
+    border-radius: calc(--value(--radius- *, [length]) * 1.5);
+  }
+}
+
+/*
+ * The face of a text field. On the page it is solid content, a card with a
+ * hairline; in a raised layer it is recessed, a well with no edge, so it
+ * reads as a place to put something rather than a thing to press. Focus
+ * draws the ring outside, never a colored border.
+ */
+@utility material-field {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--when-raised, transparent) var(--when-flat, var(--input));
+  background-color: var(--when-raised, var(--well-face)) var(--when-flat, var(--card));
+  box-shadow: var(--when-raised, var(--well-shadow)) var(--when-flat, 0 0 #0000);
+}
+
+/*
+ * Motion for Base UI popups. Popover, menu, select and the like grow from
+ * their anchor on a short spring and leave faster, on the ease-out curve.
+ * They read Base UI's [data-starting-style] and [data-ending-style].
+ */
+@utility popup-motion {
+  transform-origin: var(--transform-origin, center);
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-popup);
+  transition-timing-function: var(--ease-spring);
+
+  &[data-starting-style] {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.98;
+    transition-duration: var(--duration-popup-exit);
+    transition-timing-function: var(--ease-out);
+  }
+
+  &[data-instant] {
+    transition-duration: 0ms;
+  }
+}
+
+/* A tooltip: a quick fade with a 2px rise, and an even quicker exit. */
+@utility tooltip-motion {
+  transform-origin: var(--transform-origin, center);
+  transition-property: opacity, translate;
+  transition-duration: var(--duration-tooltip);
+  transition-timing-function: var(--ease-out);
+
+  &[data-starting-style] {
+    opacity: 0;
+    translate: 0 2px;
+  }
+
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--duration-tooltip-exit);
+  }
+
+  &[data-instant] {
+    transition-duration: 0ms;
+  }
+}
+
+/* A dialog: rises 8px from 0.96 on a spring, leaves on ease-out. */
+@utility dialog-motion {
+  transition-property: opacity, scale, translate;
+  transition-duration: var(--duration-dialog);
+  transition-timing-function: var(--ease-spring);
+
+  &[data-starting-style] {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 8px;
+  }
+
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.98;
+    transition-duration: var(--duration-dialog-exit);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/*
+ * A drawer slides from its edge on the drawer curve and follows the finger
+ * while it is swiped (Base UI sets the movement variables). A fast swipe
+ * shortens the exit: --drawer-swipe-strength runs from 0 to 1.
+ */
+@utility drawer-motion {
+  transition-property: transform;
+  transition-duration: var(--duration-drawer);
+  transition-timing-function: var(--ease-drawer);
+  transform: translate(
+    var(--drawer-swipe-movement-x, 0px),
+    var(--drawer-swipe-movement-y, 0px)
+  );
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+    user-select: none;
+  }
+
+  &[data-ending-style] {
+    transition-duration: calc(
+      var(--drawer-swipe-strength, 1) * var(--duration-drawer-exit)
+    );
+  }
+}
+
+/* The ink scrim behind a dialog or drawer. */
+@utility backdrop-motion {
+  background-color: color-mix(in oklab, var(--scrim) 28%, transparent);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition-property: opacity;
+  transition-duration: var(--duration-dialog);
+  transition-timing-function: var(--ease-out);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    transition-duration: var(--duration-dialog-exit);
+  }
+
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+}
+
+/*
+ * A toast in Base UI's stack. Toasts behind the front one peek out 10px
+ * and shrink; hovering or focusing the stack fans them out. A toast
+ * enters from its edge on a spring, follows a swipe, and leaves the way
+ * it was swiped. Base UI sets the --toast-* variables.
+ */
+@utility toast-motion {
+  --gap: 10px;
+  --peek: 10px;
+  --dir: 1;
+  --scale: calc(max(0, 1 - (var(--toast-index) * 0.05)));
+  --shrink: calc(1 - var(--scale));
+  --height: var(--toast-frontmost-height, var(--toast-height));
+  --offset-y: calc(
+    var(--toast-offset-y) * var(--dir) * -1 + var(--toast-index) * var(--gap) *
+      var(--dir) * -1 + var(--toast-swipe-movement-y)
+  );
+  bottom: 0;
+  z-index: calc(1000 - var(--toast-index));
+  height: var(--height);
+  transform-origin: bottom center;
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) - var(--toast-index) * var(--peek) * var(--dir) -
+          var(--shrink) * var(--height) * var(--dir)
+      )
+    )
+    scale(var(--scale));
+  transition:
+    transform var(--duration-toast) var(--ease-spring),
+    opacity var(--duration-toast) var(--ease-out),
+    height var(--duration-press) var(--ease-out);
+
+  &[data-edge="top"] {
+    --dir: -1;
+    top: 0;
+    bottom: auto;
+    transform-origin: top center;
+  }
+
+  &::after {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: calc(var(--gap) + 1px);
+    content: "";
+  }
+
+  &[data-expanded] {
+    height: var(--toast-height);
+    transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y));
+  }
+
+  &[data-starting-style] {
+    transform: translateY(calc(150% * var(--dir)));
+  }
+
+  &[data-limited] {
+    opacity: 0;
+  }
+
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--duration-toast-exit);
+    transition-timing-function: var(--ease-out);
+  }
+
+  &[data-ending-style]:not([data-limited]):not([data-swipe-direction]) {
+    transform: translateY(calc(150% * var(--dir)));
+  }
+
+  &[data-ending-style][data-swipe-direction="down"] {
+    transform: translateY(calc(var(--toast-swipe-movement-y) + 150%));
+  }
+
+  &[data-ending-style][data-swipe-direction="up"] {
+    transform: translateY(calc(var(--toast-swipe-movement-y) - 150%));
+  }
+
+  &[data-ending-style][data-swipe-direction="right"] {
+    transform: translateX(calc(var(--toast-swipe-movement-x) + 150%))
+      translateY(var(--offset-y));
+  }
+
+  &[data-ending-style][data-swipe-direction="left"] {
+    transform: translateX(calc(var(--toast-swipe-movement-x) - 150%))
+      translateY(var(--offset-y));
+  }
+}
+
+/*
+ * The one raised thumb of a track of equal segments (a segmented control,
+ * a toggle group, segmented tabs). It sits under the chosen segment and
+ * slides to the next one on the spring, settling like a detent. Set
+ * --index (the chosen segment, from 0) and --count on it; the track has a
+ * 4px inset and 4px gaps.
+ */
+@utility segment-thumb {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px - (var(--count) - 1) * 4px) / var(--count));
+  translate: calc(var(--index) * (100% + 4px) * var(--dir, 1)) 0;
+  border-radius: 9999px;
+  pointer-events: none;
+
+  &:where(:dir(rtl), [dir="rtl"] *) {
+    --dir: -1;
+  }
+}

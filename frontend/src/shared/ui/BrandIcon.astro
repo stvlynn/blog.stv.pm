@@ -1,0 +1,17 @@
+---
+import { siGithub, siX } from 'simple-icons';
+
+const brands = { github: siGithub, x: siX } as const;
+export type BrandName = keyof typeof brands;
+
+interface Props {
+  name: BrandName;
+  size?: number;
+}
+
+const { name, size = 16 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <path d={brands[name].path} />
+</svg>

@@ -1,43 +1,35 @@
 # Local Development
 
-> How to set up and run the project locally.
-
-## Prerequisites
-
-- Runtime: `__RUNTIME_VERSION__`
-- Package manager: `__PACKAGE_MANAGER__`
-- Database: `__DATABASE__`
-- Cache: `__CACHE__`
-
 ## Setup
 
-1. Clone the repository.
-2. Copy `.env.example` to `.env` and fill in values.
-3. Install dependencies: `__INSTALL_COMMAND__`
-4. Run database migrations: `__MIGRATE_COMMAND__`
-5. Start the backend: `__START_BACKEND__`
-6. Start the frontend: `__START_FRONTEND__`
-
-## Environment variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | yes | Database connection string. |
-| `PORT` | no | Port for the backend server. Defaults to `3000`. |
-| `LOG_LEVEL` | no | Log level. Defaults to `info`. |
-
-## Running tests
-
 ```sh
-__TEST_COMMAND__
+nvm use            # Node 24
+corepack enable    # pnpm 9
+make install
+make dev           # http://localhost:4321 (Chinese) and /en/ (English)
 ```
 
-## Linting and formatting
+The dev server reads `../content` (allowed in `astro.config.ts` → `vite.server.fs.allow`) and serves embedded HTML and video from `/posts/<slug>/<file>` through the `post-assets` integration.
+
+## Writing a post
+
+1. Create `content/posts/<slug>/index.md` with the frontmatter in [`frontend/markdown.md`](../frontend/markdown.md).
+2. Put `cover.jpg` (16:10 works best) and any images, HTML demos or videos in the same folder.
+3. `make check` validates the frontmatter against the schema in `frontend/src/app/content.config.ts`.
+
+New topics need a slug in `frontend/src/entities/topic/model/topics.ts` and a name per locale in `frontend/src/shared/i18n/dictionaries/`.
+
+## Quality gate
 
 ```sh
-__LINT_COMMAND__
+make check
+make build
 ```
+
+The first build optimizes every image (a few minutes); later builds reuse `frontend/node_modules/.astro`.
 
 ## Common issues
 
-Document common local-development issues here as they are discovered.
+- **Images return 500 in dev** — the file is outside `vite.server.fs.allow`; content must stay under `content/`.
+- **`Cannot apply unknown utility class`** — a component `<style>` uses `@apply` without `@reference` to `app/styles/global.css`.
+- **A module `astro` needs at runtime is not found during build** (`cookie`, `clsx`) — pnpm does not hoist Astro's own dependencies into the prerender bundle's reach, so they are direct dependencies of `frontend/package.json`.

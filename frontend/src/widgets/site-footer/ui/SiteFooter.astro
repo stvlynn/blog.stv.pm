@@ -1,0 +1,86 @@
+---
+import { BrandIcon, Icon } from '@shared/ui';
+import { localizePath, t, type Locale } from '@shared/i18n';
+import { site } from '@shared/config';
+
+interface Props {
+  locale: Locale;
+  since: number;
+}
+
+const { locale, since } = Astro.props;
+const year = new Date().getFullYear();
+const links = [
+  { href: localizePath(locale, '/rss.xml'), icon: 'Rss', label: t(locale, 'footer.rss') },
+  { href: site.repository, icon: 'Code', label: t(locale, 'footer.source') },
+  { href: site.links.github, brand: 'github', label: 'GitHub' },
+  { href: site.links.x, brand: 'x', label: 'X' },
+] as const;
+---
+
+<footer class="footer">
+  <div class="inner">
+    <p class="sign">
+      <span class="name">{site.author}</span>
+      <span class="years tabular">{since}–{year}</span>
+    </p>
+    <ul class="links">
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} aria-label={link.label} title={link.label} class="material-face">
+              {'brand' in link ? <BrandIcon name={link.brand} size={15} /> : <Icon name={link.icon} size={16} />}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: clamp(96px, 14vw, 160px);
+    padding-block: 32px 40px;
+  }
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .sign {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .name {
+    font-family: var(--font-stack-display);
+    font-size: 17px;
+    font-variation-settings: 'opsz' 36, 'SOFT' 50;
+  }
+  .years {
+    font-family: var(--font-stack-mono);
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .links {
+    display: flex;
+    gap: 6px;
+  }
+  .links a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    color: var(--muted-foreground);
+    transition: color var(--duration-toggle) var(--ease-out);
+  }
+  .links a:hover {
+    color: var(--foreground);
+  }
+</style>

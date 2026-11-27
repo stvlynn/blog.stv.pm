@@ -1,0 +1,162 @@
+/**
+ * The blog's markdown directives (generic directive syntax, remark-directive):
+ *
+ *   ::embed{src="./demo.html" title="…" ratio="16/9"}   an iframe, scaled to fit
+ *   :::embed{src="./demo.html"} caption :::               …with a caption
+ *   ::bookmark{href="https://…"}                           a link card
+ *   ::video{src="./clip.mov"}                              a native video
+ *   :::callout{icon="🔥"} … :::                            an aside
+ *   ::::columns / :::column{ratio="50"} … ::: / ::::       side-by-side blocks
+ *
+ * Any other `:name` sequence is ordinary prose (`localhost:8080`, `a:b`), so
+ * unknown directives are turned back into the exact source text they came from.
+ */
+import type {} from 'mdast-util-to-hast';
+import type { Root, Parent, RootContent, PhrasingContent } from 'mdast';
+import type { ContainerDirective, LeafDirective, TextDirective } from 'mdast-util-directive';
+import type { Element, Properties } from 'hast';
+import type { VFile } from 'vfile';
+import { h } from 'hastscript';
+import { SKIP, visit } from 'unist-util-visit';
+import { resolvePostAsset } from './post-asset-url';
+
+type Directive = ContainerDirective | LeafDirective | TextDirective;
+
+const arrowIcon = h('svg', { viewBox: '0 0 24 24', ariaHidden: 'true', className: ['bookmark-arrow'] }, [
+  h('path', { d: 'M7 17 17 7M8 7h9v9' }),
+]);
+
+function asHast(node: Directive, hName: string, hProperties: Properties, hChildren?: Element[]) {
+  node.data = { ...node.data, hName, hProperties, ...(hChildren ? { hChildren } : {}) };
+}
+
+function captionChildren(node: ContainerDirective): RootContent[] {
+  const body = node.children.filter((child) => !(child.type === 'paragraph' && child.data?.directiveLabel));
+  if (body.length === 1 && body[0].type === 'paragraph') return body[0].children;
+  return body;
+}
+
+function embedFrame(src: string, title: string | undefined, ratio: string | undefined): Element {
+  return h('div', { className: ['embed-viewport'], style: ratio ? `--embed-ratio:${ratio}` : undefined }, [
+    h('iframe', { src, title, loading: 'lazy', dataEmbedFrame: '' }),
+  ]);
+}
+
+function transformEmbed(node: ContainerDirective | LeafDirective, file: VFile) {
+  const { src, title, ratio } = node.attributes ?? {};
+  if (!src) file.fail('embed needs a src attribute', node);
+  const url = resolvePostAsset(src, file);
+  const remote = /^https?:/.test(url);
+  const frame = embedFrame(url, title ?? undefined, ratio ?? (remote ? '16/9' : undefined));
+  const props = { className: ['embed'], dataEmbed: remote ? 'remote' : 'local' };
+  if (node.type === 'leafDirective') {
+    asHast(node, 'figure', props, [frame]);
+    return;
+  }
+  node.data = { hName: 'figure', hProperties: props };
+  node.children = [
+    { type: 'paragraph', data: { hName: 'div', hChildren: [frame] }, children: [] },
+    { type: 'paragraph', data: { hName: 'figcaption' }, children: captionChildren(node) as PhrasingContent[] },
+  ];
+}
+
+function transformBookmark(node: LeafDirective, file: VFile) {
+  const href = node.attributes?.href;
+  if (!href) file.fail('bookmark needs an href attribute', node);
+  const url = new URL(href);
+  const host = url.hostname.replace(/^www\./, '');
+  const path = decodeURI(url.pathname + url.search).replace(/\/$/, '');
+  asHast(node, 'a', { className: ['bookmark'], href, rel: ['noopener'], target: '_blank', dataBookmark: '' }, [
+    h('span', { className: ['bookmark-mark'], ariaHidden: 'true' }, host.charAt(0).toUpperCase()),
+    h('span', { className: ['bookmark-text'] }, [
+      h('span', { className: ['bookmark-host'] }, host),
+      ...(path ? [h('span', { className: ['bookmark-path'] }, path)] : []),
+    ]),
+    arrowIcon,
+  ]);
+}
+
+function transformVideo(node: LeafDirective, file: VFile) {
+  const src = node.attributes?.src;
+  if (!src) file.fail('video needs a src attribute', node);
+  asHast(node, 'figure', { className: ['video'] }, [
+    h('video', { src: resolvePostAsset(src, file), controls: true, playsInline: true, preload: 'metadata' }),
+  ]);
+}
+
+function transformCallout(node: ContainerDirective) {
+  const icon = node.attributes?.icon;
+  node.data = { hName: 'aside', hProperties: { className: ['callout'], dataIcon: icon ?? undefined } };
+}
+
+function transformColumns(node: ContainerDirective, file: VFile) {
+  const columns = node.children.filter((child): child is ContainerDirective =>
+    child.type === 'containerDirective' && child.name === 'column');
+  if (columns.length !== node.children.length) file.fail('columns may only contain column blocks', node);
+  const track = columns.map((column) => `${Number(column.attributes?.ratio ?? 1)}fr`).join(' ');
+  node.data = { hName: 'div', hProperties: { className: ['columns'], style: `--columns:${track}` } };
+  for (const column of columns) column.data = { hName: 'div', hProperties: { className: ['column'] } };
+}
+
+function restoreSource(node: Directive, file: VFile): RootContent {
+  const { start, end } = node.position ?? {};
+  if (start?.offset === undefined || end?.offset === undefined) file.fail('directive without position', node);
+  const value = String(file.value).slice(start.offset, end.offset);
+  const text = { type: 'text' as const, value };
+  return node.type === 'textDirective' ? text : { type: 'paragraph', children: [text] };
+}
+
+const BOOKMARKS = 'bookmarks';
+const isBookmarkGroup = (node: { data?: { hProperties?: { className?: unknown } } }) =>
+  Array.isArray(node.data?.hProperties?.className) && node.data.hProperties.className.includes(BOOKMARKS);
+
+/** Wraps runs of consecutive bookmarks in a grid. */
+function groupBookmarks(parent: Parent) {
+  const next: RootContent[] = [];
+  let run: RootContent[] = [];
+  const flush = () => {
+    if (run.length > 1) next.push({ type: 'paragraph', data: { hName: 'div', hProperties: { className: [BOOKMARKS] } }, children: run as PhrasingContent[] });
+    else next.push(...run);
+    run = [];
+  };
+  for (const child of parent.children as RootContent[]) {
+    if (child.type === 'leafDirective' && child.name === 'bookmark') run.push(child);
+    else {
+      flush();
+      next.push(child);
+    }
+  }
+  flush();
+  parent.children = next as Parent['children'];
+}
+
+export function remarkBlogDirectives() {
+  return (tree: Root, file: VFile) => {
+    visit(tree, (node, index, parent) => {
+      if (node.type !== 'containerDirective' && node.type !== 'leafDirective' && node.type !== 'textDirective') return;
+      const key = `${node.type}:${node.name}`;
+      switch (key) {
+        case 'leafDirective:embed':
+        case 'containerDirective:embed':
+          return transformEmbed(node as LeafDirective | ContainerDirective, file);
+        case 'leafDirective:bookmark':
+          return transformBookmark(node as LeafDirective, file);
+        case 'leafDirective:video':
+          return transformVideo(node as LeafDirective, file);
+        case 'containerDirective:callout':
+          return transformCallout(node as ContainerDirective);
+        case 'containerDirective:columns':
+          return transformColumns(node as ContainerDirective, file);
+        case 'containerDirective:column':
+          return;
+        default:
+          if (parent && index !== undefined) parent.children.splice(index, 1, restoreSource(node, file) as never);
+          return SKIP;
+      }
+    });
+    visit(tree, (node) => {
+      if (isBookmarkGroup(node as never)) return SKIP;
+      if ('children' in node) groupBookmarks(node as Parent);
+    });
+  };
+}

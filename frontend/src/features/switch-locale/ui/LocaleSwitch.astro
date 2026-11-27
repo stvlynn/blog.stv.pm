@@ -1,0 +1,32 @@
+---
+import { locales, localizePath, stripLocale, t, type Locale, type MessageKey } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const path = stripLocale(Astro.url.pathname);
+---
+
+<nav class="segmented" aria-label={t(locale, 'locale.label')}>
+  <span
+    class="segmented-thumb"
+    style={`--count:${locales.length};--index:${locales.indexOf(locale)}`}
+    transition:name="locale-thumb"
+  ></span>
+  {
+    locales.map((target) => (
+      <a
+        class="segmented-item"
+        href={localizePath(target, path)}
+        hreflang={target}
+        lang={target}
+        aria-current={target === locale ? 'page' : undefined}
+        title={t(target, `locale.${target}` as MessageKey)}
+      >
+        {t(target, `locale.${target}.short` as MessageKey)}
+      </a>
+    ))
+  }
+</nav>

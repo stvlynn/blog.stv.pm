@@ -1,0 +1,25 @@
+---
+import type { Post } from '@entities/post';
+import { t, type Locale } from '@shared/i18n';
+import { ArchiveTimeline } from '@widgets/archive-timeline';
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+}
+
+const { locale, posts } = Astro.props;
+---
+
+<section class="archive page-column">
+  <h1 class="page-title">{t(locale, 'archive.title')}</h1>
+  <ArchiveTimeline posts={posts} locale={locale} />
+</section>
+
+<style>
+  .archive {
+    display: grid;
+    gap: clamp(40px, 6vw, 72px);
+    padding-top: clamp(48px, 9vw, 112px);
+  }
+</style>

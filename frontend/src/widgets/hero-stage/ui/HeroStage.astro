@@ -1,0 +1,164 @@
+---
+import { site } from '@shared/config';
+import { t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const words = site.author.split(' ');
+let letterIndex = 0;
+---
+
+<section class="hero" data-material="raised">
+  <div class="stage" data-hero-stage>
+    <canvas class="beam" aria-hidden="true" data-beam-canvas></canvas>
+    <div class="copy">
+      <h1 class="name" aria-label={site.author}>
+        {
+          words.map((word) => (
+            <span class="word" aria-hidden="true">
+              {[...word].map((letter) => (
+                <span class="letter" style={`--i:${letterIndex++}`}>{letter}</span>
+              ))}
+            </span>
+          ))
+        }
+      </h1>
+      <p class="tagline">{t(locale, 'home.tagline')}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .hero {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    padding-top: 8px;
+  }
+  .stage {
+    --radius: 40px;
+    position: relative;
+    height: clamp(440px, 72vh, 720px);
+    border-radius: var(--radius);
+    padding: var(--panel-inset);
+    overflow: hidden;
+    isolation: isolate;
+    @apply material-panel;
+    animation: settle linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  @keyframes settle {
+    to {
+      scale: 0.94;
+      translate: 0 8%;
+    }
+  }
+  .beam {
+    position: absolute;
+    inset: var(--panel-inset);
+    width: calc(100% - 2 * var(--panel-inset));
+    height: calc(100% - 2 * var(--panel-inset));
+    border-radius: calc(var(--radius) - var(--panel-inset));
+    background: var(--substrate);
+    opacity: 0;
+    transition: opacity 1200ms var(--ease-out);
+  }
+  [data-beam='ready'] .beam {
+    opacity: 1;
+  }
+  .copy {
+    position: absolute;
+    inset: auto calc(var(--panel-inset) + clamp(24px, 5vw, 64px)) calc(var(--panel-inset) + clamp(28px, 6vw, 64px));
+    color: var(--substrate-hi);
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.24em;
+    font-family: var(--font-stack-display);
+    font-size: clamp(64px, 12.5vw, 172px);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  .word {
+    display: inline-flex;
+  }
+  /*
+   * Each letter is a physical object in the beam: it rises into place, casts a
+   * long shadow away from the sun, and softens under the pointer.
+   */
+  .letter {
+    display: inline-block;
+    font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 0;
+    text-shadow:
+      calc(var(--shadow-x, 0.4) * 4px) calc(var(--shadow-y, 0.6) * 4px) 2px rgb(0 0 0 / 0.35),
+      calc(var(--shadow-x, 0.4) * 22px) calc(var(--shadow-y, 0.6) * 22px) 18px rgb(0 0 0 / 0.38);
+    animation: rise 1100ms var(--ease-out) both;
+    animation-delay: calc(240ms + var(--i) * 45ms);
+    transition:
+      font-variation-settings 520ms var(--ease-spring),
+      font-weight 520ms var(--ease-spring),
+      translate 520ms var(--ease-spring);
+  }
+  .letter:hover {
+    font-weight: 560;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+    translate: 0 -0.04em;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.35em;
+      font-weight: 100;
+      filter: blur(6px);
+    }
+  }
+  .tagline {
+    margin-top: clamp(14px, 2vw, 22px);
+    max-width: 30ch;
+    font-size: clamp(15px, 1.5vw, 18px);
+    color: var(--substrate-muted);
+    animation: rise 1100ms var(--ease-out) 900ms both;
+  }
+  @media (max-width: 720px) {
+    .stage {
+      --radius: 32px;
+      height: min(64svh, 560px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+  import { startBeam } from '../lib/beam-renderer';
+
+  onPageLoad(() => {
+    const stage = document.querySelector<HTMLElement>('[data-hero-stage]');
+    if (!stage) return;
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-beam-canvas]')!;
+    const name = stage.querySelector<HTMLElement>('.name')!;
+    return startBeam(canvas, stage, {
+      // Shadows fall away from the light: point them along source → name.
+      onSource: (x, y) => {
+        const box = name.getBoundingClientRect();
+        const origin = stage.getBoundingClientRect();
+        const dx = box.left - origin.left + box.width / 2 - x;
+        const dy = box.top - origin.top + box.height / 2 - y;
+        const length = Math.hypot(dx, dy);
+        name.style.setProperty('--shadow-x', (dx / length).toFixed(3));
+        name.style.setProperty('--shadow-y', (dy / length).toFixed(3));
+      },
+    });
+  });
+</script>

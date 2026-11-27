@@ -1,31 +1,41 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup runtime
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: echo 'Replace with install command'
+        run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: echo 'Replace with lint command'
+      - name: Restore optimized images
+        uses: actions/cache@v4
+        with:
+          path: frontend/node_modules/.astro
+          key: astro-assets-${{ hashFiles('content/**/*.png', 'content/**/*.jp*g', 'content/**/*.svg') }}
+          restore-keys: astro-assets-
 
       - name: Type check
-        run: echo 'Replace with typecheck command'
+        run: pnpm check
 
-      - name: Test
-        run: echo 'Replace with test command'
+      - name: Build
+        run: pnpm build

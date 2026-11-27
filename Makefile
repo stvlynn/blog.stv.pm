@@ -1,23 +1,22 @@
-.PHONY: check test lint format docs deploy help
+.PHONY: install dev build preview check normalize help
 
-check: ## Run all quality checks (placeholder)
-	@echo "Replace this with: typecheck + lint + test + build"
-	@npm run check
+install: ## Install frontend dependencies
+	@pnpm --dir frontend install
 
-test: ## Run tests (placeholder)
-	@npm run test
+dev: ## Start the dev server on http://localhost:4321
+	@pnpm dev
 
-lint: ## Run linter (placeholder)
-	@npm run lint
+build: ## Build the static site into frontend/dist
+	@pnpm build
 
-format: ## Run formatter (placeholder)
-	@npm run format
+preview: ## Serve the built site
+	@pnpm preview
 
-docs: ## Validate documentation links (placeholder)
-	@npm run docs:check
+check: ## Type-check Astro, TypeScript and content schemas
+	@pnpm check
 
-deploy: ## Deploy the project (placeholder)
-	@echo "See deploy/README.md for deployment options"
+normalize: ## Convert Notion markup left in content/ to the blog's markdown
+	@pnpm normalize
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
