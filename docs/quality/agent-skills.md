@@ -37,6 +37,18 @@ Sources are pinned in [`skills-lock.json`](../../skills-lock.json).
 |-------|----------|
 | `kill-ai-slop` | Removing generic AI visual and copy tics from UI, landing pages, or docs. |
 
+### `blog-figures`
+
+| Skill | Use when |
+|-------|----------|
+| `blog-figures` | Authoring static Sunbeam HTML diagrams (`<figure class="fig">`) in `content/posts/<slug>/index.md` via `scripts/figure.py`. |
+
+### `blog-writing`
+
+| Skill | Use when |
+|-------|----------|
+| `blog-writing` | Drafting or refactoring Chinese blog posts with coherent progression, idiomatic Chinese syntax, and dynamic two-tier blocklist checking (`scripts/check_post.py`). |
+
 ## Add or update skills
 
 Install into this repository (not globally):

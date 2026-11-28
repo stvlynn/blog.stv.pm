@@ -33,6 +33,43 @@
 
   /* The heart that closes the signature keeps the pink it was drawn in. */
   --signature-heart: hsl(0 100% 82%);
+
+  /* Blog figure kit tokens (Sunbeam amber/gold accent). */
+  --fig-ink: var(--ink-900);
+  --fig-line: var(--ink-800);
+  --fig-muted: var(--ink-500);
+  --fig-faint: var(--ink-400);
+  --fig-hair: var(--ink-200);
+  --fig-card: var(--card);
+  --fig-panel: var(--ink-100);
+  --fig-panel-strong: var(--ink-200);
+  --fig-accent: hsl(42 96% 38%);
+  --fig-accent-text: var(--yellow-700);
+  --fig-accent-wash: var(--yellow-100);
+  --fig-tint-1: hsl(46 72% 88%);
+  --fig-tint-2: hsl(30 56% 88%);
+  --fig-tint-3: hsl(38 22% 87%);
+  --fig-tint-4: hsl(156 24% 86%);
+  --fig-tint-5: hsl(212 32% 88%);
+}
+
+.dark {
+  --fig-ink: var(--ink-50);
+  --fig-line: var(--ink-300);
+  --fig-muted: var(--ink-300);
+  --fig-faint: var(--ink-400);
+  --fig-hair: hsl(26 10% 22%);
+  --fig-card: hsl(24 10% 10%);
+  --fig-panel: hsl(24 10% 13.5%);
+  --fig-panel-strong: hsl(24 10% 18%);
+  --fig-accent: var(--yellow-300);
+  --fig-accent-text: var(--yellow-300);
+  --fig-accent-wash: var(--accent);
+  --fig-tint-1: hsl(45 36% 19%);
+  --fig-tint-2: hsl(26 28% 20%);
+  --fig-tint-3: hsl(36 12% 19%);
+  --fig-tint-4: hsl(156 18% 18%);
+  --fig-tint-5: hsl(212 22% 20%);
 }
 
 @theme inline {

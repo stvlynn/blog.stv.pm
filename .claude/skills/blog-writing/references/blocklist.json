@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "levels": {
+    "forbidden": {
+      "description": "Hard ban. Must be zero occurrences before publishing.",
+      "rules": [
+        {
+          "pattern": "不",
+          "type": "literal",
+          "label": "不",
+          "reason": "Avoid negation-driven contrasts ('不是 A，而是 B', '不在 A，在 B'); state conclusions directly."
+        },
+        {
+          "pattern": "——",
+          "type": "literal",
+          "label": "——",
+          "reason": "Avoid Chinese em-dashes as lazy clause connectors; split into short sentences or use colons/periods."
+        },
+        {
+          "pattern": "—",
+          "type": "literal",
+          "label": "—",
+          "reason": "Avoid em-dashes in both Chinese and English prose/summaries."
+        },
+        {
+          "pattern": "真的",
+          "type": "literal",
+          "label": "真的",
+          "reason": "Avoid exaggerated oral filler."
+        },
+        {
+          "pattern": "账",
+          "type": "literal",
+          "label": "账",
+          "reason": "Forbidden term per author blocklist (e.g., avoid '算账', '经济账', '算力账', '付账')."
+        },
+        {
+          "pattern": "拍板",
+          "type": "literal",
+          "label": "拍板",
+          "reason": "Avoid overused colloquial cliché '拍板'; use concrete decision verbs (定夺、决定、取舍、裁决)."
+        },
+        {
+          "pattern": "[「」]",
+          "type": "regex",
+          "label": "「」",
+          "reason": "Forbidden corner brackets; remove unnecessary scare-quotes or use standard Chinese quotes “” when quoting."
+        }
+      ]
+    },
+    "discouraged": {
+      "description": "Soft warning. Review every match and rewrite unless genuinely unavoidable.",
+      "rules": [
+        {
+          "pattern": "最",
+          "type": "literal",
+          "label": "最",
+          "reason": "Superlatives weaken credibility and feel exaggerated; prefer specific descriptions."
+        },
+        {
+          "pattern": "越来越",
+          "type": "literal",
+          "label": "越来越",
+          "reason": "Vague progressive filler; describe the concrete change instead."
+        },
+        {
+          "pattern": "从[^，。；！？、\\s\\n]{1,12}到[^，。；！？、\\s\\n]{1,12}",
+          "type": "regex",
+          "label": "从xxx到xxx",
+          "reason": "Overused template framing ('从 A 到 B'); use natural narrative transitions instead."
+        },
+        {
+          "pattern": "真正",
+          "type": "literal",
+          "label": "真正",
+          "reason": "Cheap emphasis word; let the fact carry the weight."
+        },
+        {
+          "pattern": "非常",
+          "type": "literal",
+          "label": "非常",
+          "reason": "Generic intensifier; replace with concrete detail."
+        },
+        {
+          "pattern": "完全",
+          "type": "literal",
+          "label": "完全",
+          "reason": "Overstated absolute; soften or specify."
+        },
+        {
+          "pattern": "极其",
+          "type": "literal",
+          "label": "极其",
+          "reason": "Exaggerated intensifier."
+        }
+      ]
+    }
+  }
+}

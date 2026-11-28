@@ -1,0 +1,420 @@
+/*
+ * The figure kit: diagrams written as static HTML in blog Markdown.
+ *
+ * A figure is a canvas with fixed proportions (`--fw` × `--fh` units). Boxes,
+ * panels, rows and labels are real HTML text placed on it in those units;
+ * an inline SVG with the same viewBox draws the wires between them. One unit
+ * is the canvas width divided by `--fw`, so the whole figure scales like an
+ * image while its words stay text: selectable, searchable, and recoloured by
+ * Sunbeam's semantic tokens in tokens.css.
+ */
+
+.prose figure.fig {
+  margin-block: 2.25em;
+  margin-inline: calc(var(--breakout) * -1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.prose .fig-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 38rem;
+  aspect-ratio: var(--fw) / var(--fh);
+  container-type: inline-size;
+  color: var(--fig-ink);
+  font-family: var(--font-stack-sans);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Everything on the canvas is placed in canvas units. */
+.prose .fig-canvas > * {
+  --u: calc(100cqi / var(--fw));
+  position: absolute;
+  left: calc(var(--x, 0) * var(--u));
+  top: calc(var(--y, 0) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  box-sizing: border-box;
+  font-size: calc(15 * var(--u));
+}
+
+.prose .fig-canvas > svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Wires ------------------------------------------------------------------- */
+
+.prose .fig-wire {
+  fill: none;
+  stroke: var(--fig-line);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prose .fig-wire.accent {
+  stroke: var(--fig-accent);
+}
+
+.prose .fig-wire.muted {
+  stroke: var(--fig-faint);
+}
+
+.prose .fig-wire.dashed {
+  stroke-dasharray: 7 6;
+  stroke-linecap: butt;
+}
+
+.prose .fig-wire.thin {
+  stroke-width: 1.5;
+}
+
+/* Boxes ------------------------------------------------------------------- */
+
+.prose .fig-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid var(--fig-line);
+  border-radius: calc(12 * var(--u));
+  background-color: var(--fig-card);
+  text-align: center;
+}
+
+.prose .fig-box > b,
+.prose .fig-panel > header > b,
+.prose .fig-card > b {
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fig-ink);
+}
+
+.prose .fig-box > span,
+.prose .fig-panel > header > span,
+.prose .fig-card > span {
+  color: var(--fig-muted);
+  font-size: calc(14 * var(--u));
+}
+
+.prose .fig-box.start {
+  align-items: flex-start;
+  text-align: start;
+}
+
+.prose .fig-box.accent {
+  border-color: var(--fig-accent);
+  background-color: color-mix(in oklab, var(--fig-accent-wash) 42%, var(--fig-card));
+}
+
+.prose .fig-box.accent > b {
+  color: var(--fig-accent-text);
+}
+
+.prose .fig-box.quiet {
+  border-color: var(--fig-hair);
+}
+
+.prose .fig-box.quiet > b {
+  color: var(--fig-muted);
+}
+
+.prose .fig-box.dashed {
+  border-style: dashed;
+}
+
+.prose .fig-box.fill {
+  border-color: transparent;
+  background-color: var(--fig-panel);
+}
+
+.prose .fig-box.solid {
+  border-color: var(--fig-ink);
+  background-color: var(--fig-ink);
+  color: var(--fig-card);
+}
+
+.prose .fig-box.solid > b {
+  color: var(--fig-card);
+}
+
+.prose .fig-box.solid > span {
+  color: color-mix(in oklab, var(--fig-card) 74%, transparent);
+}
+
+.prose .fig-box:is(.tint-1, .tint-2, .tint-3, .tint-4, .tint-5) {
+  border-color: transparent;
+}
+
+.prose .fig-box.tint-1 { background-color: var(--fig-tint-1); }
+.prose .fig-box.tint-2 { background-color: var(--fig-tint-2); }
+.prose .fig-box.tint-3 { background-color: var(--fig-tint-3); }
+.prose .fig-box.tint-4 { background-color: var(--fig-tint-4); }
+.prose .fig-box.tint-5 { background-color: var(--fig-tint-5); }
+
+.prose .fig-box.round {
+  border-radius: 999px;
+}
+
+/* Panels ------------------------------------------------------------------ */
+
+.prose .fig-panel {
+  border-radius: calc(16 * var(--u));
+  background-color: var(--fig-panel);
+}
+
+.prose .fig-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(4 * var(--u)) calc(10 * var(--u));
+  padding: calc(14 * var(--u)) calc(18 * var(--u));
+}
+
+.prose .fig-panel.center > header {
+  justify-content: center;
+}
+
+.prose .fig-panel.accent > header > b {
+  color: var(--fig-accent-text);
+}
+
+.prose .fig-panel.outline {
+  border: calc(2 * var(--u)) solid var(--fig-line);
+  background-color: transparent;
+}
+
+.prose .fig-panel.outline.accent {
+  border-color: var(--fig-accent);
+}
+
+.prose .fig-panel.dashed {
+  border: calc(2 * var(--u)) dashed var(--fig-faint);
+  background-color: transparent;
+}
+
+.prose .fig-panel.dashed.accent {
+  border-color: var(--fig-accent);
+}
+
+.prose .fig-panel.frame {
+  border: calc(1.5 * var(--u)) solid var(--fig-hair);
+  background-color: transparent;
+}
+
+/* Cards and rows ---------------------------------------------------------- */
+
+.prose .fig-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(3 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: calc(1.5 * var(--u)) solid var(--fig-hair);
+  border-radius: calc(10 * var(--u));
+  background-color: var(--fig-card);
+}
+
+.prose .fig-card.center {
+  align-items: center;
+  text-align: center;
+}
+
+.prose .fig-card.accent {
+  border: calc(2 * var(--u)) solid var(--fig-accent);
+}
+
+.prose .fig-card.accent > b {
+  color: var(--fig-accent-text);
+}
+
+.prose .fig-card.quiet {
+  border-style: dashed;
+  background-color: transparent;
+  color: var(--fig-muted);
+}
+
+.prose .fig-card.quiet > b {
+  color: var(--fig-muted);
+}
+
+.prose .fig-card.quiet > span {
+  color: var(--fig-faint);
+}
+
+.prose .fig-rows {
+  display: flex;
+  flex-direction: column;
+  border: calc(1.5 * var(--u)) solid var(--fig-hair);
+  border-radius: calc(10 * var(--u));
+  background-color: var(--fig-card);
+  overflow: hidden;
+}
+
+.prose .fig-rows.accent {
+  border: calc(2 * var(--u)) solid var(--fig-accent);
+}
+
+.prose .fig-rows.quiet {
+  border-style: dashed;
+  border-color: var(--fig-faint);
+  background-color: transparent;
+  color: var(--fig-muted);
+}
+
+.prose .fig-rows.head {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--fig-muted);
+  font-weight: 600;
+}
+
+.prose .fig-rows > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--cols, 1fr);
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: 0 calc(14 * var(--u));
+}
+
+.prose .fig-rows > div + div {
+  border-top: calc(1.25 * var(--u)) solid var(--fig-hair);
+}
+
+.prose .fig-rows > div > :first-child {
+  color: var(--fig-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose .fig-rows em {
+  justify-self: end;
+  color: var(--fig-muted);
+  font-style: normal;
+}
+
+.prose .fig-rows.accent em {
+  color: var(--fig-accent-text);
+  font-weight: 600;
+}
+
+/* Labels, chips and state dots -------------------------------------------- */
+
+.prose .fig-label {
+  font-size: calc(14 * var(--u));
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.prose .fig-label.wrap {
+  white-space: normal;
+}
+
+.prose .fig-label.center {
+  translate: -50% 0;
+  text-align: center;
+}
+
+.prose .fig-label.end {
+  translate: -100% 0;
+  text-align: end;
+}
+
+.prose .fig-label.accent {
+  color: var(--fig-accent-text);
+  font-weight: 600;
+}
+
+.prose .fig-label.strong {
+  font-weight: 600;
+}
+
+.prose .fig-label.muted {
+  color: var(--fig-muted);
+}
+
+.prose .fig-label.small {
+  font-size: calc(12.5 * var(--u));
+}
+
+.prose .fig-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  border-radius: 999px;
+  background-color: var(--fig-panel);
+  font-size: calc(13.5 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prose .fig-chip.accent {
+  background-color: var(--fig-accent-wash);
+  color: var(--fig-accent-text);
+}
+
+.prose .fig-dot {
+  border-radius: 999px;
+  background-color: var(--fig-ink);
+}
+
+.prose .fig-dot.end {
+  border: calc(2 * var(--u)) solid var(--fig-ink);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--fig-card), inset 0 0 0 calc(12 * var(--u)) var(--fig-ink);
+}
+
+.prose :is(.fig-box, .fig-card) > span.accent {
+  color: var(--fig-accent-text);
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+}
+
+.prose .fig-box.solid > span.accent {
+  color: var(--yellow-300);
+}
+
+.prose .fig-rows > div > strong {
+  color: var(--fig-accent-text);
+  font-weight: 600;
+}
+
+/* Panels lie under the wires; boxes, cards and words lie over them. */
+.prose .fig-canvas > .fig-panel {
+  z-index: 0;
+}
+
+.prose .fig-canvas > svg {
+  z-index: 1;
+}
+
+.prose .fig-canvas > :not(svg, .fig-panel) {
+  z-index: 2;
+}
+
+/* Code in a figure is set in the mono face without the prose chip. */
+.prose .fig-canvas code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-stack-mono);
+  font-size: 0.9em;
+  color: inherit;
+}
+
+@media (max-width: 720px) {
+  .prose figure.fig {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+}

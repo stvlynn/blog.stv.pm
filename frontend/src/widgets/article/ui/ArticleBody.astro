@@ -8,7 +8,33 @@ interface Props {
 }
 
 const { locale, bodyLocale } = Astro.props;
+
+const figureHeads = [
+  { id: 'fig-arrow', fill: 'var(--fig-line)' },
+  { id: 'fig-arrow-accent', fill: 'var(--fig-accent)' },
+  { id: 'fig-arrow-muted', fill: 'var(--fig-faint)' },
+];
 ---
+
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <defs>
+    {
+      figureHeads.map((head) => (
+        <marker
+          id={head.id}
+          markerWidth="4.4"
+          markerHeight="4.4"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          orient="auto-start-reverse"
+        >
+          <path d="M0.5 0.8 L9.5 5 L0.5 9.2 Z" fill={head.fill} />
+        </marker>
+      ))
+    }
+  </defs>
+</svg>
 
 <div
   class="prose"

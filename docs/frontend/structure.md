@@ -9,7 +9,7 @@ frontend/src/
     layouts/Document.astro
     markdown/             remark/rehype plugins for the markdown dialect
     integrations/         post-assets: serves and copies embedded HTML and video
-    styles/               global.css, tokens.css, prose.css, transitions.css, sunbeam/ (vendored)
+    styles/               global.css, tokens.css, prose.css, figures.css, transitions.css, sunbeam/ (vendored)
   pages/<screen>/         FSD pages
   widgets/<block>/
   features/<scenario>/

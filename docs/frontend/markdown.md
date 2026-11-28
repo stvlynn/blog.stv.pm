@@ -89,6 +89,7 @@ Text such as `host:8080` stays text: unknown directives are restored verbatim.
 ## Code, math, diagrams
 
 - Fenced code is highlighted by Shiki (light and dark themes).
+- Static architecture, loop, pyramid, matrix, and pipeline diagrams are authored as `<figure class="fig" id="fig-...">` HTML blocks using the Sunbeam figure kit (`frontend/src/app/styles/figures.css` and `.agents/skills/blog-figures/SKILL.md`), with no blank lines inside `<figure>`.
 - ` ```mermaid ` blocks render in the browser, themed from the current tokens.
 - `$inline$` and `$$display$$` math renders with KaTeX.
 

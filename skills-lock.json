@@ -1,89 +1,185 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "animate": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/animate/SKILL.md",
-      "computedHash": "609e30351bf518b21a8cfe87cd1111554855527075d6563605bafe61963252f7"
+      "computedHash": "bfde0abcfed2a276df349e285c985b04d908a4e546cf7ad575ea64d31da40dca"
     },
     "animate-expo": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/animate-expo/SKILL.md",
-      "computedHash": "c9eaf6603b97ca61b05c7561e1045b2f58b6d84cdf8d67565bff23a9ff94ce8a"
+      "computedHash": "c06aa66638cf05bf74930096d54ff25e2a31dea3341403e692acfcfacb1108a0"
     },
     "animation-vocabulary": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/animation-vocabulary/SKILL.md",
-      "computedHash": "39319fc9a33c15be08666b3685f58666f042ff36bb902b7814c0834a5ba99df4"
+      "computedHash": "9c7f01918f4bacf2378c8644155f3cfc875244afba6047feac7e1bda8b65eefd"
     },
     "apple-design": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/apple-design/SKILL.md",
-      "computedHash": "8b94db67cb9edaad5f1501010804caa610131f1d2dfda0a27664b2e858deade3"
+      "computedHash": "4752d2d4207173cf812960e8c1308103aab1786a4919e571d6722653f56b9696"
+    },
+    "artifacts": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/artifacts/SKILL.md",
+      "computedHash": "41b705d37069471df7957c341ba02d50385fa53ab00f211c518f601222a92a9b",
+      "installMode": "copy"
     },
     "ask-sonner": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/ask-sonner/SKILL.md",
-      "computedHash": "23f724e97247b2003ccc479f3a9b3af8e4191a0e133b94ee6b73f8405349687f"
+      "computedHash": "ac3576ffcc547ec05e99a7602035ef919d0ab8c2ccae4cdb0fa5541031d8435d"
+    },
+    "brainstorming": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "computedHash": "91fbe70bb6cba512670c77c4f0b832044d8e0ace28c3daafca4d8fb4ec04c278",
+      "installMode": "copy"
+    },
+    "design-system": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/design-system/SKILL.md",
+      "computedHash": "2dca8cd03ab0d609acbf0471a8545a860b32de83018a145e238636f522428870",
+      "installMode": "copy"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "41b0a4dc1a27164fe297845a6c6850a39e9242c42c9be999967fcee9df2c5974"
+      "computedHash": "d80dbb053bf35f3ef9f3ffe493054b76d93f4ae5e2c85a97ee1222677471a622"
+    },
+    "executing-specs": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/executing-specs/SKILL.md",
+      "computedHash": "694d64c3ba7e60940b5d8e63d17ce9b2cceb29d87ed81d8e638e968bd3350ef4",
+      "installMode": "copy"
     },
     "find-animation-opportunities": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/find-animation-opportunities/SKILL.md",
-      "computedHash": "8fb8492eb8fbed1313cb430b5831d925d9b8964ca24f3c41a6244cbd1fd98732"
+      "computedHash": "e62e151525e9269ab118aeeff57cc121aa2923091ff75a85c523a35a01fad20c"
     },
     "improve-animations": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/improve-animations/SKILL.md",
-      "computedHash": "eeb219a407e325b687af88db25771cc3018e3148245604112f5ac6990b6fd79c"
+      "computedHash": "d1fd903616de3877eb28102be78a19f0585f09e073d719dae2485960317e8c87"
+    },
+    "interface-craft": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/interface-craft/SKILL.md",
+      "computedHash": "862ae94c11cbe7aea66dfaf21054b125d4c946327ff6cf95bf47aa7a176174dc",
+      "installMode": "copy"
+    },
+    "isolated-agent-eval": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/isolated-agent-eval/SKILL.md",
+      "computedHash": "4a1405716b2e2653c9117ad881ae1aa154adb15a5385f50713103a05a5da19ac",
+      "installMode": "copy"
     },
     "kill-ai-slop": {
       "source": "yetone/kill-ai-slop",
       "sourceType": "github",
       "skillPath": "skill/SKILL.md",
-      "computedHash": "459c60c76a498a08096117c9735ee5b1dccfaa72838b8de58c18cb667abdd2c0"
+      "computedHash": "ce756db3f65e106c76bc690a4442422f0bc2858ad3b7a1539610e7629dc11ed3"
     },
     "make-interfaces-feel-better": {
       "source": "jakubkrehel/make-interfaces-feel-better",
       "sourceType": "github",
       "skillPath": "skills/make-interfaces-feel-better/SKILL.md",
-      "computedHash": "c8b15b529e088a318b2d3c17f0a97e15a7b1ce9ddab8bbdf9209e6ab7315cbde"
+      "computedHash": "076aa566b86b44e1691a4167ea88a85d6853c5f2eb00c39cc719ce5fa21d0731"
     },
     "pick-ui-library": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/pick-ui-library/SKILL.md",
-      "computedHash": "f8d4d2cf4677bf54b14f35f62a741add93541bfcb67863315a40164365161b49"
+      "computedHash": "cbfae520514ad32123b55dc8e7fd28ab909ee1ace522744b4e4d447238e04cd9"
     },
     "prototype": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/prototype/SKILL.md",
-      "computedHash": "f246d1f47566481d9207e1aa574bdee5454257d862919a6591283e9af2f57eab"
+      "computedHash": "77681eb9f09521896cf4246247857fd28a8fabdb89de7f865d281e05ba299196"
     },
     "review-animations": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/review-animations/SKILL.md",
-      "computedHash": "b9f669af5ae280c19a592a94611520335a81de25c88f225bf60ae4b2d66c8c7c"
+      "computedHash": "afcbbacb346bc1ac4e0098ed90cfe53df4b95abcde752fb4865adc815b6c0636"
+    },
+    "systematic-debugging": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "computedHash": "ddb014dcd05da2dd263a2730dab8d3539cd73c044de07c7be42c5b341ce2cd52",
+      "installMode": "copy"
+    },
+    "test-driven-development": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "computedHash": "2c7d9b3525eb800f13e13d86f84e51f7b1f3fcccacf99dad7c6143a9cee72d95",
+      "installMode": "copy"
+    },
+    "using-adeck": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/using-adeck/SKILL.md",
+      "computedHash": "218010a60a626df87c29f7e1870a79df10e85935ed0864ec74c57468ea065ec3",
+      "installMode": "copy"
+    },
+    "using-git-worktrees": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/using-git-worktrees/SKILL.md",
+      "computedHash": "5b2df29549107ac08290e4b83f88a19c2b0d0cfd17f84d88b51b089bc1dd61fa",
+      "installMode": "copy"
+    },
+    "verifying": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": "skills/verifying/SKILL.md",
+      "computedHash": "0cb4d5acf1f884dd2dfa17ba3cebf74fde13d6a5adf589bfa66539772c3cc950",
+      "installMode": "copy"
     },
     "write-swift": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/write-swift/SKILL.md",
-      "computedHash": "ccbb74cac81765fcf2912ceba8d188fddbd75393ecb808aa1a4f6f58d9c2c828"
+      "computedHash": "3f73dcb8946e73c22bdc1fdcbaed2799ef82af88dc34f09807cd71629dec93fa"
+    },
+    "writing-skills": {
+      "source": "Innei/artideck",
+      "commit": "09cae8de885226c196f19d893b6471d095190f4d",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/writing-skills/SKILL.md",
+      "computedHash": "fa5532669997ee667a53d263a4d1c9a774f8f7ef4e50f50f81fc115799a62541",
+      "installMode": "copy"
     }
   }
 }
