@@ -381,7 +381,7 @@
 }
 
 .prose .fig-box.solid > span.accent {
-  color: var(--yellow-300);
+  color: var(--fig-accent-on-solid);
 }
 
 .prose .fig-rows > div > strong {

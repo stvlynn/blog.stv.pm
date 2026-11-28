@@ -23,7 +23,7 @@ Steven Lynn's personal blog, served at <https://blog.stv.pm>.
 | --- | --- |
 | Runtime | Node.js 24 (`.nvmrc`), pnpm 9 |
 | Framework | Astro 7, static output, client router with view transitions |
-| Styling | Tailwind CSS 4 with the Sunbeam design system (vendored, MIT) |
+| Styling | Tailwind CSS 4; Sunbeam's structure (vendored, MIT) with the Navy Ink palette shared with stv.pm |
 | Markdown | `unified` processor: GFM, math (KaTeX), directives, Shiki, client-side Mermaid |
 | Search | Build-time JSON index, ranked in the browser |
 | Hosting | Cloudflare Worker (`cf deploy`), custom domain `blog.stv.pm`, built from GitHub by Workers Builds |

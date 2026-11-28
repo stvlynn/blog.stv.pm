@@ -1,4 +1,4 @@
-import sunbeam from './sunbeam/sunbeam.css?raw';
+import palette from './navy-ink.css?raw';
 import site from './tokens.css?raw';
 
 /**
@@ -33,11 +33,11 @@ function resolve(declarations: Record<string, string>): Tokens {
   return resolved;
 }
 
-const light = { ...block(site, ':root'), ...block(sunbeam, ':root,\n.light') };
+const light = { ...block(site, ':root'), ...block(palette, ':root,\n.light') };
 
 export const tokens: Record<Scheme, Tokens> = {
   light: resolve(light),
-  dark: resolve({ ...light, ...block(sunbeam, '.dark') }),
+  dark: resolve({ ...light, ...block(palette, '.dark') }),
 };
 
 /** A token's value, by name without the leading `--`. */

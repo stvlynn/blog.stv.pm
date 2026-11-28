@@ -41,7 +41,7 @@ Sources are pinned in [`skills-lock.json`](../../skills-lock.json).
 
 | Skill | Use when |
 |-------|----------|
-| `blog-figures` | Authoring static Sunbeam HTML diagrams (`<figure class="fig">`) in `content/posts/<slug>/index.md` via `scripts/figure.py`. |
+| `blog-figures` | Authoring static HTML diagrams in the site's figure kit (`<figure class="fig">`) in `content/posts/<slug>/index.md` via `scripts/figure.py`. |
 
 ### `blog-writing`
 

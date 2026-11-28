@@ -4,10 +4,11 @@ Vendored from [AstraFoundry/design](https://github.com/AstraFoundry/design) (`pa
 
 | File | Source | Local changes |
 | --- | --- | --- |
-| `sunbeam.css` | `tokens/sunbeam.css` | none |
-| `theme.css` | `tokens/theme.css` | removed the `@source` line that scanned the package's components |
-| `material.css` | `tokens/material.css` | none |
-| `base.css` | `tokens/base.css` | none |
+| `theme.css` | `tokens/theme.css` | removed the `@source` line that scanned the package's components; `--color-brand` reads `--primary` |
+| `material.css` | `tokens/material.css` | the primary face's comment names no color |
+| `base.css` | `tokens/base.css` | `::selection` uses `--accent` and `--foreground` |
 | `cjk.css` | `fonts/cjk.css` | none |
 
-Site-specific additions live in `../tokens.css`, never in these files.
+The blog does not use Sunbeam's colors. `tokens/sunbeam.css` is replaced by `../navy-ink.css`, which gives the same token names Navy Ink values (the palette stv.pm uses). Sunbeam's motion durations live in `../tokens.css`.
+
+Site-specific additions live in `../tokens.css` and `../navy-ink.css`, never in these files.

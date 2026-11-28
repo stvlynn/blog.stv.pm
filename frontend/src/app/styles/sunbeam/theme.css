@@ -51,7 +51,7 @@
   --color-substrate-tint: var(--substrate-tint);
   --color-substrate-tint-ink: var(--substrate-tint-ink);
   --color-substrate-tint-muted: var(--substrate-tint-muted);
-  --color-brand: var(--yellow-500);
+  --color-brand: var(--primary);
   --color-flat-face: var(--flat-face);
   --color-flat-face-hover: var(--flat-face-hover);
   --color-flat-face-pressed: var(--flat-face-pressed);

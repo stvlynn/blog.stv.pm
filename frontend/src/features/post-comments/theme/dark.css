@@ -1,6 +1,6 @@
 /*
  * Primer's color variables, which giscus styles its widget with, in
- * Sunbeam's warm ink scale, with ink (not yellow) for the one solid button.
+ * Navy Ink's ink scale, with ink (not cornflower) for the one solid button.
  * components.css adds the shapes. Syntax colors are GitHub's (MIT,
  * primer/primitives).
  */
@@ -35,44 +35,44 @@ main {
   --color-prettylights-syntax-brackethighlighter-angle:#8b949e;
   --color-prettylights-syntax-sublimelinter-gutter-mark:#484f58;
   --color-prettylights-syntax-constant-other-reference-link:#a5d6ff;
-  --color-btn-text:#faf8f5;
-  --color-btn-bg:#413e3b;
+  --color-btn-text:#f2f5f9;
+  --color-btn-bg:#3a4458;
   --color-btn-border:rgb(0 0 0 / 0.42);
   --color-btn-shadow:0 1px 1px rgb(0 0 0 / 0.2);
   --color-btn-inset-shadow:inset 0 1px 0 rgb(255 255 255 / 0.15);
-  --color-btn-hover-bg:#4a4744;
+  --color-btn-hover-bg:#3e485b;
   --color-btn-hover-border:rgb(0 0 0 / 0.42);
-  --color-btn-active-bg:#373431;
+  --color-btn-active-bg:#2a3549;
   --color-btn-active-border:rgb(0 0 0 / 0.42);
-  --color-btn-selected-bg:#373431;
-  --color-btn-primary-text:#14110f;
-  --color-btn-primary-bg:#faf8f5;
+  --color-btn-selected-bg:#2a3549;
+  --color-btn-primary-text:#131d32;
+  --color-btn-primary-bg:#f2f5f9;
   --color-btn-primary-border:transparent;
   --color-btn-primary-shadow:0 0 #0000;
   --color-btn-primary-inset-shadow:0 0 #0000;
-  --color-btn-primary-hover-bg:#efece6;
+  --color-btn-primary-hover-bg:#dee4ec;
   --color-btn-primary-hover-border:transparent;
-  --color-btn-primary-selected-bg:#efece6;
+  --color-btn-primary-selected-bg:#dee4ec;
   --color-btn-primary-selected-shadow:0 0 #0000;
-  --color-btn-primary-disabled-text:rgb(20 18 14 / 0.6);
-  --color-btn-primary-disabled-bg:#988f86;
+  --color-btn-primary-disabled-text:rgb(19 29 50 / 0.6);
+  --color-btn-primary-disabled-bg:#737c8d;
   --color-btn-primary-disabled-border:transparent;
   --color-action-list-item-default-hover-bg:rgb(255 255 255 / 0.07);
   --color-segmented-control-bg:rgb(255 255 255 / 0.06);
-  --color-segmented-control-button-bg:#413d39;
+  --color-segmented-control-button-bg:#343e52;
   --color-segmented-control-button-selected-border:rgb(0 0 0 / 0.42);
-  --color-fg-default:#faf8f5;
-  --color-fg-muted:#c0b8af;
-  --color-fg-subtle:#988f86;
-  --color-canvas-default:#221d1b;
-  --color-canvas-overlay:#221d1b;
-  --color-canvas-inset:#090706;
-  --color-canvas-subtle:#120f0d;
-  --color-border-default:#322d29;
-  --color-border-muted:#26221f;
+  --color-fg-default:#f2f5f9;
+  --color-fg-muted:#98a1b0;
+  --color-fg-subtle:#737c8d;
+  --color-canvas-default:#131d32;
+  --color-canvas-overlay:#131d32;
+  --color-canvas-inset:#070f21;
+  --color-canvas-subtle:#0d1529;
+  --color-border-default:#1b2233;
+  --color-border-muted:#131b2c;
   --color-neutral-muted:rgb(255 255 255 / 0.1);
-  --color-accent-fg:#efece6;
-  --color-accent-emphasis:#faf8f5;
+  --color-accent-fg:#dee4ec;
+  --color-accent-emphasis:#f2f5f9;
   --color-accent-muted:rgb(255 255 255 / 0.25);
   --color-accent-subtle:rgb(255 255 255 / 0.07);
   --color-success-fg:#3fb950;
@@ -83,8 +83,8 @@ main {
   --color-danger-muted:#f8514966;
   --color-danger-subtle:#f851491a;
   --color-primer-shadow-inset:0 0 #0000;
-  --color-scale-gray-7:#322d29;
-  --color-scale-blue-8:#45413d;
+  --color-scale-gray-7:#1b2233;
+  --color-scale-blue-8:#384255;
   --color-social-reaction-bg-hover:var(--color-scale-gray-7);
   --color-social-reaction-bg-reacted-hover:var(--color-scale-blue-8)
 }

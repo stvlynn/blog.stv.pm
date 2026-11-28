@@ -22,8 +22,8 @@
   }
 
   ::selection {
-    background-color: var(--yellow-300);
-    color: var(--ink-900);
+    background-color: var(--accent);
+    color: var(--foreground);
   }
 
   :focus-visible {

@@ -1,5 +1,5 @@
 /**
- * Renders ```mermaid blocks on the client, themed from the current Sunbeam
+ * Renders ```mermaid blocks on the client, themed from the current design
  * tokens, and re-renders them when the theme changes.
  */
 let sequence = 0;

@@ -41,7 +41,7 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 
 | Layer | In this project |
 | --- | --- |
-| `app` (Astro `srcDir`) | route files, document layout, global styles and Sunbeam tokens, content config, markdown plugins, build integration |
+| `app` (Astro `srcDir`) | route files, document layout, global styles, Sunbeam structure and Navy Ink colors, content config, markdown plugins, build integration |
 | `pages` | one component per screen: home, topic, post, archive, info, not-found |
 | `widgets` | site header and footer, post grid, topic bar, article parts, archive timeline, post neighbours |
 | `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization |
@@ -54,8 +54,9 @@ Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`,
 
 ## Cross-cutting concerns
 
+- **Colors** — the Navy Ink palette (`app/styles/navy-ink.css`), the one stv.pm uses, on the token names Sunbeam's theme and materials read. See [ADR 002](../decisions/002-navy-ink-palette.md).
 - **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
 - **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. Everything honours `prefers-reduced-motion`.
 - **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
-- **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `sunbeam.css` and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
+- **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `navy-ink.css` and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
 - **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.

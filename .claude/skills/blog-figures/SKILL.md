@@ -1,11 +1,11 @@
 ---
 name: blog-figures
-description: Use when adding or changing a diagram in a blog post (content/posts/<slug>/index.md) — a flowchart, pyramid, loop/flywheel, architecture, pipeline, state machine, store, matrix or comparison. Diagrams are static HTML figures built with the site's figure kit in Sunbeam tokens (amber/gold accent). Covers when a figure is HTML or an image, the format rules, the kit's parts and what each color means, layout on the canvas grid, captions and labels, the Python layout helper, preview and checks.
+description: Use when adding or changing a diagram in a blog post (content/posts/<slug>/index.md) — a flowchart, pyramid, loop/flywheel, architecture, pipeline, state machine, store, matrix or comparison. Diagrams are static HTML figures built with the site's figure kit in Navy Ink tokens (cornflower accent). Covers when a figure is HTML or an image, the format rules, the kit's parts and what each color means, layout on the canvas grid, captions and labels, the Python layout helper, preview and checks.
 ---
 
 # Blog figures
 
-Diagrams in blog posts are HTML, not pictures. Their words are real text: they read in light and dark mode, stay sharp at any size, and can be searched and copied. They follow the reference style of long-form technical articles: ink outlines for the actors, one Sunbeam amber/gold accent (`yellow-700` / `yellow-300`) for the path the text is about, warm grey panels for stores, dashed lines for what is optional or asynchronous, and nothing decorative.
+Diagrams in blog posts are HTML, not pictures. Their words are real text: they read in light and dark mode, stay sharp at any size, and can be searched and copied. They follow the reference style of long-form technical articles: ink outlines for the actors, one Navy Ink cornflower accent (`--fig-accent`, `corn-500` / `corn-400`) for the path the text is about, pale ink panels for stores, dashed lines for what is optional or asynchronous, and nothing decorative.
 
 Read these before the first figure:
 
@@ -80,12 +80,12 @@ Color carries meaning, never decoration. A reader should be able to say why each
 | Ink outline (`fig-box`) | An actor or step | — |
 | Accent (`accent`) | The path or part the paragraph is about | One idea per figure; usually one path |
 | Solid ink (`solid`) | The one result or end state | At most one per figure |
-| Warm grey (`fill`, `fig-panel`) | A store, a passive part, a note | — |
+| Pale ink (`fill`, `fig-panel`) | A store, a passive part, a note | — |
 | Dashed | Optional, asynchronous, not blocking, or dropped | Say which in a label or the caption |
 | Muted / `quiet` | Context the reader can skip, or what does not happen | — |
 | `tint-1`…`tint-5` | Categories that must be told apart (layers, loop stages) | Only when there are categories; never with accent on the same parts |
 
-Accent is PowerContext blue (`--primary`). Do not add other colors, gradients, shadows, glows or icons. Code identifiers go in `<code>` (monospace, no chip).
+Accent is Navy Ink cornflower (`--fig-accent`, the site's `--primary`). Do not add other colors, gradients, shadows, glows or icons. Code identifiers go in `<code>` (monospace, no chip).
 
 ## 4. Layout
 

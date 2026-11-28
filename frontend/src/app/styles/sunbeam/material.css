@@ -82,7 +82,7 @@
   }
 }
 
-/* The face of the one primary action: flat yellow, or raised yellow. */
+/* The face of the one primary action: flat or raised, in the primary color. */
 @utility material-face-primary {
   border-width: 1px;
   border-style: solid;
