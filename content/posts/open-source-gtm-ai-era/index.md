@@ -19,13 +19,57 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 在这样的环境里，我越发确信一件事：<b>企业愿意掏钱购买的，从来不是又一个能在屏幕上顺畅演示的功能。</b>企业付费买下的，是产品团队能够判明并承接真实业务需求，能够让系统穿过组织边界进入生产环境，能够为最终的业务结果承担责任，并且把每一次交付沉淀为持续转动的商业飞轮与旁人难以及时复现的壁垒。
 
-![商业飞轮：产品循环把真实使用变成产品改进，交付循环把每一次进入沉淀为下一次的更低成本](./01-flywheel-v2.png)
+<figure class="fig" id="fig-flywheel">
+<div class="fig-canvas" style="--fw:960;--fh:320" role="img" aria-label="围绕真实业务需求转动的双环商业飞轮：左侧为产品循环，右侧为交付循环">
+<svg viewBox="0 0 960 320">
+<path class="fig-wire accent" d="M420 112 L420 62 Q420 52 410 52 L270 52" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M100 88 L100 118" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M100 196 L100 226" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M264 268 L410 268 Q420 268 420 258 L420 214" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire" d="M540 112 L540 62 Q540 52 550 52 L690 52" marker-end="url(#fig-arrow)"/>
+<path class="fig-wire" d="M860 88 L860 118" marker-end="url(#fig-arrow)"/>
+<path class="fig-wire" d="M860 196 L860 226" marker-end="url(#fig-arrow)"/>
+<path class="fig-wire" d="M696 268 L550 268 Q540 268 540 258 L540 214" marker-end="url(#fig-arrow)"/>
+</svg>
+<div class="fig-box solid" style="--x:360;--y:112;--w:240;--h:96"><b>真实业务需求</b><span>商业飞轮的起点</span></div>
+<div class="fig-box tint-1" style="--x:48;--y:16;--w:216;--h:72"><b>产品改进</b><span>打磨底层工程能力</span></div>
+<div class="fig-box tint-2" style="--x:0;--y:124;--w:200;--h:72"><b>更多真实使用</b><span>嵌入日常工作流程</span></div>
+<div class="fig-box fill" style="--x:48;--y:232;--w:216;--h:72"><b>一线需求反馈</b><span>高频深入业务交流</span></div>
+<span class="fig-chip accent" style="--x:220;--y:144;--w:112;--h:32">产品循环</span>
+<div class="fig-box fill" style="--x:696;--y:16;--w:216;--h:72"><b>业务进入与梳理</b><span>厘清核心对象与规则</span></div>
+<div class="fig-box tint-4" style="--x:760;--y:124;--w:200;--h:72"><b>沉淀行业理解</b><span>积累可复用交付经验</span></div>
+<div class="fig-box tint-5" style="--x:696;--y:232;--w:216;--h:72"><b>降低下次进入成本</b><span>同类客户更快落地</span></div>
+<span class="fig-chip" style="--x:628;--y:144;--w:112;--h:32">交付循环</span>
+</div>
+<figcaption>图 1：产品循环把真实使用转化为产品改进，交付循环把每一次现场进入沉淀为下一次服务同类客户的更低成本。</figcaption>
+</figure>
 
 ## Stars ≠ 留存
 
 开发门槛大幅降低之后，注意力与实际使用之间的距离被拉大了。在开源社区里，一个新项目依靠精巧的技术概念、抓人眼球的演示视频或者有传播力的叙事，可以在几天之内收获大量 Stars；然而几个月过去，团队往往依然很难找到还在日常使用它的用户。<b>Stars 衡量的是瞬间的注意力，而不是留存下来的业务价值。</b>判断一个产品有没有持续演进的根基，要看用户会不会反复打开它，有没有在上面跑起稳定的工作负载，以及它是否已经嵌入原有的工作流程。即便是 GitHub Star 数排进前 51 的 Dify，在[融资公告](https://dify.ai/blog/dify-raises-30m-tomorrow-s-organizations-will-be-built-by-people-and-agents)里拿来说明商业进展的，也是 140 万台机器的部署量和 280 家企业客户。
 
-![Stars 衡量的是注意力，持续发展要看真实使用](./02-stars-v2.png)
+<figure class="fig" id="fig-stars-retention">
+<div class="fig-canvas" style="--fw:960;--fh:336" role="img" aria-label="开源项目短期 Stars 注意力与几个月后真实业务留存的对比">
+<svg viewBox="0 0 960 336">
+<path class="fig-wire muted dashed" d="M208 226 L208 248" marker-end="url(#fig-arrow-muted)"/>
+<path class="fig-wire accent" d="M752 226 L752 248" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire muted dashed" d="M416 286 L538 286" marker-end="url(#fig-arrow-muted)"/>
+</svg>
+<div class="fig-panel dashed" style="--x:0;--y:0;--w:416;--h:336"><header><b>注意力 · 几天之内</b><span>转瞬即逝的热度</span></header></div>
+<div class="fig-card quiet" style="--x:24;--y:62;--w:368;--h:48"><b>精巧的技术概念</b></div>
+<div class="fig-card quiet" style="--x:24;--y:120;--w:368;--h:48"><b>抓人眼球的演示视频</b></div>
+<div class="fig-card quiet" style="--x:24;--y:178;--w:368;--h:48"><b>有传播力的社区叙事</b></div>
+<div class="fig-box quiet dashed" style="--x:24;--y:254;--w:368;--h:64"><b>短时间收获大量 Stars</b><span>衡量的是瞬间的注意力</span></div>
+<div class="fig-panel outline accent" style="--x:544;--y:0;--w:416;--h:336"><header><b>真实使用 · 几个月之后</b><span>可持续的商业根基</span></header></div>
+<div class="fig-card" style="--x:568;--y:62;--w:368;--h:48"><b>用户反复打开使用</b></div>
+<div class="fig-card" style="--x:568;--y:120;--w:368;--h:48"><b>跑起稳定的工作负载</b></div>
+<div class="fig-card" style="--x:568;--y:178;--w:368;--h:48"><b>嵌入原有的日常工作流程</b></div>
+<div class="fig-box solid" style="--x:568;--y:254;--w:368;--h:64"><b>留存下来的业务价值</b><span>产品持续演进与变现的根基</span></div>
+<span class="fig-label muted small center" style="--x:480;--y:258">几个月后</span>
+<span class="fig-label muted small center" style="--x:480;--y:298">很少留存</span>
+</div>
+<figcaption>图 2：Stars 衡量的是瞬间的注意力，产品持续演进要看几个月后仍跑在客户工作流里的真实负载。</figcaption>
+</figure>
 
 在传统软件开发周期里，高昂的研发成本本身是一道过滤器，迫使团队在写代码之前反复掂量需求是否成立。现在一个人的设想在几小时内就能变成可运行的产品，验证成本下降的同时，大量经不起日常使用的产品也随之涌现。过去的敏捷开发与精益创业强调用快速迭代去验证市场，AI 更是把产品迭代的周期从按周压缩到了按天甚至按小时。可是另一端的时间并没有被同等压缩：收集用户反馈、辨别需求真伪以及完成市场教育，依然要花费漫长的时间。软件生产速度与发现真实需求的速度之间，拉出了明显的时间差。
 
@@ -35,7 +79,23 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 摸到需求并做出漂亮的概念验证（PoC），只是万里长征的第一步。许多企业内部的 AI 项目都能顺利跑完演示，却在准备切入生产环境的那一刻停滞不前。业务人员花几天时间搭出来的应用，在汇报演示时可以相当出彩；可是一旦要接入日常业务系统，企业立刻要面对一连串棘手的问题：这套东西日常由谁维护，它有权访问哪些敏感数据，搭建它的员工离职后如何交接，一旦输出错误并造成业务损失又由谁来担责。<b>回答这些问题，往往比搭建应用本身复杂得多。</b>
 
-![从概念验证到生产，要穿过维护、权限、交接和责任归属](./03-demo-prod-v2.png)
+<figure class="fig" id="fig-demo-to-prod">
+<div class="fig-canvas" style="--fw:960;--fh:368" role="img" aria-label="从概念验证进入生产环境需要跨过的维护、权限、交接与担责四道组织门槛">
+<svg viewBox="0 0 960 368">
+<path class="fig-wire" d="M480 68 L480 94" marker-end="url(#fig-arrow)"/>
+<path class="fig-wire accent" d="M480 244 L480 274" marker-end="url(#fig-arrow-accent)"/>
+</svg>
+<div class="fig-box" style="--x:260;--y:0;--w:440;--h:68"><b>概念验证（PoC）</b><span>几天搭出应用原型，汇报演示相当出彩</span></div>
+<div class="fig-panel dashed accent" style="--x:0;--y:100;--w:960;--h:144"><header><b>接入日常业务系统前必须回答的四道组织门槛</b><span>多数内部 AI 项目停滞在这里</span></header></div>
+<div class="fig-card" style="--x:20;--y:156;--w:216;--h:70"><b>谁来维护</b><span>日常运行由哪个团队接管</span></div>
+<div class="fig-card" style="--x:254;--y:156;--w:216;--h:70"><b>数据权限</b><span>有权访问哪些敏感数据</span></div>
+<div class="fig-card" style="--x:488;--y:156;--w:216;--h:70"><b>人员交接</b><span>搭建者离职后如何移交</span></div>
+<div class="fig-card" style="--x:722;--y:156;--w:218;--h:70"><b>责任归属</b><span>输出出错造成损失谁担责</span></div>
+<div class="fig-box solid" style="--x:180;--y:280;--w:600;--h:88"><b>纳入现有组织架构，进入生产环境</b><span>明确岗位分工、权限边界与人工接管 · 长期承担业务责任的工程确定性</span></div>
+<span class="fig-label accent small" style="--x:498;--y:254">补齐评测、接管与安全审计</span>
+</div>
+<figcaption>图 3：从概念验证走向生产环境，回答维护、权限、交接和责任归属往往比搭建应用本身复杂得多。</figcaption>
+</figure>
 
 企业之所以能稳定运转，靠的是流程；而流程的背后是明确的岗位分工、权限边界与责任归属。任何想要进入生产环境的软件，都必须在这套严密的组织体系里找到自己的位置。<b>因此，即便 Agent 的自主规划与决策能力已经明显增强，许多企业在落地的第一阶段，依然在运行确定性更高的 </b>Workflow<b>。</b>如果一个自主性很高的智能体缺乏配套的评测机制、人工接管通道与反馈闭环，它非但不能帮业务减负，反而会给现有流程增加高昂的管理成本。
 
@@ -61,7 +121,26 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 拿企业级智能体的交付来说，一次相对完整的实施通常要分三步走。第一步是通过深入的业务访谈，帮企业建立起清晰的业务本体（Ontology），也就是厘清企业内部究竟有哪些核心对象、对象之间存在怎样的关联关系、它们各自承载着哪些业务规则。第二步是把这些抽象出来的业务对象，与企业现有的数据仓库、CRM、ERP 等业务系统连接起来。等这两步扎实走完，第三步才进入具体智能体的搭建。在实际交付中，最后一步往往已经相对轻松，<b>最繁重、最复杂的工作量都集中在前两步。</b>因为那要求实施团队理解企业日常实际如何运转，并把这种理解转化成 AI 可以准确访问和安全操作的信息结构。
 
-![企业智能体交付三步：业务本体、连接系统、搭建智能体](./04-ontology-v2.png)
+<figure class="fig" id="fig-ontology-steps">
+<div class="fig-canvas" style="--fw:960;--fh:296" role="img" aria-label="企业智能体交付三步流程：建立业务本体、连接业务系统、搭建具体智能体">
+<svg viewBox="0 0 960 296">
+<path class="fig-wire accent" d="M298 93 L332 93" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire" d="M636 148 L674 148" marker-end="url(#fig-arrow)"/>
+</svg>
+<div class="fig-panel accent" style="--x:0;--y:0;--w:636;--h:296"><header><b>前两步：最繁重、最复杂的交付工作量</b><span>理解企业实际运转，转化为 AI 可准确访问的信息结构</span></header></div>
+<div class="fig-box accent" style="--x:20;--y:64;--w:278;--h:58"><b>1. 建立业务本体</b><span>Ontology 业务建模</span></div>
+<div class="fig-card" style="--x:20;--y:134;--w:278;--h:42"><span>厘清核心业务对象</span></div>
+<div class="fig-card" style="--x:20;--y:184;--w:278;--h:42"><span>梳理对象之间的关联</span></div>
+<div class="fig-card" style="--x:20;--y:234;--w:278;--h:42"><span>定义各自承载的业务规则</span></div>
+<div class="fig-box accent" style="--x:338;--y:64;--w:278;--h:58"><b>2. 连接业务系统</b><span>Connect 数据打通</span></div>
+<div class="fig-card" style="--x:338;--y:134;--w:278;--h:42"><span>对接企业数据仓库</span></div>
+<div class="fig-card" style="--x:338;--y:184;--w:278;--h:42"><span>打通 CRM 客户系统</span></div>
+<div class="fig-card" style="--x:338;--y:234;--w:278;--h:42"><span>接入 ERP 资源系统</span></div>
+<div class="fig-panel outline" style="--x:680;--y:0;--w:280;--h:296"><header><b>第三步：水到渠成</b><span>前两步扎实走完之后</span></header></div>
+<div class="fig-box solid" style="--x:700;--y:96;--w:240;--h:144"><b>3. 搭建具体智能体</b><span>站在清晰的业务本体与安全的数据连接之上，快速交付场景应用</span></div>
+</div>
+<figcaption>图 4：企业智能体实施分为业务本体建模、连接存量系统与搭建智能体三步，最繁重的工作量集中在前两步。</figcaption>
+</figure>
 
 在这个过程里，服务公司长期积累的行业理解、业务建模方法、复杂数据连接能力，以及大量经过真实生产环境验证的交付经验，会变得更值钱。过去这些经验很难直接复制，要靠标准软件去做规模化分销；现在，其中<b>一部分经验可以通过智能体进入具体的业务场景，并按不同客户的现状做快速调整</b>。
 
@@ -86,7 +165,24 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 传统企业软件按席位或功能模块收费的前提是供应商提供工具，客户自己使用工具并获得业务收益。当智能体可以独立完成某项业务任务时，供应商就有机会直接参与结果交付，定价模式也可以随之变化。<b>我们可以从产品的自主性，以及业务结果是否容易归到这个产品上两个维度</b>，将计价方式划分为四种组合：
 
-![按自主性和可归因性划分的四种计价方式](./05-pricing-v2.png)
+<figure class="fig" id="fig-pricing-matrix">
+<div class="fig-canvas" style="--fw:960;--fh:340" role="img" aria-label="按产品自主性与业务结果可归因性划分的四种计价方式矩阵">
+<svg viewBox="0 0 960 340">
+<path class="fig-wire muted" d="M64 300 L64 12" marker-end="url(#fig-arrow-muted)"/>
+<path class="fig-wire muted" d="M64 300 L948 300" marker-end="url(#fig-arrow-muted)"/>
+</svg>
+<span class="fig-label muted small center" style="--x:32;--y:16">高</span>
+<span class="fig-label muted small center" style="--x:32;--y:272">低</span>
+<span class="fig-label strong small center" style="--x:28;--y:148">自主性</span>
+<span class="fig-label muted small center" style="--x:292;--y:314">低可归因性</span>
+<span class="fig-label strong small center" style="--x:732;--y:314">高可归因性</span>
+<div class="fig-box start fill" style="--x:88;--y:12;--w:416;--h:130"><b>按用量收费 · 自动执行形态</b><span>自主执行大量任务，实际贡献难单独剥离</span><span>按 API 调用或 Token 计费 · 执行成本在客户</span></div>
+<div class="fig-box start solid" style="--x:528;--y:12;--w:416;--h:130"><b>按结果收费 · 结果交付形态</b><span>自主完成任务，交付的业务结果可清楚核验</span><span class="accent">只为有效业务结果付费 · 供应商分担失败成本</span></div>
+<div class="fig-box start" style="--x:88;--y:156;--w:416;--h:130"><b>按席位收费 · 辅助工具形态</b><span>人使用工具工作，收益难直接归因到工具本身</span><span>沿用传统软件订阅 · 收益风险主要在客户</span></div>
+<div class="fig-box start accent" style="--x:528;--y:156;--w:416;--h:130"><b>混合计费 · 专项提效形态</b><span>辅助人工执行，阶段性结果容易归因与核验</span><span>基础订阅 + 结果奖励 · 买卖双方共担风险</span></div>
+</div>
+<figcaption>图 5：按自主性与可归因性划分的四种计价形态；越往右上角走，供应商分担的结果责任越重。</figcaption>
+</figure>
 
 | 组合类型 | 自主性维度 | 可归因性维度 | 对应计价方式 |
 | --- | --- | --- | --- |
@@ -104,7 +200,26 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 计价一旦开始与业务结果挂钩，企业内部为这款产品买单的预算来源就可能随之变化。<b>如果只把 AI 产品看成新一代企业软件，它主要面对的仍然是企业原有的 IT 预算。</b>可一旦它跨过单纯的工具属性，开始直接承担具体的业务活动，对应的预算池就会向外扩展。
 
-![预算可能从 IT 扩展到人力与业务运营](./06-budget-v2.png)
+<figure class="fig" id="fig-budget-expansion">
+<div class="fig-canvas" style="--fw:960;--fh:316" role="img" aria-label="AI 产品从原有 IT 软件预算向人力与业务运营预算扩展的路径">
+<svg viewBox="0 0 960 316">
+<path class="fig-wire accent" d="M280 102 L394 102" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M436 270 L498 270" marker-end="url(#fig-arrow-accent)"/>
+</svg>
+<div class="fig-box fill" style="--x:0;--y:20;--w:280;--h:164"><b>原有 IT 预算</b><span>把 AI 产品当成新一代软件工具</span><span>受限于传统软件采购额度</span></div>
+<div class="fig-panel outline accent" style="--x:400;--y:0;--w:560;--h:204"><header><b>人力与日常业务运营预算</b><span>取决于产品是否切实接手具体业务</span></header></div>
+<div class="fig-card" style="--x:420;--y:62;--w:250;--h:56"><b>客户服务</b><span>一线会话与工单处理</span></div>
+<div class="fig-card" style="--x:690;--y:62;--w:250;--h:56"><b>销售支持</b><span>线索跟进与方案准备</span></div>
+<div class="fig-card" style="--x:420;--y:130;--w:250;--h:56"><b>流程外包（BPO）</b><span>批量审核与单据流转</span></div>
+<div class="fig-card" style="--x:690;--y:130;--w:250;--h:56"><b>财务与项目运营</b><span>对账核算与进度跟踪</span></div>
+<span class="fig-label accent small center" style="--x:340;--y:74">接手业务活动</span>
+<span class="fig-label muted small center" style="--x:340;--y:114">预算池向外扩展</span>
+<div class="fig-panel" style="--x:0;--y:224;--w:960;--h:92"></div>
+<div class="fig-card quiet" style="--x:20;--y:240;--w:416;--h:60"><b>过去买客服软件</b><span>企业仍需自己招募、培训客服团队并承担工资</span></div>
+<div class="fig-card accent" style="--x:504;--y:240;--w:436;--h:60"><b>现在引入客服智能体</b><span>直接接手一部分客服业务，参与人力与运营预算</span></div>
+</div>
+<figcaption>图 6：只有当产品跨过单纯的工具属性、直接接手具体业务活动时，预算来源才会从 IT 部门扩展到人力与业务运营池。</figcaption>
+</figure>
 
 拿客服场景来说，企业过去购买一套客服软件之后，通常还要自己招募和培训客服团队，并持续承担人员工资与日常管理费用；如果现在有一家公司能够借助智能体直接接手其中一部分客服业务，它就有机会去参与原先属于人力资源和日常业务运营的预算。类似的变化同样可能出现在销售支持、流程外包、财务运营以及项目管理等领域。<b>预算来源的可能扩大，完全取决于产品是否切实接手了具体的业务活动。</b>
 
@@ -116,7 +231,29 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 在这种协作结构下，<b>一个智能体也可以成为另一家公司的直接客户。</b>
 
-![个人助手和企业智能体调用垂直业务智能体](./07-b2a-v2.png)
+<figure class="fig" id="fig-b2a-stack">
+<div class="fig-canvas" style="--fw:960;--fh:360" role="img" aria-label="通用个人助手与企业智能体通过 B2A 接口层调用垂直业务智能体的三层架构">
+<svg viewBox="0 0 960 360">
+<path class="fig-wire accent" d="M250 72 L250 98" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M710 72 L710 98" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M250 206 L250 232" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M710 206 L710 232" marker-end="url(#fig-arrow-accent)"/>
+</svg>
+<div class="fig-box" style="--x:60;--y:0;--w:380;--h:72"><b>通用个人助手</b><span>理解用户意图、调用常规工具、协调日常任务</span></div>
+<div class="fig-box" style="--x:520;--y:0;--w:380;--h:72"><b>企业内部智能体</b><span>嵌入组织架构与企业内部业务流程</span></div>
+<div class="fig-panel dashed accent" style="--x:0;--y:104;--w:960;--h:102"><header><b>面向智能体的接口层（B2A · Business to Agent）</b><span>决定产品能否被其他智能体顺利发现、理解、调用与信任</span></header></div>
+<span class="fig-chip accent" style="--x:20;--y:158;--w:168;--h:34">结构化官网</span>
+<span class="fig-chip accent" style="--x:208;--y:158;--w:168;--h:34">机器可读文档</span>
+<span class="fig-chip accent" style="--x:396;--y:158;--w:168;--h:34">标准服务接口</span>
+<span class="fig-chip accent" style="--x:584;--y:158;--w:168;--h:34">透明价格体系</span>
+<span class="fig-chip accent" style="--x:772;--y:158;--w:168;--h:34">调用信用机制</span>
+<div class="fig-panel outline" style="--x:0;--y:238;--w:960;--h:122"><header><b>垂直业务智能体 · 专业服务提供方</b><span>沉淀深厚行业知识、专有数据访问与服务体系</span></header></div>
+<div class="fig-card" style="--x:20;--y:292;--w:288;--h:52"><b>客服业务智能体</b><span>行业知识库 · 专有工单体系</span></div>
+<div class="fig-card" style="--x:336;--y:292;--w:288;--h:52"><b>财务运营智能体</b><span>专有核算规则 · 合规审计</span></div>
+<div class="fig-card" style="--x:652;--y:292;--w:288;--h:52"><b>销售支持智能体</b><span>深层客户数据 · 标准调用</span></div>
+</div>
+<figcaption>图 7：当智能体成为服务的直接采用者（B2A），垂直业务智能体需要靠机器可读的文档、标准接口与信用机制完成获客。</figcaption>
+</figure>
 
 产品团队所要考虑的获客方式，会自然延伸到如何被其他智能体顺利发现、准确理解、稳定调用和长期信任。Supabase 在今年 6 月的[融资公告](https://supabase.com/blog/series-f)里提到，平台上超过 60% 的新数据库是由某种 AI 工具创建的。过去商业世界习惯用 B2B 和 B2C 来描述商业关系；随着 AI 逐渐成为实际的服务采用者，<b>面向智能体的商业关系（B2A，Business to Agent）正在作为一种尚在形成中的新形态浮现出来</b>。为了适应这种采用方式，企业的官网、技术文档、服务接口、价格体系乃至信用机制，在未来都可能需要做出系统性的调整。
 
@@ -130,7 +267,29 @@ notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 
 与此同时，<b>垂直行业同样留有广阔的空间</b>：那些非标行业知识、深层业务关系、专有业务数据、真实生产业务环境以及长期沉淀下来的现场交付经验，都必须靠持续的行业实践一点点积累。
 
-![模型升级会冲薄通用应用，中立基础设施与垂直行业积累才留得下来](./09-moat.png)
+<figure class="fig" id="fig-durable-moat">
+<div class="fig-canvas" style="--fw:960;--fh:388" role="img" aria-label="模型升级冲薄通用应用层后，中立基础设施与垂直行业积累沉淀为长期商业壁垒">
+<svg viewBox="0 0 960 388">
+<path class="fig-wire muted dashed" d="M480 36 L480 58" marker-end="url(#fig-arrow-muted)"/>
+<path class="fig-wire accent" d="M234 298 L234 318" marker-end="url(#fig-arrow-accent)"/>
+<path class="fig-wire accent" d="M726 298 L726 318" marker-end="url(#fig-arrow-accent)"/>
+</svg>
+<span class="fig-chip accent" style="--x:320;--y:0;--w:320;--h:36">底层模型升级 · 大厂平台功能更新</span>
+<div class="fig-box quiet dashed" style="--x:0;--y:64;--w:960;--h:64"><b>围绕现有模型能力做的通用薄应用</b><span>产品优势随模型升级与大厂更新迅速变薄，修改许可证也挡不住大厂分叉</span></div>
+<div class="fig-panel" style="--x:0;--y:150;--w:468;--h:148"><header><b>中立基础设施</b><span>相对独立于单一模型厂商</span></header></div>
+<div class="fig-card" style="--x:16;--y:206;--w:212;--h:36"><span>跨系统身份与细粒度权限</span></div>
+<div class="fig-card" style="--x:240;--y:206;--w:212;--h:36"><span>长周期记忆与业务评测</span></div>
+<div class="fig-card" style="--x:16;--y:250;--w:212;--h:36"><span>严格安全隔离与数据归属</span></div>
+<div class="fig-card" style="--x:240;--y:250;--w:212;--h:36"><span>多异构系统跨部门协同</span></div>
+<div class="fig-panel" style="--x:492;--y:150;--w:468;--h:148"><header><b>垂直行业与区域积累</b><span>靠持续的行业实践沉淀</span></header></div>
+<div class="fig-card" style="--x:508;--y:206;--w:212;--h:36"><span>非标行业知识与业务关系</span></div>
+<div class="fig-card" style="--x:732;--y:206;--w:212;--h:36"><span>专有业务数据与生产环境</span></div>
+<div class="fig-card" style="--x:508;--y:250;--w:212;--h:36"><span>长期沉淀的现场交付经验</span></div>
+<div class="fig-card" style="--x:732;--y:250;--w:212;--h:36"><span>区域合规与本地生态整合</span></div>
+<div class="fig-box solid" style="--x:0;--y:324;--w:960;--h:64"><b>留下来的商业壁垒</b><span>经过底层模型下一轮升级冲刷之后，依然值钱的能力</span></div>
+</div>
+<figcaption>图 8：通用薄应用容易随模型升级迅速变薄，跨系统的中立基础设施与垂直行业现场积累才能沉淀为跨周期的商业壁垒。</figcaption>
+</figure>
 
 对于有全球化目标的团队而言，<b>区域合规与本地生态整合</b>同样是关键的产品能力。不同区域市场的企业采购习惯、数据治理监管要求以及存量软件环境差异明显。一个在某一市场能够快速完成定制交付的产品，进入到另一成熟市场时，往往要先向客户证明这些定制能力具有长期稳定维护的可能。随着跨语言迁移与数据整合的工程成本不断下降，<b>先在单一区域完成深度的商业验证，再向其他市场扩张，同样可以是一条务实合理的路径</b>。
 
