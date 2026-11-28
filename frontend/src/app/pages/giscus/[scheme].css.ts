@@ -23,7 +23,7 @@ function siteStyles(scheme: Scheme, site: URL): string {
   const variables: Record<string, string> = {
     'font-sans': 'var(--font-stack-sans)',
     'font-display': 'var(--font-stack-display)',
-    'focus-ring': `color-mix(in oklab, ${token(scheme, 'ring')} 40%, transparent)`,
+    ring: token(scheme, 'ring'),
     'card-shadow': token(scheme, 'shadow-1'),
   };
   for (const name of ['flat-face', 'flat-face-hover', 'flat-face-pressed', 'panel-edge', 'panel-face-from', 'panel-face-to', 'panel-highlight', 'panel-shadow']) {

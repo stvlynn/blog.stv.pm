@@ -13,7 +13,7 @@ main {
 }
 
 @supports (corner-shape: squircle) {
-  #__next .gsc-comment-box,
+  #__next .gsc-comment-box:not(.gsc-comment-box-is-reply),
   #__next .gsc-comment > div,
   #__next .gsc-reactions-popover {
     corner-shape: squircle;
@@ -74,22 +74,28 @@ main {
   border-radius: 10px;
 }
 
-/* The comment box: a card whose tabs are an underline. */
-#__next .gsc-comment-box {
+/*
+ * The comment box follows Sunbeam's PromptInput: a bordered field with no
+ * shadow whose border darkens while it holds focus. That border is its only
+ * focus indicator, so the write area and the textarea draw none. A reply box
+ * sits inside a comment card and stays flat.
+ */
+#__next .gsc-comment-box:not(.gsc-comment-box-is-reply) {
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
+  border: 1px solid color-mix(in oklab, var(--color-border-default) 80%, transparent);
   border-radius: var(--sb-radius-card);
   background: var(--color-canvas-default);
-  box-shadow: var(--sb-card-shadow);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  box-shadow: none;
+  transition: border-color 150ms ease-out;
 }
-#__next .gsc-comment-box:focus-within {
-  border-color: var(--color-fg-subtle);
-  box-shadow: var(--sb-card-shadow), 0 0 0 3px var(--sb-focus-ring);
+#__next .gsc-comment-box:not(.gsc-comment-box-is-reply):focus-within {
+  border-color: color-mix(in oklab, var(--color-fg-default) 25%, transparent);
 }
 
 #__next .gsc-comment-box-tabs {
+  align-items: stretch;
   border-bottom: 1px solid var(--color-border-muted);
+  border-radius: 0;
   background: transparent;
 }
 #__next .gsc-comment-box-tabs > div:first-child {
@@ -118,6 +124,7 @@ main {
 
 #__next .gsc-comment-box-md-toolbar {
   align-items: center;
+  margin: 0;
   padding-right: 8px;
 }
 #__next .gsc-toolbar-item {
@@ -130,13 +137,24 @@ main {
 }
 
 #__next .gsc-comment-box-main {
+  margin: 0;
   padding: 0;
 }
-#__next .gsc-comment-box-write {
+#__next .gsc-comment-box-write,
+#__next .gsc-comment-box-write:focus-within {
   padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#__next .gsc-comment-box-preview {
+  min-height: 112px;
+  padding: 14px 16px;
+  border: 0;
 }
 #__next .gsc-comment-box-textarea,
-#__next .gsc-comment-box-textarea:focus {
+#__next .gsc-comment-box-textarea:focus,
+#__next .gsc-comment-box-textarea:focus-visible {
+  outline: none;
   min-height: 112px;
   padding: 14px 16px 8px;
   border: 0;
@@ -147,7 +165,7 @@ main {
   line-height: 1.6;
 }
 #__next .gsc-comment-box-textarea::placeholder {
-  color: var(--color-fg-subtle);
+  color: color-mix(in oklab, var(--color-fg-muted) 55%, transparent);
 }
 #__next .gsc-comment-box-textarea-extras {
   padding: 0 16px 10px;
@@ -161,6 +179,7 @@ main {
 }
 
 #__next .gsc-comment-box-bottom {
+  margin: 0;
   padding: 10px 12px 12px 16px;
   border-top: 1px solid var(--color-border-muted);
 }
@@ -208,6 +227,6 @@ main {
 }
 
 #__next :focus-visible {
-  outline: 2px solid var(--color-fg-default);
+  outline: 2px solid var(--sb-ring);
   outline-offset: 2px;
 }

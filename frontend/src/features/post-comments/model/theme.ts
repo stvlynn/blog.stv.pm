@@ -13,6 +13,6 @@ const palettes: Record<GiscusScheme, string> = { light, dark };
  * `--sb-font-sans`, `--sb-font-display`, `--sb-flat-face`, `--sb-flat-face-hover`,
  * `--sb-flat-face-pressed`, `--sb-panel-edge`, `--sb-panel-face-from`,
  * `--sb-panel-face-to`, `--sb-panel-highlight`, `--sb-panel-shadow`,
- * `--sb-card-shadow`, `--sb-focus-ring`.
+ * `--sb-card-shadow`, `--sb-ring`.
  */
 export const giscusStylesheet = (scheme: GiscusScheme, siteStyles: string) => [siteStyles, palettes[scheme], components].join('\n');
