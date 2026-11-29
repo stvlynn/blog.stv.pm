@@ -45,6 +45,12 @@
           "type": "regex",
           "label": "「」",
           "reason": "Forbidden corner brackets; remove unnecessary scare-quotes or use standard Chinese quotes “” when quoting."
+        },
+        {
+          "pattern": "(放在一起|凑在一块儿)[^。；！？\\n]*(清楚|看清|明白|看透)",
+          "type": "regex",
+          "label": "放在一起，xx就清楚了",
+          "reason": "Avoid AI-flavored meta-transition throat-clearing ('放在一起，道理就清楚了'); state the conclusion directly."
         }
       ]
     },
