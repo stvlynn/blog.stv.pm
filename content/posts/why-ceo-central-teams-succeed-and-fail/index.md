@@ -1,7 +1,7 @@
 ---
 title:
-  zh: CEO-central 的团队为什么会成功，又会如何卡住
-  en: Why CEO-Central Teams Succeed, and How They Get Stuck
+  zh: CEO-central 的团队为什么会成功，又会如何失败
+  en: Why CEO-Central Teams Succeed, and How They Fail
 summary:
   zh: 回顾在一家开源 AI 应用开发平台与大厂的工作经历：早期靠一线出身的创始人果断推行 CEO-central，帮团队省去了来回商量的内耗；可到了业务变复杂的后期，或是遇到缺乏一线经验、优柔寡断的决策者，单点集权反而会拖垮效率，到了成长期终归得完成过渡。
   en: "Looking back at CEO-central decision-making across an open-source AI platform startup and a big tech division: early on, a decisive founder with frontline roots spares the team from endless coordination; later on, or under an indecisive leader detached from the frontline, centralization turns inefficient and must transition."
@@ -14,7 +14,7 @@ lang: zh
 notion: 3d63fe3de6dc81d5afeed24b646312ff
 ---
 
-我之前在一家做开源 AI 应用开发平台的公司工作过，后来又去了大厂做企业级智能体产品。先后在这两类团队里待过之后，我想聊聊采用 CEO-central 的团队，早期为什么能跑得飞快，到了成长期或是换了决策者，又为什么会卡住、甚至反而变得效率低下。
+我之前在一家做开源 AI 应用开发平台的公司工作过，后来又去了大厂做企业级智能体产品。先后在这两类团队里待过之后，我想聊聊采用 CEO-central 的团队，早期为什么能跑得飞快，到了成长期或是换了决策者，又为什么会失灵、甚至反而变得效率低下。
 
 # 一、早期为什么高效：一线出身加上果断独裁，能用快速试错省去内耗
 
