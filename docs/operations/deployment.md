@@ -1,14 +1,14 @@
 # Deployment
 
-The Astro build emits one static site in `apps/blog/dist`. Cloudflare Worker `stv-pm` serves the whole site at `stv.pm`. The Worker has a Static Assets deployment configured in `apps/blog/wrangler.jsonc`. The legacy host `blog.stv.pm` is a proxied redirect in the same Cloudflare zone.
+The Astro build emits one static site in `apps/blog/dist`. Cloudflare Worker `stv-site` serves the whole site at `stv.pm`. The Worker has a Static Assets deployment configured in `apps/blog/wrangler.jsonc`. The legacy host `blog.stv.pm` is a proxied redirect in the same Cloudflare zone.
 
 ## Workers Builds
 
-Configure the existing `stv-pm` Worker in **Workers & Pages → stv-pm → Settings → Builds**.
+Configure the existing `stv-site` Worker in **Workers & Pages → stv-site → Settings → Builds**.
 
 | Setting | Value |
 | --- | --- |
-| Git repository | `stvlynn/blog.stv.pm` until the optional GitHub rename |
+| Git repository | `stvlynn/stv` |
 | Production branch | `main` after merging the unified site |
 | Root directory | `apps/blog` |
 | Build command | `pnpm install --frozen-lockfile && pnpm build && pnpm test:build` |

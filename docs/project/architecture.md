@@ -1,7 +1,7 @@
 # Architecture
 
 ```text
-content/       ─────► Astro collections ──► apps/blog (routes, shell, blog UI) ──► dist/ ──► stv-pm Worker
+content/       ─────► Astro collections ──► apps/blog (routes, shell, blog UI) ──► dist/ ──► stv-site Worker
 apps/home/     ──────────────────────────► React homepage and photo snapshot
 packages/design/ ────────────────────────► Shared typography, colors, motion and material tokens
 ```

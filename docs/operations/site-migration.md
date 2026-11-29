@@ -1,21 +1,21 @@
 # Migrate the blog to stv.pm
 
-The production destination is the existing `stv-pm` Worker. The old blog application may be retired after the redirect has been verified independently of the old Worker. Keep the old hostname proxied and redirecting indefinitely.
+The production destination is `stv-site`, the original `stv-pm` Worker renamed in place. The old blog application may be retired after the redirect has been verified independently of the old Worker. Keep the old hostname proxied and redirecting indefinitely.
 
 ## P0 · Prepare and preview
 
-1. Record the currently active deployment versions of `stv-pm` and `blog-stv-pm`, their Git connections, build settings, domains, and the Cloudflare DNS entries. Verify `blog.stv.pm` and `stv.pm` in Search Console. Identify any other production aliases and any older custom redirect rules.
+1. Record the currently active deployment versions of `stv-site` and `blog-stv-pm`, their Git connections, build settings, domains, and the Cloudflare DNS entries. Verify `blog.stv.pm` and `stv.pm` in Search Console. Identify any other production aliases and any older custom redirect rules.
 2. Compare both live RSS feeds and the live sitemap with the candidate output. Check that every old article, feed, social card and attachment has an equivalent. Review any machine-readable URLs that appear in production before cutover. The local Markdown negotiation work on `main` is separate. Preserve the zone’s existing managed robots and AI crawler settings. The unified build provides a site-wide `/robots.txt` with the new sitemap.
-3. Run `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm build`, and `pnpm test:build`. To test the build at Cloudflare before promotion, enable Version URLs for `stv-pm` and run `pnpm --filter @stv/blog exec wrangler versions upload --preview-alias unified-cutover` from the repository root. Save the returned URL and version ID. Inspect the actual public URLs for existing giscus discussions after promotion, because custom comment styles load from the canonical site.
+3. Run `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm build`, and `pnpm test:build`. To test the build at Cloudflare before promotion, enable Version URLs for `stv-site` and run `pnpm --filter @stv/blog exec wrangler versions upload --preview-alias unified-cutover` from the repository root. Save the returned URL and version ID. Inspect the actual public URLs for existing giscus discussions after promotion, because custom comment styles load from the canonical site.
 4. Verify home in English, Japanese and Chinese, both blog editions, theme switching, search, article links, comments, attachments, feeds, social cards, canonical links, sitemap and a missing page. Inspect the photo gallery and Feishu booking on desktop and mobile.
 
 [Cloudflare version URLs](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
 
 ## P0 · Deploy the destination
 
-1. Pause the old Git triggers for both Workers during the switch. Merge the reviewed branch and point `stv-pm` at this repository and the `apps/blog` build root. Set the exact commands and include paths in [deployment](deployment.md). Leave the production custom domain `stv.pm` on `stv-pm`.
+1. Pause the old Git triggers for both Workers during the switch. Merge the reviewed branch and point `stv-site` at this repository and the `apps/blog` build root. Set the exact commands and include paths in [deployment](deployment.md). Leave the production custom domain `stv.pm` on `stv-site`.
 2. Deploy the tested candidate or trigger a build of the merged commit in Workers Builds. Check the resulting deployment commit. Confirm that `https://stv.pm/blog/` and representative deep links return 200 and that `stv.pm/` still serves the homepage.
-3. Resume the `stv-pm` production trigger after the new deployment passes its smoke checks. Keep `blog-stv-pm`, its custom domain and the old build settings in place through the redirect trial. Leave the old trigger paused.
+3. Resume the `stv-site` production trigger after the new deployment passes its smoke checks. Keep `blog-stv-pm`, its custom domain and the old build settings in place through the redirect trial. Leave the old trigger paused.
 
 ## P0 · Redirect the old hostname
 
@@ -52,14 +52,14 @@ Submit `https://stv.pm/sitemap-index.xml` in Search Console after cutover. Use C
 
 [Cloudflare redirect-only DNS](https://developers.cloudflare.com/fundamentals/manage-domains/redirect-domain/)
 
-## P2 · Rename the GitHub repository separately
+## Repository and Worker names
 
-Suggested name: `stvlynn/stv`, subject to availability. Rename the existing `stvlynn/blog.stv.pm` repository in place after the domain migration settles. This preserves its issues and Discussions. Update `site.repository` and `site.comments.repo` in `apps/blog/src/shared/config/site.ts`, while retaining the repository ID, discussion category ID and article IDs. Update local remotes with `git remote set-url origin https://github.com/stvlynn/stv.git`, then check the Cloudflare GitHub App's repository access and reconnect Workers Builds if necessary. Verify that a new push deploys and an article with an existing discussion still shows it.
+Rename the existing GitHub repository from `stvlynn/blog.stv.pm` to `stvlynn/stv` in place to retain its Discussions and issues. The site configuration uses the new repository name, retaining the repository ID, discussion category ID and article IDs. Update local remotes with `git remote set-url origin https://github.com/stvlynn/stv.git` and confirm Workers Builds points at the renamed repository.
 
-Keep the Worker name `stv-pm`. The internal paths `apps/blog` and `@stv/blog` may be renamed in a later change with the Workers Builds root and workspace scripts updated in the same release.
+Keep the Worker name in Wrangler in sync with Cloudflare. The internal paths `apps/blog` and `@stv/blog` can be renamed as a separate change if the Workers Builds root and workspace scripts are updated together.
 
 [GitHub repository rename](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
 
 ## Rollback
 
-While the former blog Worker still exists, disable the old-host rules and confirm that `blog.stv.pm` serves its original deployment. Reattach its Custom Domain if it has been detached. Only then roll `stv-pm` back to the saved homepage version. Disable automatic deployments during rollback. Browsers may keep a cached 301, so keep the new blog routes working while correcting a post-cutover problem whenever possible. After the old Worker is deleted, use a previous unified deployment as the routine rollback target.
+While the former blog Worker still exists, disable the old-host rules and confirm that `blog.stv.pm` serves its original deployment. Reattach its Custom Domain if it has been detached. Only then roll `stv-site` back to the saved homepage version. Disable automatic deployments during rollback. Browsers may keep a cached 301, so keep the new blog routes working while correcting a post-cutover problem whenever possible. After the old Worker is deleted, use a previous unified deployment as the routine rollback target.

@@ -2,7 +2,7 @@ export const site = {
   url: 'https://stv.pm',
   author: 'Steven Lynn',
   handle: 'stvlynn',
-  repository: 'https://github.com/stvlynn/blog.stv.pm',
+  repository: 'https://github.com/stvlynn/stv',
   links: {
     github: 'https://github.com/stvlynn',
     x: 'https://x.com/Stv_Lynn',
@@ -13,7 +13,7 @@ export const site = {
    * discussion category's `id`).
    */
   comments: {
-    repo: 'stvlynn/blog.stv.pm',
+    repo: 'stvlynn/stv',
     repoId: 'R_kgDOV9qoRg',
     category: 'Announcements',
     categoryId: 'DIC_kwDOV9qoRs4DMFA4',
