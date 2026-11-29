@@ -25,9 +25,9 @@ export function LanguageSwitch({ locale, className }: { locale: Locale; classNam
                   aria-label={meta.name}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'grid h-8 min-w-9 place-items-center rounded-full px-2 text-xs font-medium tracking-wide transition-colors duration-200',
+                    'grid h-9 min-w-10 place-items-center rounded-full px-2.5 text-xs font-medium tracking-wide transition-colors duration-200',
                     active
-                      ? 'bg-accent text-foreground'
+                      ? 'material-thumb text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
