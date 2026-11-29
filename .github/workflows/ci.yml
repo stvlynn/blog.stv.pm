@@ -1,15 +1,14 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
 
 jobs:
-  check:
+  blog:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,7 +21,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -30,12 +28,45 @@ jobs:
       - name: Restore optimized images
         uses: actions/cache@v4
         with:
-          path: frontend/node_modules/.astro
+          path: apps/blog/node_modules/.astro
           key: astro-assets-${{ hashFiles('content/**/*.png', 'content/**/*.jp*g', 'content/**/*.svg') }}
           restore-keys: astro-assets-
 
       - name: Type check
-        run: pnpm check
+        run: pnpm --filter @stv/blog check
 
       - name: Build
-        run: pnpm build
+        run: pnpm build:blog
+
+  home:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/home
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test

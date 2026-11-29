@@ -1,0 +1,19 @@
+/*
+ * The shared design, in one import. Import it right after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@stv/design/styles.css";
+ *
+ * Fonts, then colors (Navy Ink), then Sunbeam's font stacks, Tailwind
+ * mapping, materials and document defaults, then the shared foundation.
+ */
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@import "./navy-ink.css";
+@import "./sunbeam/cjk.css";
+@import "./sunbeam/theme.css";
+@import "./sunbeam/material.css";
+@import "./sunbeam/base.css";
+@import "./foundation.css";

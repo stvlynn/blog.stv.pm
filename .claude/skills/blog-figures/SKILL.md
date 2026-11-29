@@ -9,8 +9,8 @@ Diagrams in blog posts are HTML, not pictures. Their words are real text: they r
 
 Read these before the first figure:
 
-- `frontend/src/app/styles/figures.css` and `frontend/src/app/styles/tokens.css` — the kit: every class, semantic token, and what it draws.
-- `frontend/src/widgets/article/ui/ArticleBody.astro` — shared `<marker>` arrowheads (`#fig-arrow`, `#fig-arrow-accent`, `#fig-arrow-muted`).
+- `apps/blog/src/app/styles/figures.css` and `apps/blog/src/app/styles/tokens.css` — the kit: every class, semantic token, and what it draws.
+- `apps/blog/src/widgets/article/ui/ArticleBody.astro` — shared `<marker>` arrowheads (`#fig-arrow`, `#fig-arrow-accent`, `#fig-arrow-muted`).
 - `docs/frontend/markdown.md` — markdown conventions and build rules for `content/posts/<slug>/index.md`.
 
 ## 1. HTML or image

@@ -4,8 +4,14 @@
     {
       "name": "blog-dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "frontend", "dev", "--port", "4321"],
+      "runtimeArgs": ["--filter", "@stv/blog", "dev", "--port", "4321"],
       "port": 4321
+    },
+    {
+      "name": "home-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@stv/home", "dev", "--port", "3000"],
+      "port": 3000
     }
   ]
 }

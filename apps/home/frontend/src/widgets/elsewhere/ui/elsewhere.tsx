@@ -30,7 +30,7 @@ export function Elsewhere({ locale }: { locale: Locale }) {
               </span>
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-4 text-subtle-foreground opacity-0 transition duration-200 ease-out group-hover:translate-x-px group-hover:-translate-y-px group-hover:opacity-100 group-focus-visible:opacity-100"
+                className="size-4 text-faint opacity-0 transition duration-200 ease-out group-hover:translate-x-px group-hover:-translate-y-px group-hover:opacity-100 group-focus-visible:opacity-100"
               />
             </a>
           </li>

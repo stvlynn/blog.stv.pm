@@ -1,0 +1,111 @@
+/*
+ * The blog's own tokens and utilities, on top of @stv/design (Navy Ink
+ * colors, Sunbeam's structure and the shared foundation). Theme differences
+ * live here and in the design package only; components never branch on the
+ * theme.
+ */
+
+:root {
+  --page-max: 1240px;
+  --measure: 44rem;
+  /* How far figures, embeds and code reach out of the text column. */
+  --breakout: min(72px, 6vw);
+  --gutter: clamp(16px, 4vw, 40px);
+  /* The header is a capsule floating this far from the top of the window. */
+  --header-offset: 12px;
+  --header-bar: 56px;
+  --header-height: calc(var(--header-bar) + 2 * var(--header-offset));
+
+  /* Blog figure kit tokens (Navy Ink cornflower accent). */
+  --fig-ink: var(--ink-800);
+  --fig-line: var(--ink-700);
+  --fig-muted: var(--ink-500);
+  --fig-faint: var(--ink-400);
+  --fig-hair: var(--ink-200);
+  --fig-card: var(--card);
+  --fig-panel: var(--ink-100);
+  --fig-panel-strong: var(--ink-200);
+  --fig-accent: var(--corn-500);
+  --fig-accent-text: var(--corn-600);
+  --fig-accent-wash: var(--accent);
+  /* Accent text inside a solid (ink-filled) box. */
+  --fig-accent-on-solid: var(--corn-400);
+  --fig-tint-1: hsl(46 72% 88%);
+  --fig-tint-2: hsl(30 56% 88%);
+  --fig-tint-3: hsl(38 22% 87%);
+  --fig-tint-4: hsl(156 24% 86%);
+  --fig-tint-5: hsl(212 32% 88%);
+}
+
+.dark {
+  --fig-ink: var(--ink-100);
+  --fig-line: var(--ink-300);
+  --fig-muted: var(--ink-400);
+  --fig-faint: var(--ink-500);
+  --fig-hair: #2e394d;
+  --fig-card: #10192e;
+  --fig-panel: #182238;
+  --fig-panel-strong: #232e43;
+  --fig-accent: var(--corn-400);
+  --fig-accent-text: var(--corn-400);
+  --fig-accent-wash: var(--accent);
+  --fig-accent-on-solid: var(--corn-600);
+  --fig-tint-1: hsl(45 36% 19%);
+  --fig-tint-2: hsl(26 28% 20%);
+  --fig-tint-3: hsl(36 12% 19%);
+  --fig-tint-4: hsl(156 18% 18%);
+  --fig-tint-5: hsl(212 22% 20%);
+}
+
+@theme inline {
+  --container-measure: var(--measure);
+  --container-page: var(--page-max);
+}
+
+@theme {
+  /*
+   * Wide enough for the contents beside an article: two 200px rails, the
+   * measure, and a gap on each side that clears the breakout (72px) by 32px,
+   * inside the gutters.
+   */
+  --breakpoint-toc: 87.5rem;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Shiki dual themes: colors come from CSS variables Shiki writes per token. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: transparent;
+}
+
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+
+/* The page column every section aligns to. */
+@utility page-column {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* A list of posts under the topic bar: the home page and each topic's. */
+@utility post-index {
+  display: grid;
+  gap: clamp(20px, 2.4vw, 28px);
+  margin-top: clamp(8px, 2vw, 24px);
+}
+
+/* A page's own title, set large in the display face. */
+@utility page-title {
+  font-size: clamp(44px, 7vw, 88px);
+  @apply display-face;
+}

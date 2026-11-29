@@ -30,7 +30,7 @@ export function Work({ locale }: { locale: Locale }) {
                   <span className="block font-medium">{company.name}</span>
                   <span className="block text-sm text-muted-foreground">{company.role}</span>
                 </span>
-                <span className="text-sm text-subtle-foreground">{company.period}</span>
+                <span className="text-sm text-faint">{company.period}</span>
               </a>
             </li>
           )

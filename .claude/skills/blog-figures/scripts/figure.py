@@ -1,6 +1,6 @@
 """Lay out a blog figure once and write it into a blog.stv.pm post.
 
-The output is the static HTML of the figure kit (frontend/src/app/styles/
+The output is the static HTML of the figure kit (apps/blog/src/app/styles/
 figures.css + tokens.css). Nothing here runs at build time: the HTML it writes
 into content/posts/<slug>/index.md is the source, reviewed like any other text.
 

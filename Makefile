@@ -1,18 +1,28 @@
-.PHONY: install dev build preview check normalize help
+.PHONY: install dev dev-blog dev-home build build-blog build-home preview check normalize help
 
-install: ## Install frontend dependencies
-	@pnpm --dir frontend install
+install: ## Install workspace dependencies
+	@pnpm install
 
-dev: ## Start the dev server on http://localhost:4321
-	@./scripts/dev.sh
+dev: dev-blog ## Same as dev-blog
 
-build: ## Build the static site into frontend/dist
-	@pnpm build
+dev-blog: ## Blog dev server on http://localhost:4321
+	@./apps/blog/scripts/dev.sh
 
-preview: ## Serve the built site
-	@pnpm preview
+dev-home: ## Homepage dev server on http://localhost:3000 (needs UNSPLASH_ACCESS_KEY)
+	@pnpm dev:home
 
-check: ## Type-check Astro, TypeScript and content schemas
+build: build-blog build-home ## Build both sites
+
+build-blog: ## Static blog in apps/blog/dist
+	@pnpm build:blog
+
+build-home: ## Static homepage in apps/home/frontend/out (needs UNSPLASH_ACCESS_KEY)
+	@pnpm build:home
+
+preview: ## Serve the built blog
+	@pnpm --filter @stv/blog preview
+
+check: ## Blog: astro check. Homepage: typecheck, lint, test
 	@pnpm check
 
 normalize: ## Convert Notion markup left in content/ to the blog's markdown

@@ -1,0 +1,18 @@
+{
+  "name": "@stv/design",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The design both sites share: Navy Ink colors on Sunbeam's materials, type, radii and motion.",
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/styles.css",
+    "./navy-ink.css": "./src/navy-ink.css",
+    "./foundation.css": "./src/foundation.css",
+    "./sunbeam/cjk.css": "./src/sunbeam/cjk.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource-variable/ibm-plex-sans": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0"
+  }
+}

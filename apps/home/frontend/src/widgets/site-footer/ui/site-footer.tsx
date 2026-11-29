@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib'
 
 const TONE = {
   /** On the page background. */
-  page: 'text-subtle-foreground [&_a:hover]:text-foreground',
+  page: 'text-faint [&_a:hover]:text-foreground',
   /** On the pale band of light at the bottom of the Pale Blue Dot. */
   photo: 'text-on-photo-glow [&_a:hover]:text-on-photo-glow-strong'
 } as const

@@ -1,12 +1,9 @@
 node_modules
 .next
-pnpm-lock.yaml
-.claude
-.agents
-docs
 *.md
 frontend/src/shared/assets/signature-vector.ts
 frontend/app/icon.svg
+frontend/next-env.d.ts
 
 .wrangler/
 .dev.vars*

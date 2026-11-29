@@ -1,0 +1,227 @@
+---
+import { getInfoPages, infoPagePath } from '@entities/info-page';
+import { LocaleSwitch } from '@features/switch-locale';
+import { SearchTrigger } from '@features/search-posts';
+import { Icon, Signature } from '@shared/ui';
+import { localizePath, stripLocale, t, type Locale } from '@shared/i18n';
+import { site } from '@shared/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const current = stripLocale(Astro.url.pathname);
+const pages = await getInfoPages();
+const nav = [
+  { path: '/archive/', label: t(locale, 'nav.archive') },
+  ...pages.map((page) => ({ path: infoPagePath(page.id), label: page.data.title[locale] })),
+];
+---
+
+<header class="header" transition:name="site-header">
+  <div class="bar" data-material="raised">
+    <a class="brand" href={localizePath(locale, '/')} aria-current={current === '/' ? 'page' : undefined}>
+      <!-- Kept across navigations, so the signature is written once per visit. -->
+      <span class="sign" transition:persist="brand-signature">
+        <Signature label={site.author} id="brand-signature" play="load" />
+      </span>
+    </a>
+
+    <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
+      <ul class="links">
+        {
+          nav.map(({ path, label }) => {
+            const active = current === path;
+            return (
+              <li>
+                <a href={localizePath(locale, path)} aria-current={active ? 'page' : undefined}>
+                  {active && <span class="thumb" transition:name="nav-thumb" />}
+                  <span class="label">{label}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <LocaleSwitch locale={locale} />
+    </nav>
+
+    <div class="tools">
+      <SearchTrigger locale={locale} />
+      <button type="button" class="menu" popovertarget="site-menu" aria-label={t(locale, 'nav.primary')}>
+        <Icon name="Menu" size={17} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  /*
+   * The header is the one piece of chrome that floats, so it is the one
+   * raised layer on the page. It is a single capsule: nothing inside it has
+   * a container of its own, and the only shape within is the thumb under the
+   * current page's link.
+   */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    height: var(--header-height);
+    padding-inline: var(--gutter);
+    pointer-events: none;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    height: var(--header-bar);
+    padding: 7px;
+    pointer-events: auto;
+    @apply capsule;
+  }
+  .brand {
+    display: grid;
+    place-items: center;
+    height: 42px;
+    padding-inline: 14px 10px;
+    border-radius: 9999px;
+    @apply pressable;
+  }
+  .sign {
+    display: block;
+    height: 34px;
+  }
+  .sign :global(svg) {
+    height: 100%;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    inset: auto;
+    position: static;
+  }
+  .links {
+    display: flex;
+    gap: 2px;
+  }
+  .links a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    padding-inline: 14px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    @apply pressable;
+  }
+  .links a:hover,
+  .links a[aria-current='page'] {
+    color: var(--foreground);
+  }
+  .label {
+    position: relative;
+  }
+  .thumb {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    @apply material-thumb;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+  }
+  .menu {
+    display: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    @apply pressable;
+  }
+
+  @media (max-width: 760px) {
+    .bar {
+      width: 100%;
+    }
+    .tools {
+      margin-inline-start: auto;
+    }
+    .menu {
+      display: inline-grid;
+    }
+    .nav:not(:popover-open) {
+      display: none;
+    }
+    .nav:popover-open {
+      position: fixed;
+      inset: calc(var(--header-height) - 4px) var(--gutter) auto auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      width: min(240px, calc(100vw - 2 * var(--gutter)));
+      padding: var(--panel-inset);
+      transform-origin: top right;
+      transition:
+        opacity var(--duration-popup) var(--ease-spring),
+        scale var(--duration-popup) var(--ease-spring),
+        display var(--duration-popup) allow-discrete,
+        overlay var(--duration-popup) allow-discrete;
+      @apply material-panel rounded-continuous-panel;
+    }
+    @starting-style {
+      .nav:popover-open {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+    .links {
+      flex-direction: column;
+    }
+    .links a {
+      justify-items: start;
+      height: 44px;
+      padding-inline: 16px;
+      font-size: 15px;
+      @apply rounded-continuous-panel-inner;
+    }
+    .thumb {
+      @apply rounded-continuous-panel-inner;
+    }
+    .nav :global(.locales a) {
+      justify-items: start;
+      width: 100%;
+      height: 44px;
+      padding-inline: 16px;
+      font-size: 15px;
+      @apply rounded-continuous-panel-inner;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+
+  onPageLoad(() => {
+    const menu = document.getElementById('site-menu');
+    const closeMenu = () => menu?.matches(':popover-open') && menu.hidePopover();
+    document.addEventListener('astro:before-preparation', closeMenu);
+    return () => document.removeEventListener('astro:before-preparation', closeMenu);
+  });
+</script>

@@ -14,9 +14,19 @@ out/
 *.swp
 *.swo
 *~
+*.tsbuildinfo
 
-# Astro
+# Astro (apps/blog)
 .astro/
-frontend/dist/
 .cloudflare/
-frontend/.cloudflare/
+
+# Next.js (apps/home)
+.next/
+next-env.d.ts
+
+# Wrangler (apps/home)
+.wrangler/
+.dev.vars*
+
+# Python
+__pycache__/

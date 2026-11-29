@@ -1,14 +1,17 @@
 {
-  "name": "blog-stv-pm-root",
+  "name": "stv",
   "version": "0.0.0",
   "private": true,
-  "description": "Steven Lynn's blog: markdown content in content/, an Astro site in frontend/.",
+  "description": "Steven Lynn's sites: the homepage (apps/home, stv.pm) and the blog (apps/blog, blog.stv.pm), on one shared design (packages/design).",
   "scripts": {
-    "dev": "pnpm --dir frontend dev",
-    "build": "pnpm --dir frontend build",
-    "preview": "pnpm --dir frontend preview",
-    "check": "pnpm --dir frontend check",
-    "normalize": "pnpm --dir frontend normalize"
+    "dev:blog": "pnpm --filter @stv/blog dev",
+    "dev:home": "pnpm --filter @stv/home dev",
+    "build:blog": "pnpm --filter @stv/blog build",
+    "build:home": "pnpm --filter @stv/home build",
+    "deploy:blog": "pnpm --filter @stv/blog deploy:worker",
+    "deploy:home": "pnpm --filter @stv/home deploy:worker",
+    "check": "pnpm --filter @stv/blog check && pnpm --filter @stv/home check",
+    "normalize": "pnpm --filter @stv/blog normalize"
   },
   "engines": {
     "node": ">=22.23.4"

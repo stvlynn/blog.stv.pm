@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "@stv/design/styles.css";
+
+@import "./tokens.css";
+@import "./prose.css";
+@import "./figures.css";
+@import "./transitions.css";

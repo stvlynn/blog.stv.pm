@@ -104,7 +104,7 @@ export function SharedLayoutBg({
                     layoutId={`shared-bg-${uid}`}
                     transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
                     className={cn(
-                      'pointer-events-none h-full w-full rounded-xl bg-accent',
+                      'pointer-events-none h-full w-full rounded-xl bg-flat-face',
                       pillClassName
                     )}
                   />
