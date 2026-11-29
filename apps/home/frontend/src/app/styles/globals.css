@@ -1,0 +1,207 @@
+@import 'tailwindcss' source(none);
+@source '../..';
+@source '../../../app';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Navy Ink design tokens, shared with blog.stv.pm so both sites read as one.
+ * Source of truth: https://github.com/stvlynn/navy-ink-design-system
+ * (mirrored from NotionNext `frontend/src/shared/styles/navy-ink.css`).
+ */
+:root {
+  --ink-50: oklch(0.985 0.004 258);
+  --ink-100: oklch(0.969 0.006 258);
+  --ink-200: oklch(0.916 0.013 259);
+  --ink-300: oklch(0.858 0.017 259);
+  --ink-400: oklch(0.708 0.024 260);
+  --ink-500: oklch(0.585 0.028 261);
+  --ink-600: oklch(0.48 0.032 262);
+  --ink-700: oklch(0.382 0.036 263);
+  --ink-800: oklch(0.296 0.042 264);
+  --ink-900: oklch(0.232 0.044 265);
+  --ink-950: oklch(0.172 0.04 265);
+
+  --corn-400: oklch(0.69 0.128 258);
+  --corn-500: oklch(0.585 0.152 259);
+
+  --background: var(--ink-50);
+  --foreground: var(--ink-800);
+  --muted-foreground: var(--ink-500);
+  --subtle-foreground: var(--ink-400);
+  --accent: color-mix(in srgb, var(--ink-900) 5%, transparent);
+  --border: color-mix(in srgb, var(--ink-900) 9%, transparent);
+  --brand: var(--corn-500);
+  --brand-muted: color-mix(in srgb, var(--corn-500) 14%, transparent);
+  --ring: var(--corn-500);
+
+  /* Artwork and brand colours that do not follow the theme. */
+  /* The signature's heart; also the cursor fill (hard-coded in its data URIs). */
+  --heart: #fba1a1;
+  --heart-glow: color-mix(in srgb, var(--heart) 34%, transparent);
+  /* Behind third-party embeds (the Feishu scheduler), which are light-only. */
+  --embed-surface: #ffffff;
+  /* Over the Pale Blue Dot photograph: night sky, and text on the pale band
+     of sunlight at the bottom. */
+  --photo-night: #0b1520;
+  --on-photo-glow: color-mix(in srgb, var(--ink-900) 72%, transparent);
+  --on-photo-glow-strong: var(--ink-900);
+  --tencent: #0052d9;
+  --dify: #0033ff;
+}
+
+.dark {
+  --heart-glow: color-mix(in srgb, var(--heart) 26%, transparent);
+  --background: var(--ink-950);
+  --foreground: var(--ink-100);
+  --muted-foreground: var(--ink-400);
+  --subtle-foreground: var(--ink-500);
+  --accent: color-mix(in srgb, #ffffff 6%, transparent);
+  --border: color-mix(in srgb, #ffffff 8%, transparent);
+  --brand: var(--corn-400);
+  --brand-muted: color-mix(in srgb, var(--corn-400) 20%, transparent);
+  --ring: var(--corn-400);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-muted: var(--brand-muted);
+  --color-ring: var(--ring);
+  --color-heart-glow: var(--heart-glow);
+  --color-embed-surface: var(--embed-surface);
+  --color-photo-night: var(--photo-night);
+  --color-on-photo-glow: var(--on-photo-glow);
+  --color-on-photo-glow-strong: var(--on-photo-glow-strong);
+  --color-tencent: var(--tencent);
+  --color-dify: var(--dify);
+
+  --font-sans: var(--font-geist-sans), var(--font-cjk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/*
+ * Geist has no Chinese or Japanese glyphs. Each locale names its own CJK
+ * fallback so Han characters are drawn in the regional form.
+ */
+:root {
+  --font-cjk: ui-sans-serif;
+}
+
+:root:lang(ja) {
+  --font-cjk: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo;
+}
+
+:root:lang(zh) {
+  --font-cjk: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei';
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--brand-muted);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Cursor: the site's own arrow, filled with the signature heart's pink
+ * (#fba1a1) and outlined in white so it reads on the page, in dark mode and
+ * over the photograph. Links and buttons get the same arrow, slightly larger.
+ * Native CSS cursors, so they appear with the first paint and never lag the
+ * pointer. Touch screens have no cursor and are left alone.
+ */
+@media (pointer: fine) {
+  html {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+        5 3,
+      auto;
+    cursor:
+      image-set(
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+            1x,
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+            2x
+        )
+        5 3,
+      auto;
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role='button'],
+  summary,
+  label[for] {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+        6 4,
+      pointer;
+    cursor:
+      image-set(
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+            1x,
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+            2x
+        )
+        6 4,
+      pointer;
+  }
+}
+
+/*
+ * Over a `Magnetic` control the cursor hides: the control's heart-pink
+ * highlight takes its place (shared/ui/motion/magnetic.tsx). `:root` lifts
+ * this above the link and button cursor rule.
+ */
+@media (pointer: fine) {
+  :root [data-magnetic],
+  :root [data-magnetic] * {
+    cursor: none;
+  }
+}
+
+/*
+ * Theme switch: the new theme grows as a circle from the toggle
+ * (see shared/ui/motion/view-transition-theme.ts).
+ */
+html[data-vt='theme']::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-vt='theme']::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: theme-reveal 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0% at var(--vt-origin, 100% 0%));
+  }
+  to {
+    clip-path: circle(150% at var(--vt-origin, 100% 0%));
+  }
+}

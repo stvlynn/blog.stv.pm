@@ -1,0 +1,81 @@
+# Layers
+
+FSD uses six layers. Each layer has a single responsibility and a strict downward dependency direction.
+
+## `app`
+
+- Application initialization.
+- Global providers (theme, router, state store, i18n).
+- Global styles and CSS variables.
+- Routing entry point.
+
+**Does not contain:** business logic, reusable UI, or page-specific code.
+
+## `pages`
+
+- Page components mapped to URLs.
+- Reading route parameters and passing them down.
+- Page-level layout skeleton (header / content / footer).
+- Composing widgets and features into a complete screen.
+
+**Does not contain:** reusable UI, business logic, or direct API calls. Keep pages thin.
+
+## `widgets`
+
+- Self-contained UI blocks that belong to a page or a feature.
+- Examples: header, sidebar, dashboard card, order summary panel.
+- Can compose features and entities, but should remain focused on one visual block.
+
+**Does not contain:** application-wide state or routing logic.
+
+## `features`
+
+- Complete user scenarios.
+- Examples: authentication, search, add to cart, submit feedback.
+- Contains UI, state, API calls, and utilities that belong to that scenario.
+
+**Does not contain:** generic primitives (those go in `shared`) or domain rules that belong to `entities`.
+
+## `entities`
+
+- Domain data and rules.
+- Examples: `User`, `Order`, `Product`, `Comment`.
+- Contains types, factories, validation, and pure functions that operate on the entity.
+
+**Does not contain:** UI, HTTP clients, or framework-specific code.
+
+## `shared`
+
+- Reusable primitives and utilities used by any layer.
+- Examples: `Button`, `Input`, `formatDate`, `httpClient`, theme tokens, i18n helpers.
+
+**Does not contain:** business logic or references to specific entities/features.
+
+## Layer dependency direction
+
+Imports can only go downward:
+
+```
+app -> pages -> widgets -> features -> entities -> shared
+```
+
+`shared` cannot import from any other layer. `entities` cannot import from `features` or above.
+
+## In this project (Next.js App Router)
+
+Next.js owns `frontend/app/` for routing, so the FSD layers live in `frontend/src/`:
+
+| FSD layer | Path | Contents |
+|-----------|------|----------|
+| `app` | `src/app/` | `RootLayout`, `ThemeProvider`, `globals.css` (Navy Ink tokens), `metadata`, Open Graph image |
+| `pages` | `src/pages/` | `home` |
+| `widgets` | `src/widgets/` | `intro`, `work`, `photo-wall`, `coffee-chat`, `elsewhere`, `sign-off`, `site-header`, `site-footer` |
+| `features` | `src/features/` | `toggle-theme`, `switch-language` |
+| `entities` | `src/entities/` | `photo` |
+| `shared` | `src/shared/` | `assets`, `config`, `i18n`, `lib`, `ui/{motion,brand,section}` |
+
+`frontend/app/[[...locale]]/layout.tsx` and `page.tsx` stay thin: they resolve the locale from the route params, import from `@/app` and `@/pages/home`, and `page.tsx` is the only frontend file that calls the backend. Every widget and feature takes the `locale` and reads its strings with `getCopy(locale)`. The empty `frontend/pages/` folder stops Next.js from treating `src/pages/` as the Pages Router.
+
+Path aliases: `@/app`, `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`, and `@backend/*` for `backend/src/*`. ESLint rejects upward imports and imports of slice internals.
+
+`shared/ui/motion` holds components adapted from [beUI](https://beui.dev) (`SharedLayoutBg`, `TextReveal`, `ImageViewer`, `IconSwap`, `useViewTransitionTheme`) plus `Reveal` and `ScrollDrawer`. `shared/assets` holds the Pale Blue Dot photo, the original signature image (shown in the sign-off) and a solid vector trace of the signature (`signature-vector.ts`, used only by the Open Graph card, which is drawn as SVG).
