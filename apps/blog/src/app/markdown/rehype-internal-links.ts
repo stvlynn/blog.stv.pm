@@ -1,5 +1,5 @@
 /**
- * Marks links between posts so the article can localize them for the reader's
+ * Marks links between blog pages so the site can localize them for the reader's
  * locale, opens off-site links in a new tab, and prepends a cached site
  * favicon to inline external links.
  */
@@ -8,6 +8,7 @@ import { h } from 'hastscript';
 import { toString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
 import { postsBasePath } from '../../shared/config/site';
+import { defaultLocale, localizePath } from '../../shared/i18n/locales';
 import { siteFavicon } from './site-favicon';
 
 function hasClass(node: Element, name: string): boolean {
@@ -24,6 +25,9 @@ function containsMedia(children: ElementContent[]): boolean {
   return false;
 }
 
+const postPage = new RegExp(`^${postsBasePath}/[^/]+/?$`);
+const blogPage = /^\/(?:about|projects|friends|archive|topics(?:\/[^/]+)?)\/?$/;
+
 export function rehypeInternalLinks() {
   return async (tree: Root) => {
     const external: Array<{ node: Element; href: string }> = [];
@@ -34,9 +38,14 @@ export function rehypeInternalLinks() {
       if (node.tagName !== 'a') return;
 
       const href = String(node.properties.href ?? '');
-      if (href.startsWith(`${postsBasePath}/`)) {
-        node.properties.href = href.endsWith('/') ? href : `${href}/`;
-        node.properties.dataInternal = '';
+      const path = href.split(/[?#]/, 1)[0];
+      if (postPage.test(path) || blogPage.test(path)) {
+        const pagePath = path.endsWith('/') ? path : `${path}/`;
+        const blogPath = `${pagePath}${href.slice(path.length)}`;
+        node.properties.href = localizePath(defaultLocale, blogPath);
+        node.properties.dataInternal = blogPath;
+      } else if (path.startsWith(`${postsBasePath}/`)) {
+        node.properties.href = localizePath(defaultLocale, href);
       } else if (/^https?:\/\//.test(href)) {
         node.properties.target = '_blank';
         node.properties.rel = ['noopener'];

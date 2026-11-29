@@ -1,7 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '../styles/global.css';
-import { token } from '@app/styles/tokens';
+import SiteShell from './SiteShell.astro';
 import { OG_IMAGE_SIZE, ogImagePath } from '@app/og';
 import { ThemeScript } from '@features/switch-theme';
 import { BackScript } from '@features/go-back';
@@ -22,31 +21,28 @@ interface Props {
   published?: Date;
   /** First year of writing, for the footer. */
   since: number;
+  notFound?: boolean;
 }
 
-const { locale, title, description = t(locale, 'site.description'), ogImage = ogImagePath.site(locale), type = 'website', published, since } = Astro.props;
+const { locale, title, description = t(locale, 'site.description'), ogImage = ogImagePath.site(locale), type = 'website', published, since, notFound = false } = Astro.props;
 const siteTitle = t(locale, 'site.title');
 const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
 const path = stripLocale(Astro.url.pathname);
 const canonical = new URL(localizePath(locale, path), Astro.site);
 ---
 
-<!doctype html>
-<html lang={languageTags[locale]}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<SiteShell lang={languageTags[locale]} surface="blog">
+  <Fragment slot="head">
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.author} />
-    <meta name="theme-color" content={token('light', 'background')} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content={token('dark', 'background')} media="(prefers-color-scheme: dark)" />
-    <link rel="canonical" href={canonical} />
-    {locales.map((l) => <link rel="alternate" hreflang={languageTags[l]} href={new URL(localizePath(l, path), Astro.site)} />)}
-    <link rel="alternate" hreflang="x-default" href={new URL(path, Astro.site)} />
+    {notFound ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical} />
+      {locales.map((l) => <link rel="alternate" hreflang={languageTags[l]} href={new URL(localizePath(l, path), Astro.site)} />)}
+      <link rel="alternate" hreflang="x-default" href={new URL(localizePath('zh', path), Astro.site)} />
+    </>}
     <link rel="alternate" type="application/rss+xml" title={siteTitle} href={new URL(localizePath(locale, '/rss.xml'), Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title ?? siteTitle} />
     <meta property="og:description" content={description} />
@@ -67,17 +63,28 @@ const canonical = new URL(localizePath(locale, path), Astro.site);
       initTransitions();
     </script>
     <ClientRouter fallback="swap" />
-  </head>
-  <body>
-    <a class="skip" href="#main">{t(locale, 'a11y.skip')}</a>
-    <SiteHeader locale={locale} />
-    <main id="main" transition:name="page">
-      <slot />
-    </main>
-    <SiteFooter locale={locale} since={since} />
-    <SearchDialog locale={locale} />
-  </body>
-</html>
+  </Fragment>
+  <a class="skip" href="#main">{t(locale, 'a11y.skip')}</a>
+  <SiteHeader locale={locale} />
+  <main id="main" data-blog-locale={locale} transition:name="page">
+    <slot />
+  </main>
+  <SiteFooter locale={locale} since={since} />
+  <SearchDialog locale={locale} />
+</SiteShell>
+
+<script>
+  import { localizeInternalLinks } from '@features/localize-links';
+  import { isLocale } from '@shared/i18n';
+  import { onPageLoad } from '@shared/lib';
+
+  onPageLoad(() => {
+    const content = document.querySelector<HTMLElement>('[data-blog-locale]');
+    if (content && isLocale(content.dataset.blogLocale)) {
+      localizeInternalLinks(content, content.dataset.blogLocale);
+    }
+  });
+</script>
 
 <style>
   .skip {

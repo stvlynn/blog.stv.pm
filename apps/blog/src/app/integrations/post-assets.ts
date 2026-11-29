@@ -1,13 +1,15 @@
 /**
  * Serves the passthrough files that live next to each post (embedded HTML,
- * video) at `/posts/<slug>/<file>` in dev, and copies them into the build.
+ * video) at `/blog/posts/<slug>/<file>` in dev, and copies them into the build.
  * Images are not passthrough: Astro's image pipeline owns them.
  */
 import type { AstroIntegration } from 'astro';
 import { createReadStream, existsSync, readdirSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { passthroughAssetExtensions, postsBasePath } from '../../shared/config/site';
+import { blogBasePath, passthroughAssetExtensions, postsBasePath } from '../../shared/config/site';
+
+const publicPostsPath = `${blogBasePath}${postsBasePath}`;
 
 const mimeTypes: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -28,7 +30,7 @@ export function postAssets(): AstroIntegration {
         postsDir = fileURLToPath(new URL('../../content/posts/', config.root));
       },
       'astro:server:setup': ({ server }) => {
-        const pattern = new RegExp(`^${postsBasePath}/([^/]+)/([^/?#]+)`);
+        const pattern = new RegExp(`^${publicPostsPath}/([^/]+)/([^/?#]+)`);
         server.middlewares.use((req, res, next) => {
           const match = pattern.exec(decodeURIComponent(req.url ?? ''));
           if (!match || !isPassthrough(match[2])) return next();
@@ -52,7 +54,7 @@ export function postAssets(): AstroIntegration {
           const source = join(postsDir, slug);
           if (!statSync(source).isDirectory()) continue;
           for (const name of readdirSync(source).filter(isPassthrough)) {
-            const target = fileURLToPath(new URL(`.${postsBasePath}/${slug}/`, dir));
+            const target = fileURLToPath(new URL(`.${publicPostsPath}/${slug}/`, dir));
             mkdirSync(target, { recursive: true });
             copyFileSync(join(source, name), join(target, name));
             copied += 1;

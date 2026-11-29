@@ -21,7 +21,7 @@ export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value)
 }
 
-/** Path of the homepage in a locale: `/` for the default, `/ja`, `/zh`. */
+/** Path of the homepage in a locale: `/` for the default, `/ja/`, `/zh/`. */
 export function localePath(locale: Locale): string {
-  return locale === DEFAULT_LOCALE ? '/' : `/${locale}`
+  return locale === DEFAULT_LOCALE ? '/' : `/${locale}/`
 }

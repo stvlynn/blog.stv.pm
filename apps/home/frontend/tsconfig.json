@@ -15,29 +15,18 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "baseUrl": ".",
     "paths": {
-      "@/app": ["./src/app/index.ts"],
+      "@/app": ["./src/app/index.tsx"],
       "@/pages/*": ["./src/pages/*"],
       "@/widgets/*": ["./src/widgets/*"],
       "@/features/*": ["./src/features/*"],
       "@/entities/*": ["./src/entities/*"],
       "@/shared/*": ["./src/shared/*"],
       "@backend/*": ["../backend/src/*"]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "../backend/src/**/*.ts"
-  ],
-  "exclude": ["node_modules", ".wrangler"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "../backend/src/**/*.ts", "../scripts/**/*.ts"],
+  "exclude": ["node_modules"]
 }

@@ -1,5 +1,5 @@
 # giscus loads the comment themes, and the fonts they use, from its own origin.
-/giscus/*
+/blog/giscus/*
   Access-Control-Allow-Origin: *
 /_astro/*
   Access-Control-Allow-Origin: *

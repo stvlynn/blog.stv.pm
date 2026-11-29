@@ -1,7 +1,3 @@
 # @stv/blog
 
-The blog, <https://blog.stv.pm>: Astro 7, static output, FSD in `src/`, styled with `@stv/design`. Posts and pages are read from [`content/`](../../content) at the repository root.
-
-From the repository root: `make dev-blog`, `make check`, `make build-blog`, `pnpm deploy:blog`.
-
-Docs: [`docs/project/blog.md`](../../docs/project/blog.md), [`docs/frontend/markdown.md`](../../docs/frontend/markdown.md), [`docs/frontend/structure.md`](../../docs/frontend/structure.md#blog-appsblog).
+The Astro application for <https://stv.pm/> and <https://stv.pm/blog/>. It consumes the homepage React package, shared design tokens, and Markdown content. From the workspace root use `pnpm dev`, `pnpm check`, `pnpm build`, and `pnpm test:build`. [Deployment](../../docs/operations/deployment.md)

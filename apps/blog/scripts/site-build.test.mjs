@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+const dist = new URL('../dist/', import.meta.url);
+const content = new URL('../../../content/posts/', import.meta.url);
+const output = (path) => readFile(new URL(path, dist), 'utf8');
+
+test('the homepage keeps three locales and links to published posts in the same build', async () => {
+  for (const [path, lang, blog] of [
+    ['', 'en', '/blog/en/'],
+    ['ja/', 'ja', '/blog/en/'],
+    ['zh/', 'zh-CN', '/blog/'],
+  ]) {
+    const html = await output(`${path}index.html`);
+    assert.match(html, new RegExp(`<html lang="${lang}"`));
+    assert.ok(html.includes(`href="https://stv.pm/${path}"`));
+    assert.ok(html.includes(`href="${blog}"`));
+    assert.match(html, /<astro-island\b/);
+    assert.match(html, /https:\/\/images\.unsplash\.com\//);
+    const posts = [...html.matchAll(/href="(\/blog\/(?:en\/)?posts\/[^"]+\/)"/g)];
+    assert.equal(posts.length, 5);
+    for (const [, url] of posts) {
+      assert.ok(url.startsWith(blog), url);
+      assert.ok(await output(`${url.slice(1)}index.html`));
+    }
+  }
+});
+
+test('blog pages, alternate languages, search, OG and giscus point to the new URLs', async () => {
+  const search = JSON.parse(await output('blog/search-index.json'));
+  for (const [prefix, lang] of [['blog/', 'zh-CN'], ['blog/en/', 'en']]) {
+    for (const path of ['', 'archive/', 'about/', 'projects/', 'friends/', 'topics/ai-product/']) {
+      const html = await output(`${prefix}${path}index.html`);
+      assert.ok(html.includes(`<html lang="${lang}"`));
+      assert.ok(html.includes(`rel="canonical" href="https://stv.pm/${prefix}${path}"`));
+    }
+    const post = 'posts/amex-debit-cgbc/';
+    const html = await output(`${prefix}${post}index.html`);
+    assert.ok(html.includes(`rel="canonical" href="https://stv.pm/${prefix}${post}"`));
+    assert.ok(html.includes(`hreflang="en" href="https://stv.pm/blog/en/${post}"`));
+    assert.ok(html.includes(`hreflang="x-default" href="https://stv.pm/blog/${post}"`));
+    assert.ok(html.includes('href="/blog/posts/amex-debit-citic/"'));
+    assert.ok(html.includes('data-term="amex-debit-cgbc"'));
+    assert.ok(html.includes('https://stv.pm/blog/giscus/light.css'));
+    const og = await readFile(new URL(`${prefix}og/posts/amex-debit-cgbc.jpg`, dist));
+    assert.equal(og.readUInt16BE(), 0xffd8);
+  }
+  assert.ok(JSON.stringify(search).includes('/blog/en/posts/amex-debit-cgbc/'));
+  assert.match(await output('blog/giscus/dark.css'), /@font-face/);
+  assert.match(await output('404.html'), /name="robots" content="noindex"/);
+  const og = await readFile(new URL('opengraph-image.png', dist));
+  assert.equal(og.readUInt32BE(16), 1200);
+  assert.equal(og.readUInt32BE(20), 630);
+});
+
+test('both feeds keep legacy item GUIDs and publish links at the new address', async () => {
+  for (const locale of ['', 'en/']) {
+    const rss = await output(`blog/${locale}rss.xml`);
+    const items = [...rss.matchAll(/<item>.*?<\/item>/gs)];
+    assert.ok(items.length > 0);
+    for (const [item] of items) {
+      const [, suffix] = item.match(/<link>https:\/\/stv\.pm\/blog\/([^<]+)<\/link>/) ?? [];
+      assert.ok(suffix?.startsWith(`${locale}posts/`), item);
+      assert.ok(item.includes(`<guid isPermaLink="true">https://blog.stv.pm/${suffix}</guid>`));
+    }
+  }
+  const sitemap = await output('sitemap-0.xml');
+  assert.ok(sitemap.includes('<loc>https://stv.pm/</loc>'));
+  assert.ok(sitemap.includes('<loc>https://stv.pm/blog/en/</loc>'));
+  assert.ok(!sitemap.includes('blog.stv.pm'));
+});
+
+test('embedded HTML and other passthrough files keep their bytes at the migrated URL', async () => {
+  let attachments = 0;
+  for (const post of await readdir(content, { withFileTypes: true })) {
+    if (!post.isDirectory()) continue;
+    for (const file of await readdir(new URL(`${post.name}/`, content))) {
+      if (!/\.(html|mov|mp4|webm|pdf)$/i.test(file)) continue;
+      const asset = `${post.name}/${encodeURIComponent(file)}`;
+      assert.deepEqual(
+        await readFile(new URL(`blog/posts/${asset}`, dist)),
+        await readFile(new URL(asset, content)),
+        asset,
+      );
+      attachments += 1;
+    }
+  }
+  assert.ok(attachments > 0);
+});

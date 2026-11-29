@@ -1,5 +1,5 @@
 export const site = {
-  url: 'https://blog.stv.pm',
+  url: 'https://stv.pm',
   author: 'Steven Lynn',
   handle: 'stvlynn',
   repository: 'https://github.com/stvlynn/blog.stv.pm',
@@ -27,4 +27,5 @@ export const site = {
 export const passthroughAssetExtensions = ['.html', '.mov', '.mp4', '.webm', '.pdf'] as const;
 
 /** Public URL prefix that a post and its passthrough assets live under. */
+export const blogBasePath = '/blog';
 export const postsBasePath = '/posts';

@@ -1,0 +1,57 @@
+---
+import SiteShell from '@app/layouts/SiteShell.astro';
+import { getPosts } from '@entities/post';
+import { site } from '@shared/config';
+import { localizePath } from '@shared/i18n';
+import { DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath, PALE_BLUE_DOT, SIGNATURE_IMAGE } from '@stv/home';
+import photos from '@stv/home/photos.json';
+
+const POST_LIMIT = 5;
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({
+    params: { homeLocale: locale === DEFAULT_LOCALE ? undefined : locale },
+    props: { locale },
+  }));
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const meta = LOCALE_META[locale];
+const canonical = new URL(localePath(locale), site.url);
+const blogLocale = locale === 'zh' ? 'zh' : 'en';
+const posts = (await getPosts()).slice(0, POST_LIMIT).map(({ id, data }) => ({
+  slug: id,
+  title: data.title,
+  publishedAt: data.date.toISOString(),
+}));
+const ogImage = new URL('/opengraph-image.png', site.url);
+---
+
+<SiteShell lang={meta.htmlLang} surface="home">
+  <Fragment slot="head">
+    <title>{copy.meta.title}</title>
+    <meta name="description" content={copy.meta.description} />
+    <link rel="canonical" href={canonical} />
+    {LOCALES.map((option) => <link rel="alternate" hreflang={LOCALE_META[option].htmlLang} href={new URL(localePath(option), site.url)} />)}
+    <link rel="alternate" hreflang="x-default" href={site.url + '/'} />
+    <link rel="alternate" type="application/rss+xml" title={copy.writing.title} href={localizePath(blogLocale, '/rss.xml')} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href={PALE_BLUE_DOT.image.src} />
+    <link rel="preload" as="image" href={SIGNATURE_IMAGE.src} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={copy.meta.title} />
+    <meta property="og:description" content={copy.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={meta.og} />
+    {LOCALES.filter((option) => option !== locale).map((option) => <meta property="og:locale:alternate" content={LOCALE_META[option].og} />)}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={copy.signOff.credit} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={site.handle} />
+  </Fragment>
+  <Home client:load locale={locale} posts={posts} photos={photos} year={new Date().getFullYear()} />
+</SiteShell>

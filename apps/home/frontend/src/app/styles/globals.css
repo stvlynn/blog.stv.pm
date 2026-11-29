@@ -1,8 +1,3 @@
-@import 'tailwindcss' source(none);
-@import '@stv/design/styles.css';
-@source '../..';
-@source '../../../app';
-
 /*
  * Colors, type, materials and motion come from @stv/design, shared with the
  * blog. What follows belongs to the homepage alone: the colors of its
@@ -44,7 +39,7 @@
  * pointer. Touch screens have no cursor and are left alone.
  */
 @media (pointer: fine) {
-  html {
+  html[data-surface='home'] {
     cursor:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
         5 3,
@@ -60,11 +55,8 @@
       auto;
   }
 
-  a[href],
-  button:not(:disabled),
-  [role='button'],
-  summary,
-  label[for] {
+  html[data-surface='home']
+    :where(a[href], button:not(:disabled), [role='button'], summary, label[for]) {
     cursor:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cfilter id='s' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeDropShadow dx='0' dy='0.6' stdDeviation='0.7' flood-color='%23141c30' flood-opacity='0.45'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23s)' d='M5 3v16.5l4.2-3.9 2.8 5.9 2.6-1.1-2.7-5.8h5.9z' fill='%23fba1a1' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E")
         6 4,
@@ -87,8 +79,8 @@
  * this above the link and button cursor rule.
  */
 @media (pointer: fine) {
-  :root [data-magnetic],
-  :root [data-magnetic] * {
+  html[data-surface='home'] [data-magnetic],
+  html[data-surface='home'] [data-magnetic] * {
     cursor: none;
   }
 }

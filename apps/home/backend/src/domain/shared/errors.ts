@@ -10,11 +10,10 @@ export class ConfigurationError extends Error {
 export class UpstreamError extends Error {
   override readonly name = 'UpstreamError'
 
-  constructor(
-    readonly source: string,
-    message: string,
-    options?: { cause?: unknown }
-  ) {
+  readonly source: string
+
+  constructor(source: string, message: string, options?: { cause?: unknown }) {
     super(`[${source}] ${message}`, options)
+    this.source = source
   }
 }

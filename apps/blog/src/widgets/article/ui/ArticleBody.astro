@@ -40,7 +40,6 @@ const figureHeads = [
   class="prose"
   lang={bodyLocale}
   data-article
-  data-locale={locale}
   data-label-copy={t(locale, 'code.copy')}
   data-label-copied={t(locale, 'code.copied')}
   data-label-open={t(locale, 'embed.open')}
@@ -51,18 +50,15 @@ const figureHeads = [
 
 <script>
   import { onPageLoad } from '@shared/lib';
-  import type { Locale } from '@shared/i18n';
   import { addCopyButtons } from '@features/copy-code';
   import { fitEmbeds } from '@features/fit-embed';
   import { enableImageZoom } from '@features/zoom-image';
   import { renderMermaid } from '@features/render-mermaid';
-  import { localizeInternalLinks } from '@features/localize-links';
 
   onPageLoad(() => {
     const article = document.querySelector<HTMLElement>('[data-article]');
     if (!article) return;
-    const { locale, labelCopy, labelCopied, labelOpen, labelClose } = article.dataset;
-    localizeInternalLinks(article, locale as Locale);
+    const { labelCopy, labelCopied, labelOpen, labelClose } = article.dataset;
     addCopyButtons(article, { copy: labelCopy!, copied: labelCopied! });
     const cleanups = [fitEmbeds(article, labelOpen!), enableImageZoom(article, labelClose!), renderMermaid(article)];
     return () => cleanups.forEach((cleanup) => cleanup());

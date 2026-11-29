@@ -9,7 +9,7 @@ export function blogEdition(locale: Locale) {
 
 /** The post on the blog, in the edition for the reader's language. */
 export function postUrl(post: Pick<Post, 'slug'>, locale: Locale): string {
-  return `${site.blog.url}${blogEdition(locale).path}/posts/${post.slug}/`
+  return `${site.blog.path}${blogEdition(locale).path}/posts/${post.slug}/`
 }
 
 /** The post's title in that edition's language. */
@@ -19,5 +19,5 @@ export function postTitle(post: Pick<Post, 'title'>, locale: Locale): string {
 
 /** The blog's home page in that edition. */
 export function blogHomeUrl(locale: Locale): string {
-  return `${site.blog.url}${blogEdition(locale).path}/`
+  return `${site.blog.path}${blogEdition(locale).path}/`
 }

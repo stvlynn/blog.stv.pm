@@ -4,6 +4,7 @@ export const en: Record<MessageKey, string> = {
   'site.title': 'Steven Lynn',
   'site.description': 'Notes on AI, products and life.',
   'home.tagline': 'Notes on AI, products and life',
+  'nav.home': 'Home',
   'nav.archive': 'Archive',
   'nav.primary': 'Primary',
   'search.open': 'Search posts',

@@ -1,5 +1,4 @@
-import nextVitals from 'eslint-config-next/core-web-vitals'
-import nextTs from 'eslint-config-next/typescript'
+import tseslint from 'typescript-eslint'
 
 const LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 
@@ -41,17 +40,13 @@ function fsdRestrictions(layer) {
 }
 
 const config = [
-  ...nextVitals,
-  ...nextTs,
+  ...tseslint.configs.recommended,
   {
-    settings: { next: { rootDir: 'frontend' } },
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }
-      ],
-      // Gallery images are served by Unsplash's own image CDN at exact sizes.
-      '@next/next/no-img-element': 'off'
+      ]
     }
   },
   ...LAYERS.map(fsdRestrictions),

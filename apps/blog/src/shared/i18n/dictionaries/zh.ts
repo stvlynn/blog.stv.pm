@@ -2,6 +2,7 @@ export const zh = {
   'site.title': 'Steven Lynn',
   'site.description': '关于 AI、产品与生活的笔记。',
   'home.tagline': '关于 AI、产品与生活的笔记',
+  'nav.home': '主页',
   'nav.archive': '归档',
   'nav.primary': '主导航',
   'search.open': '搜索文章',

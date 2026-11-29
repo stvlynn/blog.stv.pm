@@ -30,6 +30,7 @@ const nav = [
 
     <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
       <ul class="links">
+        <li><a href={locale === 'zh' ? '/zh/' : '/'} data-astro-reload>{t(locale, 'nav.home')}</a></li>
         {
           nav.map(({ path, label }) => {
             const active = current === path;

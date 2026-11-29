@@ -27,3 +27,4 @@ decisions/
   001-use-uuid-for-ids.md
   002-choose-postgresql.md
 ```
+- [`005-unified-static-site.md`](005-unified-static-site.md) — one Astro build and Worker for the homepage and blog.

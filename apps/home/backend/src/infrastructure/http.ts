@@ -1,4 +1,4 @@
-import { UpstreamError } from '../domain/shared/errors'
+import { UpstreamError } from '../domain/shared/errors.ts'
 
 const TIMEOUT_MS = 10_000
 

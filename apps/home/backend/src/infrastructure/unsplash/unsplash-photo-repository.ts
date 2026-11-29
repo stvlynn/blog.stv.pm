@@ -1,6 +1,6 @@
 import type { Photo, PhotoRepository } from '../../domain/photo/photo'
-import { UpstreamError } from '../../domain/shared/errors'
-import { getJson, isRecord, optionalString, requirePositiveInt, requireString } from '../http'
+import { UpstreamError } from '../../domain/shared/errors.ts'
+import { getJson, isRecord, optionalString, requirePositiveInt, requireString } from '../http.ts'
 
 const SOURCE = 'unsplash'
 /** Unsplash caps `per_page` at 30. */
@@ -16,7 +16,11 @@ export interface UnsplashSettings {
 
 /** Lists a user's public photos through the official Unsplash API. */
 export class UnsplashPhotoRepository implements PhotoRepository {
-  constructor(private readonly settings: UnsplashSettings) {}
+  private readonly settings: UnsplashSettings
+
+  constructor(settings: UnsplashSettings) {
+    this.settings = settings
+  }
 
   async listLatest(limit: number): Promise<Photo[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PER_PAGE) {

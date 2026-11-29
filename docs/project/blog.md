@@ -1,8 +1,8 @@
 # Blog (`apps/blog`)
 
-Steven Lynn's blog, served at <https://blog.stv.pm>: a static site built from markdown in [`content/`](../../content) and deployed as a Cloudflare Worker.
+Steven Lynn's blog, served at <https://stv.pm/blog/>: a static site built from markdown in [`content/`](../../content) and served by the same Cloudflare Worker as the homepage.
 
-- Two locales: Chinese (default, no URL prefix) and English (`/en/`). The interface, titles and summaries are translated; post bodies keep the language they were written in (`lang` in frontmatter).
+- Two locales: Chinese (`/blog/`) and English (`/blog/en/`). The interface, titles and summaries are translated; post bodies keep the language they were written in (`lang` in frontmatter).
 - Content was exported once from the Notion database "Steven Lynn's Blog". The repository is now the source of truth; see [`operations/notion-export.md`](../operations/notion-export.md).
 - No backend, database or user accounts. Comments live in GitHub Discussions of this repository through giscus, loaded only when a reader scrolls to them. No analytics.
 
@@ -13,8 +13,8 @@ Paths below are relative to `apps/blog/` unless they start with `content/`.
 ```text
 content/                       apps/blog/ (Astro, FSD)                    Cloudflare Worker
   posts/<slug>/index.md   ─┐
-  posts/<slug>/cover.jpg   ├─► content collections ─► routes ─► static HTML ─► blog.stv.pm
-  posts/<slug>/*.html      │   (src/app/content.config.ts)            + /posts/<slug>/*.html
+  posts/<slug>/cover.jpg   ├─► content collections ─► routes ─► static HTML ─► stv.pm/blog/
+  posts/<slug>/*.html      │   (src/app/content.config.ts)            + /blog/posts/<slug>/*.html
   pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
 ```
 
@@ -27,21 +27,21 @@ Everything is decided at build time. The only client-side code is progressive en
 | `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang` |
 | `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
 
-Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `apps/blog/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `apps/blog/embeds/x/`, its images to `apps/blog/public/embeds/x/`, and the page is built from those files.
+Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/blog/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `apps/blog/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `apps/blog/embeds/x/`, its images to `apps/blog/public/embeds/x/`, and the page is built from those files.
 
 ## Routing and locales
 
 | URL | Route file |
 | --- | --- |
-| `/`, `/en/` | `src/app/pages/[...locale]/index.astro` |
-| `/posts/<slug>/` | `src/app/pages/[...locale]/posts/[slug].astro` |
-| `/topics/<topic>/` | `src/app/pages/[...locale]/topics/[topic].astro` |
-| `/archive/` | `src/app/pages/[...locale]/archive.astro` |
-| `/about/`, `/projects/`, `/friends/` | `src/app/pages/[...locale]/[page].astro` |
-| `/rss.xml`, `/en/rss.xml` | `src/app/pages/[...locale]/rss.xml.ts` |
-| `/search-index.json` | `src/app/pages/search-index.json.ts` |
-| `/og/site.jpg`, `/og/posts/<slug>.jpg`, `/og/pages/<id>.jpg` (and under `/en/`) | `src/app/pages/[...locale]/og/` |
-| `/giscus/light.css`, `/giscus/dark.css` | `src/app/pages/giscus/[scheme].css.ts` |
+| `/blog/`, `/blog/en/` | `src/app/pages/blog/[...locale]/index.astro` |
+| `/blog/posts/<slug>/` | `src/app/pages/blog/[...locale]/posts/[slug].astro` |
+| `/blog/topics/<topic>/` | `src/app/pages/blog/[...locale]/topics/[topic].astro` |
+| `/blog/archive/` | `src/app/pages/blog/[...locale]/archive.astro` |
+| `/blog/about/`, `/blog/projects/`, `/blog/friends/` | `src/app/pages/blog/[...locale]/[page].astro` |
+| `/blog/rss.xml`, `/blog/en/rss.xml` | `src/app/pages/blog/[...locale]/rss.xml.ts` |
+| `/blog/search-index.json` | `src/app/pages/blog/search-index.json.ts` |
+| `/blog/og/site.jpg`, `/blog/og/posts/<slug>.jpg`, `/blog/og/pages/<id>.jpg` (and under `/blog/en/`) | `src/app/pages/blog/[...locale]/og/` |
+| `/blog/giscus/light.css`, `/blog/giscus/dark.css` | `src/app/pages/blog/giscus/[scheme].css.ts` |
 
 `[...locale]` is `undefined` for Chinese and `en` for English (`localeParams()` in `shared/i18n`). Post bodies are rendered once; links between posts are written locale-free (`/posts/<slug>`) and pointed at the reader's locale in the browser by `features/localize-links`.
 

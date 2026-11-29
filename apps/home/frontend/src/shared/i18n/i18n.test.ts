@@ -16,6 +16,6 @@ describe('dictionaries', () => {
   })
 
   it('serve English at the root and other locales under their code', () => {
-    expect(LOCALES.map(localePath)).toEqual(['/', '/ja', '/zh'])
+    expect(LOCALES.map(localePath)).toEqual(['/', '/ja/', '/zh/'])
   })
 })

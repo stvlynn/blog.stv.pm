@@ -3,6 +3,8 @@ import type { APIContext } from 'astro';
 import { getPosts, postPath } from '@entities/post';
 import { localeFromParam, localeParams, localizePath, t } from '@shared/i18n';
 
+const legacyOrigin = 'https://blog.stv.pm';
+
 export const getStaticPaths = localeParams;
 
 export async function GET(context: APIContext) {
@@ -17,6 +19,8 @@ export async function GET(context: APIContext) {
       description: post.data.summary[locale],
       pubDate: post.data.date,
       link: localizePath(locale, postPath(post.id)),
+      // Readers use the original permalink as the item's permanent identifier.
+      customData: `<guid isPermaLink="true">${new URL(`${locale === 'en' ? '/en' : ''}${postPath(post.id)}`, legacyOrigin)}</guid>`,
       categories: post.data.topics,
     })),
   });

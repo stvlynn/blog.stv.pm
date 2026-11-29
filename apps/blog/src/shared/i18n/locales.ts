@@ -1,3 +1,5 @@
+import { blogBasePath } from '../config/site';
+
 export const locales = ['zh', 'en'] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'zh';
@@ -23,18 +25,21 @@ export function localeFromParam(param: string | undefined): Locale {
   return param;
 }
 
-/** Prefixes a site path (starting with `/`) for a locale. */
+/** Builds the public URL path for a locale-independent blog route. */
 export function localizePath(locale: Locale, path: string): string {
-  return locale === defaultLocale ? path : `/${locale}${path}`;
+  const prefix = locale === defaultLocale ? blogBasePath : `${blogBasePath}/${locale}`;
+  return `${prefix}${path}`;
 }
 
 /** The locale-independent part of a pathname. */
 export function stripLocale(pathname: string): string {
-  const [, first, ...rest] = pathname.split('/');
-  return isLocale(first) && first !== defaultLocale ? `/${rest.join('/')}` : pathname;
+  if (!pathname.startsWith(`${blogBasePath}/`)) return '/';
+  const path = pathname.slice(blogBasePath.length);
+  const [, first, ...rest] = path.split('/');
+  return first === 'en' ? `/${rest.join('/')}` : path;
 }
 
 export function localeOfPath(pathname: string): Locale {
-  const first = pathname.split('/')[1];
+  const first = pathname.split('/')[2];
   return isLocale(first) ? first : defaultLocale;
 }

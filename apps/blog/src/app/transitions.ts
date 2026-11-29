@@ -9,13 +9,14 @@
  * - Marks `<html>` with `data-client-navigated` so initial-load entrance
  *   animations never replay when `data-astro-transition` clears at transition end.
  */
-import { postsBasePath } from '@shared/config/site';
+import { blogBasePath, postsBasePath } from '@shared/config/site';
 import { stripLocale } from '@shared/i18n';
 
 const EAGER_DECODE_LIMIT = 8;
 const DECODE_BUDGET_MS = 120;
 
 function postSlugOf(url: URL): string | null {
+  if (!url.pathname.startsWith(`${blogBasePath}/`)) return null;
   const path = stripLocale(url.pathname);
   const prefix = `${postsBasePath}/`;
   if (!path.startsWith(prefix)) return null;
@@ -24,6 +25,7 @@ function postSlugOf(url: URL): string | null {
 }
 
 function isPostIndex(url: URL): boolean {
+  if (!url.pathname.startsWith(`${blogBasePath}/`)) return false;
   const path = stripLocale(url.pathname);
   return path === '/' || path.startsWith('/topics/');
 }

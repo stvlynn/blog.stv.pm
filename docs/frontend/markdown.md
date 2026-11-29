@@ -95,4 +95,4 @@ Text such as `host:8080` stays text: unknown directives are restored verbatim.
 
 ## Links between posts
 
-Write `/posts/<slug>`; the English page rewrites it to `/en/posts/<slug>/`.
+Write `/posts/<slug>`; the site links to `/blog/posts/<slug>/` in Chinese and `/blog/en/posts/<slug>/` in English.

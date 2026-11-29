@@ -5,6 +5,6 @@ import { NotFoundPage } from '@pages/not-found';
 import { defaultLocale, t } from '@shared/i18n';
 ---
 
-<Document locale={defaultLocale} since={await firstYear()} title={t(defaultLocale, 'notFound.title')}>
+<Document notFound locale={defaultLocale} since={await firstYear()} title={t(defaultLocale, 'notFound.title')}>
   <NotFoundPage />
 </Document>

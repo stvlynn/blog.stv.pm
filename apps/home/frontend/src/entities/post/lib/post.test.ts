@@ -6,16 +6,16 @@ const post = { slug: 'hello', title: { zh: '你好', en: 'Hello' } }
 
 describe('post links', () => {
   it('links Chinese readers to the Chinese edition', () => {
-    expect(postUrl(post, 'zh')).toBe('https://blog.stv.pm/posts/hello/')
+    expect(postUrl(post, 'zh')).toBe('/blog/posts/hello/')
     expect(postTitle(post, 'zh')).toBe('你好')
-    expect(blogHomeUrl('zh')).toBe('https://blog.stv.pm/')
+    expect(blogHomeUrl('zh')).toBe('/blog/')
   })
 
   it('links English and Japanese readers to the English edition', () => {
     for (const locale of ['en', 'ja'] as const) {
-      expect(postUrl(post, locale)).toBe('https://blog.stv.pm/en/posts/hello/')
+      expect(postUrl(post, locale)).toBe('/blog/en/posts/hello/')
       expect(postTitle(post, locale)).toBe('Hello')
-      expect(blogHomeUrl(locale)).toBe('https://blog.stv.pm/en/')
+      expect(blogHomeUrl(locale)).toBe('/blog/en/')
     }
   })
 })

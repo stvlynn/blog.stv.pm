@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
+import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import remarkDirective from 'remark-directive';
 import remarkMath from 'remark-math';
@@ -20,7 +21,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  integrations: [sitemap(), postAssets()],
+  integrations: [react(), sitemap(), postAssets()],
   image: { layout: 'constrained', responsiveStyles: true },
   markdown: {
     syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
@@ -36,7 +37,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    // Content lives beside the app, in ../../content; let the dev server read it.
-    server: { fs: { allow: ['.', '../../content'] } },
+    // The homepage, content and pnpm's shared dependencies live outside this app.
+    server: { fs: { allow: ['.', '../home', '../../content', '../../node_modules'] } },
   },
 });

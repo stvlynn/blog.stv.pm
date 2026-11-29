@@ -1,22 +1,18 @@
-# Steven Lynn's sites
+# stv.pm
 
-One repository for both sites, on one design:
+Steven Lynn’s personal site. The homepage is at <https://stv.pm/> and the blog at <https://stv.pm/blog/>. Astro builds both from one workspace and deploys them to one Cloudflare Worker.
 
-- [`apps/home`](apps/home) — the homepage, <https://stv.pm>. Next.js, static export.
-- [`apps/blog`](apps/blog) — the blog, <https://blog.stv.pm>. Astro, static output.
-- [`packages/design`](packages/design) — `@stv/design`: Navy Ink colors, Sunbeam's materials, the shared type, radii and motion.
-- [`content/`](content) — the blog's posts (`posts/<slug>/index.md` with their images, covers and HTML demos) and pages.
+- [Astro application](apps/blog)
+- [Homepage components and photo snapshot](apps/home)
+- [Blog content](content)
+- [Project documentation](docs/README.md)
 
 ```sh
-make install       # the whole pnpm workspace
-make dev-blog      # http://localhost:4321
-make dev-home      # http://localhost:3000 (needs UNSPLASH_ACCESS_KEY)
-make check
-make build-blog
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm check
+pnpm build
+pnpm test:build
 ```
 
-Writing a post: [`docs/frontend/markdown.md`](docs/frontend/markdown.md). Everything else: [`docs/`](docs/README.md).
-
-Agents start with [`AGENTS.md`](AGENTS.md).
-
-The Sunbeam files in `packages/design/src/sunbeam/` are © AstraFoundry, MIT License.
+[Deployment](docs/operations/deployment.md) · [Domain migration](docs/operations/site-migration.md)

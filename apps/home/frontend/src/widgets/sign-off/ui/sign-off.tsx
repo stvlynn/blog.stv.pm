@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import type { CSSProperties, ReactNode } from 'react'
 import { PALE_BLUE_DOT, SIGNATURE_IMAGE } from '@/shared/assets'
 import { getCopy, type Locale } from '@/shared/i18n'
@@ -28,14 +27,15 @@ export function SignOff({ footer, locale }: { footer: ReactNode; locale: Locale 
         background={
           <div className={cn(styles.scene, 'absolute inset-0')} style={photoVars}>
             <div className={styles.frame}>
-              <Image
-                src={image}
+              <img
+                src={image.src}
+                width={image.width}
+                height={image.height}
                 alt={copy.signOff.photoAlt}
-                fill
                 // Fetched with the page, not when the drawer nears the viewport,
                 // so the scene is ready by the time it opens.
                 loading="eager"
-                className="select-none"
+                className="h-full w-full select-none"
               />
             </div>
           </div>
@@ -43,8 +43,10 @@ export function SignOff({ footer, locale }: { footer: ReactNode; locale: Locale 
       >
         <div className="flex h-full flex-col">
           <div className="mx-auto w-full max-w-2xl px-5 pt-[22svh] sm:px-6">
-            <Image
-              src={SIGNATURE_IMAGE}
+            <img
+              src={SIGNATURE_IMAGE.src}
+              width={SIGNATURE_IMAGE.width}
+              height={SIGNATURE_IMAGE.height}
               alt={copy.signOff.label}
               loading="eager"
               className="-ml-1 h-auto w-[min(21rem,78vw)] select-none"

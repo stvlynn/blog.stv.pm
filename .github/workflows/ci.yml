@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  blog:
+  site:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,41 +32,14 @@ jobs:
           key: astro-assets-${{ hashFiles('content/**/*.png', 'content/**/*.jp*g', 'content/**/*.svg') }}
           restore-keys: astro-assets-
 
-      - name: Type check
-        run: pnpm --filter @stv/blog check
+      - name: Check types, lint and unit tests
+        run: pnpm check
 
-      - name: Build
-        run: pnpm build:blog
+      - name: Check homepage formatting
+        run: pnpm --filter @stv/home format:check
 
-  home:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/home
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Build the site
+        run: pnpm build
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Format
-        run: pnpm format:check
-
-      - name: Type check
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
+      - name: Verify the built routes
+        run: pnpm test:build

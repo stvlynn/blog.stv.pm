@@ -13,4 +13,4 @@ export interface SearchRecord {
 
 export type SearchIndex = Record<Locale, SearchRecord[]>;
 
-export const SEARCH_INDEX_PATH = '/search-index.json';
+export const SEARCH_INDEX_PATH = '/blog/search-index.json';
