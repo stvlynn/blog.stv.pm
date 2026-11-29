@@ -15,6 +15,8 @@ Write an ADR when the decision:
 - [`adr-template.md`](adr-template.md) — template for new ADRs.
 - [`001-astro-static-blog.md`](001-astro-static-blog.md) — Astro static site with a markdown content folder.
 - [`002-navy-ink-palette.md`](002-navy-ink-palette.md) — Navy Ink colors on Sunbeam's structure, shared with stv.pm.
+- [`003-home-nextjs-single-page.md`](003-home-nextjs-single-page.md) — Next.js for the homepage (from the stv.pm repository).
+- [`004-monorepo.md`](004-monorepo.md) — both sites in one pnpm workspace with a shared design package.
 
 ## Naming
 

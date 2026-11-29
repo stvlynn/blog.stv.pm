@@ -20,6 +20,7 @@
 - [`docs/README.md`](docs/README.md) — top-level index and domain map.
 - [`docs/project/README.md`](docs/project/README.md) — project overview, goals, and tech-stack placeholders.
 - [`docs/project/architecture.md`](docs/project/architecture.md) — system architecture, module boundaries, and data flow.
+- [`docs/project/blog.md`](docs/project/blog.md) and [`docs/project/home.md`](docs/project/home.md) — each site's own architecture.
 
 ### Write frontend code
 
@@ -31,6 +32,7 @@
 - [`docs/frontend/public-api.md`](docs/frontend/public-api.md) — public API and re-export rules.
 - [`docs/frontend/import-rules.md`](docs/frontend/import-rules.md) — cross-layer and cross-slice import rules.
 - [`docs/frontend/ui-patterns.md`](docs/frontend/ui-patterns.md) — semantic styling, no hardcoded copy, no redundant copy.
+- [`docs/frontend/design-system.md`](docs/frontend/design-system.md) — `@stv/design`: the colors, type, materials and utilities both sites share, and where a new token goes.
 - [`docs/quality/agent-skills.md`](docs/quality/agent-skills.md) — Agent Skills for UI craft, motion, and anti-slop. Apply them when writing or reviewing UI.
 
 ### Write backend code

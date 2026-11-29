@@ -11,7 +11,7 @@ The blog lived in Notion (rendered by NotionNext). The goals were: content owned
 ## Decision
 
 - Export Notion content once to markdown in `content/`, with assets beside each post.
-- Build the site with Astro 7 (static output) in `frontend/`, organised with Feature-Sliced Design.
+- Build the site with Astro 7 (static output) in `frontend/` (now `apps/blog/`, see [ADR 004](004-monorepo.md)), organised with Feature-Sliced Design.
 - Keep the `unified` markdown processor (`@astrojs/markdown-remark`) instead of Astro 7's default Sätteri, because the dialect relies on remark/rehype plugins (directives, math, figures).
 - Use Astro's client router for view transitions; enhance in the browser only where the build cannot (theme, search, embed fitting, zoom).
 - Style with the Sunbeam design system from AstraFoundry/design, vendored under its MIT license. Its colors were later replaced by Navy Ink ([ADR 002](002-navy-ink-palette.md)).

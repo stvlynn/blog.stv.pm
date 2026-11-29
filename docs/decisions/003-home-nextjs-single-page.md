@@ -1,8 +1,10 @@
-# 001: Next.js with ISR for a one-page site
+# 003: Next.js for the homepage
+
+> Written for the stv.pm repository as its ADR 001 and renumbered when that repository was merged into this one ([ADR 004](004-monorepo.md)). Paths are relative to `apps/home/`.
 
 ## Status
 
-Accepted
+Accepted. Two parts were later changed: the page is a static export rebuilt on deploy rather than ISR (Cloudflare Workers Static Assets has no server runtime), and the blog feed was removed from the page. The blog is no longer Next.js (see [ADR 001](001-astro-static-blog.md)).
 
 ## Context
 

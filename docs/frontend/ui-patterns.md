@@ -4,7 +4,7 @@ This document defines how UI is written in this project. The goal is a consisten
 
 ## Language
 
-- All user-facing copy must be in English unless the user explicitly asks for another language.
+- Each site is published in several languages and keeps its copy in its own dictionaries: the blog in Chinese and English (`apps/blog/src/shared/i18n/dictionaries/`), the homepage in English, Japanese and Chinese (`apps/home/frontend/src/shared/i18n/{en,ja,zh}.ts`, checked by a test to have the same keys). Add a new key to every language of that site.
 - All code, comments, prop names, and CSS custom properties must be in English.
 
 ## No hardcoded strings
@@ -82,9 +82,9 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 - Every interactive element must have an accessible name.
 - Do not build fake buttons or links with `div` + click handlers.
 
-## Site chrome
+## Blog chrome
 
-- **One raised layer.** The header is a single floating capsule. Nothing inside it has a container of its own: links, the language link and the search button sit directly on the capsule, and the only shape within is the thumb under the current page. Do not nest a pill inside a pill.
+- **One raised layer.** The header is a single floating capsule (`capsule`, shared with the homepage; see [`design-system.md`](design-system.md)). Nothing inside it has a container of its own: links, the language link and the search button sit directly on the capsule, and the only shape within is the thumb under the current page. Do not nest a pill inside a pill.
 - **Language** is one link to the other language; the page already shows the current one. **Theme** lives in the footer.
 - **Topic bar** is a row of underline tabs on a hairline, not a pill, so it does not compete with the header capsule. It shows "All", the largest topics, and a "More" tab that opens the full list and takes the chosen topic's name when that topic is not in the bar.
 - **Corners.** Panels, cards, covers and popups use `rounded-continuous-*`; pills stay pills. Inner radius = outer radius − inset.
@@ -98,3 +98,10 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 - **Article layout.** Figures, embeds and code reach `--breakout` past the text column. The contents sit beside the column only from the `toc` breakpoint (`--breakpoint-toc` in `tokens.css`), with a gap of `--breakout` + 32px; below it they are a floating pill. Use `@media (width >= theme(--breakpoint-toc))` in component styles, not `@variant`: Astro scopes a component's styles before Tailwind expands `@variant`, so rules inside it lose their scope.
 - **Class names.** Scoped class names must not reuse a Tailwind utility name (`ring`, `shadow`, `border`, `hidden`, …): Tailwind generates that utility and applies it on top of the scoped style.
 - **Back link.** A post starts with a back link (`features/go-back`). It points at the home page; a reader who came from a list within the site is taken back through history instead, so the list keeps its topic and scroll position.
+
+## Homepage chrome
+
+- **One raised layer.** The language links (EN · JA · ZH, each named in its own language) and the theme toggle sit in one `capsule`; a `material-thumb` marks the current language. Switching language is a full page load: each locale is its own prerendered document.
+- **Theme** is a single toggle; the new theme spreads out from it as a circle (a view transition). Theme preference is not shared with the blog: the two sites are different origins.
+- **Cursor.** On devices with a fine pointer the page uses its own arrow cursor in the signature heart's pink. Small controls are wrapped in `Magnetic`: the cursor hides and a heart-pink glow leans toward the pointer. Do not add `cursor-*` utilities. The blog does not use this cursor; a reading page keeps the system I-beam over text.
+- **Third-party embed.** The coffee-chat section renders Feishu's scheduler; it is the only third-party script and loads after hydration. It is light-only, so it sits on `bg-embed-surface`.

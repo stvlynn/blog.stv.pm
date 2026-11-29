@@ -1,62 +1,51 @@
 # Architecture
 
-## Overview
+> How the repository is laid out and how its parts depend on each other. Each site's own architecture is in [`blog.md`](blog.md) and [`home.md`](home.md).
+
+## Layout
 
 ```text
-content/                       frontend/ (Astro, FSD)                     Cloudflare Worker
-  posts/<slug>/index.md   ─┐
-  posts/<slug>/cover.jpg   ├─► content collections ─► routes ─► static HTML ─► blog.stv.pm
-  posts/<slug>/*.html      │   (src/app/content.config.ts)            + /posts/<slug>/*.html
-  pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
+.
+├── apps/
+│   ├── blog/        @stv/blog  Astro site for blog.stv.pm (FSD in src/)
+│   └── home/        @stv/home  Next.js site for stv.pm (FSD in frontend/src/, DDD in backend/src/)
+├── packages/
+│   └── design/      @stv/design  colors, type, materials, motion, shared utilities
+├── content/         the blog's posts and pages (markdown, covers, embedded HTML)
+├── docs/            this documentation, for both sites
+├── .claude/skills/  Agent Skills (also at .agents/skills/)
+├── package.json     root scripts: dev:*, build:*, deploy:*, check
+└── pnpm-workspace.yaml
 ```
 
-Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, and the article enhancements (embed fitting, image zoom, code copy, Mermaid).
+`content/` sits at the root because it is the repository's writing, not code: the blog reads it from `../../content`, and the writing skills (`blog-writing`, `blog-figures`) work on it directly.
 
-## Content model
+## Dependencies
 
-| Collection | Location | Id | Notes |
-| --- | --- | --- | --- |
-| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang` |
-| `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
+```text
+apps/home ──┐
+            ├──► packages/design ──► @fontsource-variable/{fraunces,ibm-plex-sans,jetbrains-mono}
+apps/blog ──┘
+apps/blog ──► content/
+```
 
-Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `frontend/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `frontend/embeds/x/`, its images to `frontend/public/embeds/x/`, and the page is built from those files.
+- Apps depend on `@stv/design` through `workspace:*`. They never import each other.
+- `@stv/design` is CSS only. It has no build step and no dependency on either framework; Tailwind in each app resolves its `@import`s.
+- An app adds tokens of its own on top of the package (the blog's layout and figure kit, the homepage's artwork colors and cursor), never in it. A token or utility both apps need moves into the package.
 
-## Routing and locales
+## Build and deploy
 
-| URL | Route file |
-| --- | --- |
-| `/`, `/en/` | `src/app/pages/[...locale]/index.astro` |
-| `/posts/<slug>/` | `src/app/pages/[...locale]/posts/[slug].astro` |
-| `/topics/<topic>/` | `src/app/pages/[...locale]/topics/[topic].astro` |
-| `/archive/` | `src/app/pages/[...locale]/archive.astro` |
-| `/about/`, `/projects/`, `/friends/` | `src/app/pages/[...locale]/[page].astro` |
-| `/rss.xml`, `/en/rss.xml` | `src/app/pages/[...locale]/rss.xml.ts` |
-| `/search-index.json` | `src/app/pages/search-index.json.ts` |
-| `/og/site.jpg`, `/og/posts/<slug>.jpg`, `/og/pages/<id>.jpg` (and under `/en/`) | `src/app/pages/[...locale]/og/` |
-| `/giscus/light.css`, `/giscus/dark.css` | `src/app/pages/giscus/[scheme].css.ts` |
+Each app builds to static files and deploys as its own Cloudflare Worker, from the workspace root:
 
-`[...locale]` is `undefined` for Chinese and `en` for English (`localeParams()` in `shared/i18n`). Post bodies are rendered once; links between posts are written locale-free (`/posts/<slug>`) and pointed at the reader's locale in the browser by `features/localize-links`.
+| | Homepage | Blog |
+| --- | --- | --- |
+| Build | `pnpm build:home` → `apps/home/frontend/out` | `pnpm build:blog` → `apps/blog/dist` |
+| Deploy | `pnpm deploy:home` (`wrangler deploy`, `apps/home/wrangler.jsonc`) | `pnpm deploy:blog` (`cf deploy dist`, `apps/blog/cloudflare.config.ts`) |
+| Needs | `UNSPLASH_ACCESS_KEY`, network to the Unsplash API | nothing |
+| Rebuilds on changes to | `apps/home/`, `packages/` | `apps/blog/`, `content/`, `packages/` |
 
-## Module boundaries
+Details, including the Workers Builds settings, are in [`operations/deployment.md`](../operations/deployment.md).
 
-| Layer | In this project |
-| --- | --- |
-| `app` (Astro `srcDir`) | route files, document layout, global styles, Sunbeam structure and Navy Ink colors, content config, markdown plugins, build integration |
-| `pages` | one component per screen: home, topic, post, archive, info, not-found |
-| `widgets` | site header and footer, post grid, topic bar, article parts, archive timeline, post neighbours |
-| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization |
-| `entities` | `post`, `topic`, `info-page` — content queries and pure rules |
-| `shared` | i18n, site config, DOM helpers, icons, the signature |
+## Quality gates
 
-### Documented exception
-
-Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`, and the route files in `src/app/pages/` belong to the **app** layer (routing entry). They stay thin: build static paths, wrap an FSD page from `src/pages/` in `app/layouts/Document.astro`.
-
-## Cross-cutting concerns
-
-- **Colors** — the Navy Ink palette (`app/styles/navy-ink.css`), the one stv.pm uses, on the token names Sunbeam's theme and materials read. See [ADR 002](../decisions/002-navy-ink-palette.md).
-- **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
-- **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. Everything honours `prefers-reduced-motion`.
-- **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
-- **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `navy-ink.css` and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
-- **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.
+`pnpm check` runs the blog's `astro check` and the homepage's typecheck, lint and tests. CI (`.github/workflows/ci.yml`) has one job per app: the blog job also builds the site; the homepage job also checks formatting. The homepage is not built in CI, because its build needs the Unsplash key.

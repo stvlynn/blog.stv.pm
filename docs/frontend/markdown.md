@@ -1,6 +1,6 @@
 # Markdown dialect
 
-Posts are CommonMark + GFM, with math and a few directives. The pipeline lives in `frontend/src/app/markdown/`.
+Posts are CommonMark + GFM, with math and a few directives. The pipeline lives in `apps/blog/src/app/markdown/`.
 
 ## Frontmatter
 
@@ -59,7 +59,7 @@ Same-origin documents are scaled to fit the column (a demo designed on a 920px s
 Rules the pipeline follows (`embed-providers.ts`, `x-post.ts`):
 
 - **No third-party script.** Nothing from the provider loads until a player iframe scrolls into view; an X post loads nothing from X at all.
-- **X posts are fetched once, at build time.** The post is stored in `frontend/embeds/x/<id>.json` and its images in `frontend/public/embeds/x/`; commit both. Delete the JSON to fetch the post again.
+- **X posts are fetched once, at build time.** The post is stored in `apps/blog/embeds/x/<id>.json` and its images in `apps/blog/public/embeds/x/`; commit both. Delete the JSON to fetch the post again.
 - **A post X no longer serves** (deleted, protected, or X unreachable with no stored copy) renders as a link card, and the build prints a warning.
 - **To add a provider**, map its URLs to a player URL in `embed-providers.ts`. Only add providers whose player is made to be framed.
 
@@ -79,7 +79,7 @@ A raw `<iframe>` in markdown is passed through unchanged.
 | --- | --- |
 | `::bookmark{href="https://…"}` | link card with the site's favicon; consecutive cards form a grid |
 
-The favicon is fetched from the linked site at build time and cached in `frontend/public/favicons/`. Delete a file there to fetch it again. A site that has no icon shows its initial instead.
+The favicon is fetched from the linked site at build time and cached in `apps/blog/public/favicons/`. Delete a file there to fetch it again. A site that has no icon shows its initial instead.
 | `::video{src="./clip.mov"}` | native video |
 | `:::callout{icon="🔥"}` … `:::` | aside |
 | `::::columns` / `:::column{ratio="50"}` … `:::` / `::::` | side-by-side blocks |
@@ -89,7 +89,7 @@ Text such as `host:8080` stays text: unknown directives are restored verbatim.
 ## Code, math, diagrams
 
 - Fenced code is highlighted by Shiki (light and dark themes).
-- Static architecture, loop, pyramid, matrix, and pipeline diagrams are authored as `<figure class="fig" id="fig-...">` HTML blocks using the figure kit (`frontend/src/app/styles/figures.css` and `.agents/skills/blog-figures/SKILL.md`), with no blank lines inside `<figure>`.
+- Static architecture, loop, pyramid, matrix, and pipeline diagrams are authored as `<figure class="fig" id="fig-...">` HTML blocks using the figure kit (`apps/blog/src/app/styles/figures.css` and `.agents/skills/blog-figures/SKILL.md`), with no blank lines inside `<figure>`.
 - ` ```mermaid ` blocks render in the browser, themed from the current tokens.
 - `$inline$` and `$$display$$` math renders with KaTeX.
 

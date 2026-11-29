@@ -1,0 +1,70 @@
+# Blog (`apps/blog`)
+
+Steven Lynn's blog, served at <https://blog.stv.pm>: a static site built from markdown in [`content/`](../../content) and deployed as a Cloudflare Worker.
+
+- Two locales: Chinese (default, no URL prefix) and English (`/en/`). The interface, titles and summaries are translated; post bodies keep the language they were written in (`lang` in frontmatter).
+- Content was exported once from the Notion database "Steven Lynn's Blog". The repository is now the source of truth; see [`operations/notion-export.md`](../operations/notion-export.md).
+- No backend, database or user accounts. Comments live in GitHub Discussions of this repository through giscus, loaded only when a reader scrolls to them. No analytics.
+
+Paths below are relative to `apps/blog/` unless they start with `content/`.
+
+## Overview
+
+```text
+content/                       apps/blog/ (Astro, FSD)                    Cloudflare Worker
+  posts/<slug>/index.md   ─┐
+  posts/<slug>/cover.jpg   ├─► content collections ─► routes ─► static HTML ─► blog.stv.pm
+  posts/<slug>/*.html      │   (src/app/content.config.ts)            + /posts/<slug>/*.html
+  pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
+```
+
+Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, and the article enhancements (embed fitting, image zoom, code copy, Mermaid).
+
+## Content model
+
+| Collection | Location | Id | Notes |
+| --- | --- | --- | --- |
+| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang` |
+| `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
+
+Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `apps/blog/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `apps/blog/embeds/x/`, its images to `apps/blog/public/embeds/x/`, and the page is built from those files.
+
+## Routing and locales
+
+| URL | Route file |
+| --- | --- |
+| `/`, `/en/` | `src/app/pages/[...locale]/index.astro` |
+| `/posts/<slug>/` | `src/app/pages/[...locale]/posts/[slug].astro` |
+| `/topics/<topic>/` | `src/app/pages/[...locale]/topics/[topic].astro` |
+| `/archive/` | `src/app/pages/[...locale]/archive.astro` |
+| `/about/`, `/projects/`, `/friends/` | `src/app/pages/[...locale]/[page].astro` |
+| `/rss.xml`, `/en/rss.xml` | `src/app/pages/[...locale]/rss.xml.ts` |
+| `/search-index.json` | `src/app/pages/search-index.json.ts` |
+| `/og/site.jpg`, `/og/posts/<slug>.jpg`, `/og/pages/<id>.jpg` (and under `/en/`) | `src/app/pages/[...locale]/og/` |
+| `/giscus/light.css`, `/giscus/dark.css` | `src/app/pages/giscus/[scheme].css.ts` |
+
+`[...locale]` is `undefined` for Chinese and `en` for English (`localeParams()` in `shared/i18n`). Post bodies are rendered once; links between posts are written locale-free (`/posts/<slug>`) and pointed at the reader's locale in the browser by `features/localize-links`.
+
+## Module boundaries
+
+| Layer | In this project |
+| --- | --- |
+| `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration |
+| `pages` | one component per screen: home, topic, post, archive, info, not-found |
+| `widgets` | site header and footer, post grid, topic bar, article parts, archive timeline, post neighbours |
+| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization |
+| `entities` | `post`, `topic`, `info-page` — content queries and pure rules |
+| `shared` | i18n, site config, DOM helpers, icons, the signature |
+
+### Documented exception
+
+Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`, and the route files in `src/app/pages/` belong to the **app** layer (routing entry). They stay thin: build static paths, wrap an FSD page from `src/pages/` in `app/layouts/Document.astro`.
+
+## Cross-cutting concerns
+
+- **Design** — `app/styles/global.css` imports `@stv/design` (Navy Ink colors, Sunbeam's materials, the shared type and foundation; see [`frontend/design-system.md`](../frontend/design-system.md)), then the blog's own `tokens.css` (layout, figure kit), `prose.css`, `figures.css` and `transitions.css`.
+- **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
+- **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. Everything honours `prefers-reduced-motion`.
+- **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
+- **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `@stv/design` (`foundation.css`, `navy-ink.css`) and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
+- **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.

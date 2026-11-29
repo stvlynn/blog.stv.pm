@@ -22,9 +22,9 @@ Sunbeam supplies more than colors: materials, concentric radii, motion curves, C
 ## Consequences
 
 - Both sites read as one palette; the blog keeps its materials and motion.
-- The OKLCH source lives in stv.pm (`frontend/src/app/styles/globals.css`). Until the monorepo has a shared design package, a Navy Ink change has to be copied here by hand, in hex.
+- At first the OKLCH source lived in stv.pm and the blog held a hex copy. Since [ADR 004](004-monorepo.md) both sites import the one hex file in `packages/design`, and stv.pm's OKLCH copy is gone.
 - Navy Ink's `muted-foreground` (ink-500) is 4.0:1 on the page background, lower than Sunbeam's. The blog uses it for summaries and metadata, as stv.pm does.
-- Unchanged: the favicon (Sunbeam's yellow sun), the categorical figure tints (`fig-tint-1`…`5`) and the status colors (`success`, `danger`, `info`).
+- Unchanged: the blog's favicon (Sunbeam's yellow sun), the categorical figure tints (`fig-tint-1`…`5`) and the status colors (`success`, `danger`, `info`).
 
 ## Alternatives considered
 
@@ -33,5 +33,5 @@ Sunbeam supplies more than colors: materials, concentric radii, motion curves, C
 
 ## References
 
-- `frontend/src/app/styles/navy-ink.css`
-- `frontend/src/app/styles/sunbeam/README.md` — local changes to the vendored files
+- `packages/design/src/navy-ink.css` (first `frontend/src/app/styles/navy-ink.css`)
+- `packages/design/src/sunbeam/README.md` — local changes to the vendored files

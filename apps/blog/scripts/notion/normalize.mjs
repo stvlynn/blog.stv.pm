@@ -4,7 +4,7 @@
 //
 // Idempotent: running it again on an already normalized tree is a no-op.
 //
-//   node scripts/notion/normalize.mjs content/posts content/pages
+//   node apps/blog/scripts/notion/normalize.mjs content/posts content/pages   (from the repository root)
 //
 // Asset references (`notion-file-block://<block>/<file>?…`) are resolved via
 // the `.notion-assets.tsv` manifest that download-assets.sh writes next to

@@ -15,7 +15,7 @@ The posts came from the Notion database "Steven Lynn's Blog" through the Notion 
 3. Download them, passing the shared credential parts once and one line per file:
 
    ```sh
-   CRED=… DATE=… TOK=… scripts/notion/download-assets.sh content/posts/<slug> <<'LIST'
+   CRED=… DATE=… TOK=… apps/blog/scripts/notion/download-assets.sh content/posts/<slug> <<'LIST'
    <file id> <signature> <url-encoded name as in the S3 path>
    LIST
    ```

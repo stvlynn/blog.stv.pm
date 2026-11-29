@@ -4,11 +4,11 @@
 # Signed URLs returned by one Notion MCP `get-file-download-urls` call share the
 # credential, date and security token; only the file id, signature and name differ.
 # Usage:
-#   CRED=... DATE=... TOK=... scripts/notion/download-assets.sh <post-dir> <<'LIST'
+#   CRED=... DATE=... TOK=... apps/blog/scripts/notion/download-assets.sh <post-dir> <<'LIST'
 #   <fileId> <signature> <url-encoded name>
 #   LIST
 # Writes files into <post-dir> and appends "<fileId>\t<localName>" to
-# <post-dir>/.notion-assets.tsv, which scripts/notion/normalize.mjs uses to
+# <post-dir>/.notion-assets.tsv, which apps/blog/scripts/notion/normalize.mjs uses to
 # rewrite notion-file-block:// references.
 set -euo pipefail
 dir="$1"
