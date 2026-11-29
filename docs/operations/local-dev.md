@@ -44,6 +44,7 @@ Next.js reads `.env.local` from `apps/home/frontend/`; exporting the variables i
 | `UNSPLASH_ACCESS_KEY` | yes | Unsplash API access key (https://unsplash.com/oauth/applications). Missing → `ConfigurationError` and the page does not render. |
 | `UNSPLASH_API_URL` | no | Unsplash API base. Defaults to `https://api.unsplash.com`. |
 | `UNSPLASH_USERNAME` | no | Whose photos to show. Defaults to `stvlynn`. |
+| `BLOG_POSTS_DIR` | no | Where the blog's posts are read from, relative to `apps/home`. Defaults to `../../content/posts`. |
 
 `UNSPLASH_API_URL` exists to point the build at a local stub, for example when working offline or checking a design change without a key. A stub serves `GET /users/:username/photos` with Unsplash photo objects (`id`, `width`, `height`, `color`, `alt_description`, `urls.raw`, `links.html`); `urls.raw` can point at any image the stub serves.
 

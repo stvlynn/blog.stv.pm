@@ -16,6 +16,10 @@ export const zh: Dictionary = {
       dify: { name: 'Dify', role: '运营', period: '此前' }
     }
   },
+  writing: {
+    title: '文章',
+    all: '全部文章'
+  },
   photos: {
     title: '摄影',
     more: '在 Unsplash 查看更多',

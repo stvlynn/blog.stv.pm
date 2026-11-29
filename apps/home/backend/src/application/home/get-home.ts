@@ -1,21 +1,39 @@
 import type { Photo, PhotoRepository } from '../../domain/photo/photo'
-import type { HomeDto, PhotoDto } from './dto'
+import { byNewest, type Post, type PostRepository } from '../../domain/post/post'
+import type { HomeDto, PhotoDto, PostDto } from './dto'
 
 export interface GetHomeOptions {
+  postLimit: number
   photoLimit: number
 }
 
 /**
- * Use case: gather everything the homepage shows from Unsplash. A failure
- * fails the whole render, so the last complete page stays cached instead of a
- * silently partial one replacing it.
+ * Use case: gather everything the homepage shows: the blog's latest posts
+ * and the latest photos on Unsplash, loaded in parallel. Either source
+ * failing fails the whole build, so the deployed page is never a silently
+ * partial one.
  */
 export async function getHome(
+  posts: PostRepository,
   photos: PhotoRepository,
-  { photoLimit }: GetHomeOptions
+  { postLimit, photoLimit }: GetHomeOptions
 ): Promise<HomeDto> {
-  const latestPhotos = await photos.listLatest(photoLimit)
-  return { photos: latestPhotos.map(toPhotoDto) }
+  const [published, latestPhotos] = await Promise.all([
+    posts.listPublished(),
+    photos.listLatest(photoLimit)
+  ])
+  return {
+    posts: [...published].sort(byNewest).slice(0, postLimit).map(toPostDto),
+    photos: latestPhotos.map(toPhotoDto)
+  }
+}
+
+function toPostDto(post: Post): PostDto {
+  return {
+    slug: post.slug,
+    title: { ...post.title },
+    publishedAt: post.publishedAt.toISOString()
+  }
 }
 
 function toPhotoDto(photo: Photo): PhotoDto {

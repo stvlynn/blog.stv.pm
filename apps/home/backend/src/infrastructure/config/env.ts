@@ -1,11 +1,16 @@
+import path from 'node:path'
 import { ConfigurationError } from '../../domain/shared/errors'
 
 /**
  * Runtime settings for the content sources. Endpoints default to production
  * and can be overridden (for example to point at a local stub); the Unsplash
- * access key has no default and must be provided.
+ * access key has no default and must be provided. The blog's posts are read
+ * from this repository; every script runs in `apps/home`, so the default
+ * `../../content/posts` is the repository's `content/posts/`.
  */
 export interface ContentSourceConfig {
+  /** Absolute path of the blog's `content/posts/`. */
+  blogPostsDir: string
   unsplash: {
     apiUrl: string
     accessKey: string
@@ -14,6 +19,7 @@ export interface ContentSourceConfig {
 }
 
 const DEFAULTS = {
+  blogPostsDir: '../../content/posts',
   unsplashApiUrl: 'https://api.unsplash.com',
   unsplashUsername: 'stvlynn'
 } as const
@@ -29,6 +35,7 @@ export function readContentSourceConfig(
   }
 
   return {
+    blogPostsDir: path.resolve(env.BLOG_POSTS_DIR ?? DEFAULTS.blogPostsDir),
     unsplash: {
       apiUrl: absoluteUrl('UNSPLASH_API_URL', env.UNSPLASH_API_URL ?? DEFAULTS.unsplashApiUrl),
       accessKey,

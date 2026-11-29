@@ -4,7 +4,7 @@
 
 ## Status
 
-Accepted. Two parts were later changed: the page is a static export rebuilt on deploy rather than ISR (Cloudflare Workers Static Assets has no server runtime), and the blog feed was removed from the page. The blog is no longer Next.js (see [ADR 001](001-astro-static-blog.md)).
+Accepted. Two parts were later changed: the page is a static export rebuilt on deploy rather than ISR (Cloudflare Workers Static Assets has no server runtime), and the blog feed was removed from the page, then brought back in the monorepo, read from `content/posts/` instead of a feed. The blog is no longer Next.js (see [ADR 001](001-astro-static-blog.md)).
 
 ## Context
 

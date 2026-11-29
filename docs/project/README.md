@@ -4,7 +4,7 @@ Steven Lynn's two sites, built from one repository on one design:
 
 | Site | App | What it is |
 | --- | --- | --- |
-| <https://stv.pm> | [`apps/home`](../../apps/home) | The homepage: one page with a short introduction, work, photos from Unsplash, a coffee-chat booking and a sign-off over the Pale Blue Dot. English, Japanese and Chinese. |
+| <https://stv.pm> | [`apps/home`](../../apps/home) | The homepage: one page with a short introduction, work, the blog's latest posts, photos from Unsplash, a coffee-chat booking and a sign-off over the Pale Blue Dot. English, Japanese and Chinese. |
 | <https://blog.stv.pm> | [`apps/blog`](../../apps/blog) | The blog: essays and notes written in markdown under [`content/`](../../content). Chinese and English. |
 
 Both take their colors, type, materials and motion from [`packages/design`](../../packages/design) (`@stv/design`), so they read as one: Navy Ink colors, Sunbeam's raised and flat materials, Fraunces for display, IBM Plex Sans for text.
@@ -27,7 +27,7 @@ Both take their colors, type, materials and motion from [`packages/design`](../.
 | --- | --- | --- |
 | Framework | Next.js 16 App Router, static export, React 19, Motion | Astro 7, static output, client router with view transitions |
 | Styling | Tailwind CSS 4 on `@stv/design` | Tailwind CSS 4 on `@stv/design` |
-| Data | Unsplash API at build time, through a DDD backend (`apps/home/backend`) | Markdown content collections from `content/` |
+| Data | `content/posts/` frontmatter and the Unsplash API, at build time, through a DDD backend (`apps/home/backend`) | Markdown content collections from `content/` |
 | Checks | ESLint (FSD/DDD boundaries), Prettier, `tsc`, Vitest | `astro check`, the build |
 | Hosting | Cloudflare Worker `stv-pm` (`wrangler`) | Cloudflare Worker `blog-stv-pm` (`cf`) |
 

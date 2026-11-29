@@ -26,7 +26,8 @@
 apps/home ──┐
             ├──► packages/design ──► @fontsource-variable/{fraunces,ibm-plex-sans,jetbrains-mono}
 apps/blog ──┘
-apps/blog ──► content/
+apps/blog ──► content/            (posts and pages, rendered)
+apps/home ──► content/posts/      (frontmatter only, for the latest posts)
 ```
 
 - Apps depend on `@stv/design` through `workspace:*`. They never import each other.
@@ -41,8 +42,8 @@ Each app builds to static files and deploys as its own Cloudflare Worker, from t
 | --- | --- | --- |
 | Build | `pnpm build:home` → `apps/home/frontend/out` | `pnpm build:blog` → `apps/blog/dist` |
 | Deploy | `pnpm deploy:home` (`wrangler deploy`, `apps/home/wrangler.jsonc`) | `pnpm deploy:blog` (`cf deploy dist`, `apps/blog/cloudflare.config.ts`) |
-| Needs | `UNSPLASH_ACCESS_KEY`, network to the Unsplash API | nothing |
-| Rebuilds on changes to | `apps/home/`, `packages/` | `apps/blog/`, `content/`, `packages/` |
+| Needs | `UNSPLASH_ACCESS_KEY`, network to the Unsplash API, `content/posts/` | `content/` |
+| Rebuilds on changes to | `apps/home/`, `content/posts/`, `packages/` | `apps/blog/`, `content/`, `packages/` |
 
 Details, including the Workers Builds settings, are in [`operations/deployment.md`](../operations/deployment.md).
 

@@ -16,7 +16,7 @@ Pure functions in `entities/` (`readingMinutes`, `monthlyCounts`, `neighbours`) 
 ### Homepage (`apps/home`)
 
 - Runner: Vitest (`pnpm --filter @stv/home test`), config in `apps/home/vitest.config.ts`. Tests sit next to the code as `*.test.ts`.
-- Covered: the `getHome` use case (ordering, limits, failure), the Unsplash mapper (contract violations raise `UpstreamError`), environment configuration, the photo URL helpers, text splitting and the i18n dictionaries' keys.
+- Covered: the `getHome` use case (ordering, limits, failure), the blog content adapter (frontmatter mapping, drafts, contract violations), the post links and dates per language, the Unsplash mapper (contract violations raise `UpstreamError`), environment configuration, the photo URL helpers, text splitting and the i18n dictionaries' keys.
 - Adapters are tested by stubbing `fetch`; no test talks to the network.
 - ESLint enforces FSD and DDD import boundaries; Prettier checks formatting (CI only, or `pnpm --filter @stv/home format:check`).
 

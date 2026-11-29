@@ -22,6 +22,10 @@ export const en = {
       dify: { name: 'Dify', role: 'Operations', period: 'Before' }
     }
   },
+  writing: {
+    title: 'Writing',
+    all: 'All posts'
+  },
   photos: {
     title: 'Photos',
     more: 'More on Unsplash',

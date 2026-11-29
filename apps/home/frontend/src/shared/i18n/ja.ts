@@ -16,6 +16,10 @@ export const ja: Dictionary = {
       dify: { name: 'Dify', role: 'オペレーション', period: '以前' }
     }
   },
+  writing: {
+    title: '執筆',
+    all: 'すべての記事'
+  },
   photos: {
     title: '写真',
     more: 'Unsplash でもっと見る',

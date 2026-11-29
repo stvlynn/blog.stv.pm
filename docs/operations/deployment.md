@@ -1,19 +1,21 @@
 # Deployment
 
-Each site is an assets-only Cloudflare Worker with no server runtime, bindings or runtime secrets. Both Workers are connected to this repository through Workers Builds and deploy on a push to `main` when their watch paths change.
+Each site is its own assets-only Cloudflare Worker, with its own custom domain, and no server runtime, bindings or runtime secrets: `stv-pm` serves stv.pm and `blog-stv-pm` serves blog.stv.pm. Both are connected to this one repository through Workers Builds (Cloudflare's monorepo setup: one Worker per app, each with its own root directory and build watch paths) and deploy independently on a push to `main` when their watch paths change.
 
 ## Workers Builds settings
 
 | Setting | Homepage (`stv-pm`) | Blog (`blog-stv-pm`) |
 | --- | --- | --- |
+| Custom domain | `stv.pm` (Worker → Settings → Domains & Routes) | `blog.stv.pm` (`apps/blog/cloudflare.config.ts`) |
 | Root directory | `apps/home` | `apps/blog` |
 | Build command | `pnpm install --frozen-lockfile && pnpm build` | `pnpm install --frozen-lockfile && pnpm build` |
 | Deploy command | `pnpm deploy:worker` (`wrangler deploy`) | `pnpm deploy:worker` (`cf deploy dist`) |
 | Preview command | `pnpm exec wrangler versions upload` | — |
-| Build watch paths (include) | `apps/home/*`, `packages/*`, `pnpm-lock.yaml` | `apps/blog/*`, `content/*`, `packages/*`, `pnpm-lock.yaml` |
+| Build watch paths (include) | `apps/home/*`, `content/posts/*`, `packages/*`, `pnpm-lock.yaml` | `apps/blog/*`, `content/*`, `packages/*`, `pnpm-lock.yaml` |
 | Build secret | `UNSPLASH_ACCESS_KEY` | — |
 
 - `pnpm install` run inside an app installs the whole workspace from the root lockfile, so the design package is there for either build.
+- A new post triggers both Workers. They build in parallel from the same commit, so for the minute between the two deploys the homepage can link to a post the blog has not published yet.
 - Workers Builds reads `packageManager` (pnpm 9) from the top-level `package.json`. It reads `.nvmrc` only from the root directory; the build image's default Node.js 24 matches the repository's `.nvmrc`. Set the `NODE_VERSION` build variable if that default ever moves.
 - The Cloudflare GitHub App must be installed on this repository. After the repository is renamed, check that both Workers still point at it under **Settings → Builds**.
 
