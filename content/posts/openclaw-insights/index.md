@@ -10,6 +10,8 @@ tags: [AI, Coding]
 topics: [agent-engineering]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 3163fe3de6dc81ea9db2c00346d6ef44
 ---
 

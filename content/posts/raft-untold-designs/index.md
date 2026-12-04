@@ -11,6 +11,8 @@ topics: [agent-engineering]
 icon: 🛶
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 3b53fe3de6dc81cdb269d0880d56d12a
 ---
 

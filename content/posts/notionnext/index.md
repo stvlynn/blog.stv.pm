@@ -10,6 +10,8 @@ tags: [Web]
 topics: [web-infra]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc807f8aefc8fbcc29d913
 draft: true
 ---

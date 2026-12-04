@@ -11,6 +11,8 @@ topics: [ai-market]
 icon: ⏳
 cover: ./cover.png
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 3dc3fe3de6dc81c0a10ff97464db18af
 ---
 

@@ -10,6 +10,8 @@ tags: [Essay]
 topics: [web-infra]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80338a79fcd13e823bf7
 draft: true
 ---

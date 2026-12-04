@@ -10,6 +10,8 @@ tags: [Essay]
 topics: [career]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1b03fe3de6dc805f9718efc1d38237c8
 ---
 

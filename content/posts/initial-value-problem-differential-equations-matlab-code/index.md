@@ -10,6 +10,8 @@ tags: [Math]
 topics: [math-modeling]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc8069999bf0d4ec555ae4
 draft: true
 ---

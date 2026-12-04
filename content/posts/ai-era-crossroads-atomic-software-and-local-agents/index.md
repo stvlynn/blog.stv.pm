@@ -11,6 +11,8 @@ topics: [ai-product, agent-engineering, dev-practice]
 icon: 🧭
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 4133fe3de6dc8112b4eec3235936f179
 ---
 

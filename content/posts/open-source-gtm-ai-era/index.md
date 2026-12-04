@@ -10,6 +10,8 @@ tags: [AI, Essay]
 topics: [ai-product, ai-market]
 cover: ./cover.png
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 41c3fe3de6dc816dbe51dc950c8bafcd
 ---
 

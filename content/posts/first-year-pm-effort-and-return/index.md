@@ -11,6 +11,8 @@ topics: [career, ai-market]
 icon: 🧵
 cover: ./cover.png
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 3e83fe3de6dc81cf9851e09e1b67eb9f
 draft: true
 ---

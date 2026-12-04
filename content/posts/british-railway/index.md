@@ -10,6 +10,8 @@ tags: [Travel]
 topics: [travel]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80db918ac0f4582b752f
 ---
 

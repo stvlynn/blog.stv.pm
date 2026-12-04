@@ -10,6 +10,8 @@ tags: [Essay]
 topics: [life, career]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80359b83fd4bdce16aa0
 ---
 

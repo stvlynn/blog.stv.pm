@@ -10,6 +10,8 @@ tags: [Essay, AI 市场与组织]
 topics: [career, life]
 cover: ./cover.png
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 3f93fe3de6dc818d9c9bcd6b7bb9f809
 ---
 

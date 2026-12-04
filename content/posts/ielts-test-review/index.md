@@ -10,6 +10,8 @@ tags: [Essay]
 topics: [learning]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc803ca5fcfe18f197e990
 ---
 

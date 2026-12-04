@@ -10,6 +10,8 @@ tags: [Web]
 topics: [self-hosting]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc809f9f57cfce0e29a261
 draft: true
 ---

@@ -11,6 +11,8 @@ topics: [life, career]
 icon: 🌊
 cover: ./cover.png
 lang: zh
+aiAssisted: true
+detailsAltered: true
 ---
 
 一月初，23 岁生日那天，我在东京。

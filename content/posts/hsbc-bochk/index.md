@@ -10,6 +10,8 @@ tags: [Card]
 topics: [finance]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80f6b79be55b982631a8
 ---
 

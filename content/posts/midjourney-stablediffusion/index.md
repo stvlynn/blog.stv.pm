@@ -10,6 +10,8 @@ tags: [AI]
 topics: [ai-tools]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80239c07f2e336028f38
 draft: true
 ---

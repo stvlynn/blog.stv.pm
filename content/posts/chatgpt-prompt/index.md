@@ -10,6 +10,8 @@ tags: [LLM]
 topics: [ai-tools]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80d48a35f616b1cedd89
 draft: true
 ---

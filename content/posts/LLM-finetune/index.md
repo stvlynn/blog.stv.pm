@@ -10,6 +10,8 @@ tags: [LLM]
 topics: [models]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1333fe3de6dc81d1b7dfe60db8a83ffa
 ---
 

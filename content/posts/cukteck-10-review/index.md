@@ -10,6 +10,8 @@ tags: [Review]
 topics: [gadgets]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1333fe3de6dc803e9822e3af66670872
 ---
 

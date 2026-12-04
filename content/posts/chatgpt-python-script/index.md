@@ -10,6 +10,8 @@ tags: [LLM, AI]
 topics: [ai-tools, dev-practice]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80e797ffce33217c428e
 draft: true
 ---

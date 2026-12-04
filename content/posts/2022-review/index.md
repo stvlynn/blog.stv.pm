@@ -10,6 +10,8 @@ tags: [Review]
 topics: [culture, gadgets]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80b5a600eae247863a56
 draft: true
 ---

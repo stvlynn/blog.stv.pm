@@ -10,6 +10,8 @@ tags: [Essay, 职业, 反思, 跨境, AI]
 topics: [life]
 cover: ./cover.png
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 4033fe3de6dc81c6acf8e1a00818944f
 ---
 

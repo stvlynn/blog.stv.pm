@@ -10,6 +10,8 @@ tags: [Essay]
 topics: [life]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc8079b634dc74f09b7768
 draft: true
 ---

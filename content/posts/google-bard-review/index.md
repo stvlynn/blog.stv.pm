@@ -10,6 +10,8 @@ tags: [AI, LLM, Review]
 topics: [ai-product]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80f69c04e0c7f703a5ee
 draft: true
 ---

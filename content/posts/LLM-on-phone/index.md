@@ -10,6 +10,8 @@ tags: [LLM]
 topics: [models, dev-practice]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1333fe3de6dc80368408c39e1cb95758
 ---
 

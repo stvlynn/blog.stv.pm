@@ -10,6 +10,8 @@ tags: [Device]
 topics: [self-hosting]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc802880aee23d91b5c6bc
 draft: true
 ---

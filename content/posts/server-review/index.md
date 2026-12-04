@@ -10,6 +10,8 @@ tags: [Review]
 topics: [web-infra]
 cover: ./cover.jpg
 lang: zh
+detailsAltered: true
+aiAssisted: true
 notion: 1343fe3de6dc80a18cb0e74d5137d37e
 ---
 
