@@ -161,7 +161,7 @@
 }
 
 /*
- * A one-line quote stands on its own, centered under its mark, in the
+ * A one-line quote stands on its own, centered between its marks, in the
  * heading face and a size up from the text, so it reads before the prose
  * around it.
  */
@@ -183,10 +183,28 @@
   text-align: center;
 }
 
+/* The words sit between an opening and a closing mark, in place of the
+   single mark a long quote hangs at its start. */
 .prose blockquote.pull-quote::before {
-  position: static;
-  display: block;
-  height: 0.45em;
+  content: none;
+}
+
+.prose blockquote.pull-quote > p::before,
+.prose blockquote.pull-quote > p::after {
+  color: var(--faint);
+  font-size: 1.3em;
+  line-height: 0;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+}
+
+.prose blockquote.pull-quote > p::before {
+  content: "\201C";
+  margin-inline-end: 0.12em;
+}
+
+.prose blockquote.pull-quote > p::after {
+  content: "\201D";
+  margin-inline-start: 0.12em;
 }
 
 .prose blockquote > * + * {
