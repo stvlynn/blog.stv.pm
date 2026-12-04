@@ -1,0 +1,25 @@
+{
+  "id": "2114270956218892747",
+  "url": "https://x.com/Stv_Lynn/status/2114270956218892747",
+  "lang": "zh",
+  "createdAt": "2026-10-25T08:20:51.000Z",
+  "author": {
+    "name": "Steven Lynn",
+    "handle": "Stv_Lynn",
+    "avatar": "/embeds/x/avatar-1329449687062032385.webp"
+  },
+  "text": [
+    {
+      "text": "将会在未来几天正式发布我的开源语音输入法：Arion\n\n目前正在 Alpha Release 阶段，欢迎体验"
+    }
+  ],
+  "media": [
+    {
+      "src": "/embeds/x/2114270956218892747-1.webp",
+      "width": 1120,
+      "height": 791,
+      "alt": "",
+      "video": true
+    }
+  ]
+}
