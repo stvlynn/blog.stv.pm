@@ -19,11 +19,12 @@
  * Chinese runs flush to both edges, as printed Chinese does: a line that
  * breaks before a Latin word would otherwise leave a ragged right edge.
  * The space is spread between characters, never stretched inside words.
+ * No `hanging-punctuation`: Safari, the only browser that draws it, then
+ * breaks justified lines early and stretches them unevenly.
  */
 .prose:lang(zh) :where(p, li) {
   text-align: justify;
   text-justify: inter-character;
-  hanging-punctuation: allow-end;
 }
 
 .prose > * + * {
