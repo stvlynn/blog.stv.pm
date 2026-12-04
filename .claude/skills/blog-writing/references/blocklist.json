@@ -51,6 +51,18 @@
           "type": "regex",
           "label": "放在一起，xx就清楚了",
           "reason": "Avoid AI-flavored meta-transition throat-clearing ('放在一起，道理就清楚了'); state the conclusion directly."
+        },
+        {
+          "pattern": "反而",
+          "type": "literal",
+          "label": "反而",
+          "reason": "Avoid AI-slop reversal filler ('反而想清楚', '反而...'); state the transition or fact directly."
+        },
+        {
+          "pattern": "反倒",
+          "type": "literal",
+          "label": "反倒",
+          "reason": "Avoid AI-slop reversal filler ('反倒想清楚', '反倒...'); state the transition or fact directly."
         }
       ]
     },
