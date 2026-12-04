@@ -4,17 +4,33 @@
  * - a paragraph holding a single image becomes a figure, its alt text the caption;
  * - a paragraph holding several images (one per line, no blank line between)
  *   becomes a gallery: rows of images side by side at a shared height, each
- *   with its own caption.
+ *   with its own caption;
+ * - a quote of one short line is marked `pull-quote` and set centered; longer
+ *   quotes stay left-aligned, where they read as passages.
  */
 import type { Root, Element, ElementContent } from 'hast';
 import type { VFile } from 'vfile';
 import { dirname, resolve } from 'node:path';
 import { h } from 'hastscript';
+import { toString } from 'hast-util-to-string';
 import sharp from 'sharp';
 import { visit } from 'unist-util-visit';
 
 /** Most images a gallery row holds before it wraps. */
 const ROW_MAX = 3;
+
+/**
+ * Longest quote set as a pull quote, in half-width units (a Chinese character
+ * counts two): about one line on a phone.
+ */
+const PULL_QUOTE_MAX = 44;
+
+const textWidth = (text: string) => [...text].reduce((sum, char) => sum + (/[\u2E80-\uFFEF]/.test(char) ? 2 : 1), 0);
+
+function isPullQuote(node: Element): boolean {
+  const blocks = node.children.filter((child): child is Element => child.type === 'element');
+  return blocks.length === 1 && blocks[0].tagName === 'p' && textWidth(toString(blocks[0]).trim()) <= PULL_QUOTE_MAX;
+}
 
 const isBlank = (node: ElementContent) =>
   (node.type === 'text' && !node.value.trim()) || (node.type === 'element' && node.tagName === 'br');
@@ -62,6 +78,10 @@ export function rehypeFigures() {
       const level = /^h([1-6])$/.exec(node.tagName);
       if (level) {
         node.tagName = `h${Math.min(Number(level[1]) + 1, 6)}`;
+        return;
+      }
+      if (node.tagName === 'blockquote' && isPullQuote(node)) {
+        node.properties.className = ['pull-quote'];
         return;
       }
       if (node.tagName !== 'p' || !parent || index === undefined) return;

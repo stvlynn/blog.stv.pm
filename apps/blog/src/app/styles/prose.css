@@ -160,6 +160,22 @@
   font-variation-settings: "opsz" 144, "SOFT" 100;
 }
 
+/* A one-line quote stands on its own, centered under its mark. */
+.prose blockquote.pull-quote {
+  padding-inline: 0;
+}
+
+.prose blockquote.pull-quote,
+.prose blockquote.pull-quote > p {
+  text-align: center;
+}
+
+.prose blockquote.pull-quote::before {
+  position: static;
+  display: block;
+  height: 0.45em;
+}
+
 .prose blockquote > * + * {
   margin-top: 0.6em;
 }

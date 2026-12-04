@@ -37,6 +37,8 @@ Images on consecutive lines, with no blank line between them, form a gallery: th
 
 Chinese body text (`lang: zh`) is justified, so lines that break before a Latin word keep a straight right edge.
 
+A quote (`> …`) of a single short paragraph, about one line on a phone (44 half-width units, a Chinese character counting two), is a pull quote: centered under its quotation mark. Longer quotes stay left-aligned.
+
 ## Embedded HTML
 
 Put the document next to the post and embed it:
