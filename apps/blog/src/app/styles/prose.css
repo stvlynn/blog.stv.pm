@@ -24,9 +24,10 @@
  * ending lines early on purpose, and justification then stretches each of
  * those lines, so letter spacing swings from line to line. No
  * `hanging-punctuation` either: Safari, the only browser that draws it, also
- * breaks justified lines early.
+ * breaks justified lines early. The exclusion of an embedded post sits
+ * inside `:where`, so it does not outweigh a centered pull quote.
  */
-.prose:lang(zh) :where(p, li) {
+.prose:lang(zh) :where(p, li):where(:not(.x-post-text)) {
   text-align: justify;
   text-justify: inter-character;
   text-wrap: wrap;
@@ -508,6 +509,11 @@
   margin-top: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* A post keeps the author's own line breaks, so a stanza is often only a
+   * line or two. Justifying those lines stretches the full one and leaves the
+   * short one tight, the same uneven spacing the article prose avoids. */
+  text-align: start;
+  text-justify: auto;
 }
 
 .prose .x-post-text a {

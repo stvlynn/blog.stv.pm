@@ -63,6 +63,12 @@
           "type": "literal",
           "label": "反倒",
           "reason": "Avoid AI-slop reversal filler ('反倒想清楚', '反倒...'); state the transition or fact directly."
+        },
+        {
+          "pattern": "实感",
+          "type": "literal",
+          "label": "实感",
+          "reason": "Avoid abstract literary filler ('有了一种实感'); state the feeling in plain words."
         }
       ]
     },
@@ -110,6 +116,12 @@
           "type": "literal",
           "label": "极其",
           "reason": "Exaggerated intensifier."
+        },
+        {
+          "pattern": "倒是",
+          "type": "literal",
+          "label": "倒是",
+          "reason": "Overused transitional filler; state the contrast or turn directly."
         }
       ]
     }

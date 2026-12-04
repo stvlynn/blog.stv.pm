@@ -50,8 +50,8 @@ The live blocklist lives in [references/blocklist.json](references/blocklist.jso
 
 | Level | Policy | Current Defaults |
 | --- | --- | --- |
-| `forbidden` | **Hard ban (must be 0 hits before finishing)** | `不`, `——`, `—`, `「`, `」`, `真的`, `拍板`, `账`, `反而`, `反倒` |
-| `discouraged` | **Soft warning (review every hit and rewrite whenever natural)** | `最`, `越来越`, `从xxx到xxx` (regex), `真正`, `非常`, `完全`, `极其` |
+| `forbidden` | **Hard ban (must be 0 hits before finishing)** | `不`, `——`, `—`, `「`, `」`, `真的`, `拍板`, `账`, `反而`, `反倒`, `实感` |
+| `discouraged` | **Soft warning (review every hit and rewrite whenever natural)** | `最`, `越来越`, `从xxx到xxx` (regex), `真正`, `非常`, `完全`, `极其`, `倒是` |
 
 ### Managing the Blocklist Dynamically
 
