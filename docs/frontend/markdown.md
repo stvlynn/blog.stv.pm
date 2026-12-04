@@ -13,8 +13,12 @@ topics: [agent-engineering, dev-practice]   # slugs from entities/topic
 cover: ./cover.jpg                           # required, named cover.<ext>, next to index.md
 icon: 🛶                                     # optional
 lang: zh                                     # language of the body
+detailsAltered: true                         # optional, default false: names or details changed
+aiAssisted: true                             # optional, default false: body polished with AI
 ---
 ```
+
+Every post ends with the license notice. `detailsAltered: true` adds a line saying names, organizations or details were anonymized or changed; `aiAssisted: true` adds one saying the text was polished with AI.
 
 The cover file must be named `cover` (`cover.jpg`, `cover.png`, …): the Open Graph card reads it from that path, because Astro does not expose an imported image's source file. A post whose cover has another name fails the build.
 

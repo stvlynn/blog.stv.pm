@@ -25,6 +25,10 @@ const posts = defineCollection({
       lang: z.enum(locales),
       notion: z.string().optional(),
       draft: z.boolean().default(false),
+      /** The body was polished with AI; the post then ends with a note saying so. */
+      aiAssisted: z.boolean().default(false),
+      /** Names, identifying details or circumstances were changed; the closing note says so. */
+      detailsAltered: z.boolean().default(false),
     }),
 });
 

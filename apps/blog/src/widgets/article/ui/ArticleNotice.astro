@@ -1,0 +1,49 @@
+---
+import { site } from '@shared/config';
+import { t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+  /** Names or details were changed (`detailsAltered` in the post's frontmatter). */
+  detailsAltered: boolean;
+  /** The body was polished with AI (`aiAssisted` in the post's frontmatter). */
+  aiAssisted: boolean;
+}
+
+const { locale, detailsAltered, aiAssisted } = Astro.props;
+
+// The license name is a link inside the sentence: keep its slot and split around it.
+const slot = '{license}';
+const [beforeLicense, afterLicense] = t(locale, 'post.license', { license: slot }).split(slot);
+---
+
+<section class="notice" aria-label={t(locale, 'post.notice')}>
+  {detailsAltered && <p>{t(locale, 'post.detailsAltered')}</p>}
+  {aiAssisted && <p>{t(locale, 'post.aiAssisted')}</p>}
+  <p>
+    {beforeLicense}<a href={site.license.url} rel="license noopener" target="_blank">{site.license.name}</a>{afterLicense}
+  </p>
+</section>
+
+<style>
+  .notice {
+    display: grid;
+    gap: 6px;
+    margin-top: clamp(48px, 7vw, 72px);
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted-foreground);
+  }
+  .notice a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+  }
+  .notice a:hover {
+    text-decoration-color: currentColor;
+  }
+</style>

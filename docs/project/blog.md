@@ -24,8 +24,10 @@ Everything is decided at build time. The only client-side code is progressive en
 
 | Collection | Location | Id | Notes |
 | --- | --- | --- | --- |
-| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang` |
+| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang`, `detailsAltered` and `aiAssisted` (both default `false`) |
 | `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
+
+Every post ends with a notice (`widgets/article/ArticleNotice`): a line for each flag the post sets, then the license from `site.license` in `shared/config` (CC BY-NC-SA 4.0). `detailsAltered: true` says names, organizations or details were anonymized or changed; set it whenever the body deviates from the facts for privacy. `aiAssisted: true` says the text was polished with AI.
 
 Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/blog/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `apps/blog/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `apps/blog/embeds/x/`, its images to `apps/blog/public/embeds/x/`, and the page is built from those files.
 

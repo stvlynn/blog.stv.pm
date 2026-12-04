@@ -12,6 +12,11 @@ export const site = {
    * The ids come from GitHub's GraphQL API (`repository.id` and the
    * discussion category's `id`).
    */
+  /** License every post is published under, named at the end of each post. */
+  license: {
+    name: 'CC BY-NC-SA 4.0',
+    url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+  },
   comments: {
     repo: 'stvlynn/stv',
     repoId: 'R_kgDOV9qoRg',

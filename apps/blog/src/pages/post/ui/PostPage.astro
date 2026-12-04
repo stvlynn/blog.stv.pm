@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import { neighbours, readingMinutes, type Post } from '@entities/post';
 import type { Locale } from '@shared/i18n';
-import { ArticleBody, ArticleHeader, ArticleToc } from '@widgets/article';
+import { ArticleBody, ArticleHeader, ArticleNotice, ArticleToc } from '@widgets/article';
 import { PostNeighbours } from '@widgets/post-neighbours';
 import { PostComments } from '@features/post-comments';
 
@@ -35,6 +35,7 @@ const { newer, older } = neighbours(posts, post.id);
     <ArticleBody locale={locale} bodyLocale={post.data.lang}>
       <Content />
     </ArticleBody>
+    <ArticleNotice locale={locale} detailsAltered={post.data.detailsAltered} aiAssisted={post.data.aiAssisted} />
     <aside class="aside">
       <ArticleToc locale={locale} headings={headings} />
     </aside>
@@ -59,7 +60,8 @@ const { newer, older } = neighbours(posts, post.id);
       /* Media breaking out of the column must not reach the contents. */
       column-gap: calc(var(--breakout) + 32px);
     }
-    .layout > :global(.prose) {
+    .layout > :global(.prose),
+    .layout > :global(.notice) {
       grid-column: 2;
     }
     .aside {
