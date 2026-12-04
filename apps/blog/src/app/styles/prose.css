@@ -160,9 +160,22 @@
   font-variation-settings: "opsz" 144, "SOFT" 100;
 }
 
-/* A one-line quote stands on its own, centered under its mark. */
+/*
+ * A one-line quote stands on its own, centered under its mark, in the
+ * heading face and a size up from the text, so it reads before the prose
+ * around it.
+ */
 .prose blockquote.pull-quote {
+  margin-block: 2.2em;
   padding-inline: 0;
+  font-family: var(--font-stack-display);
+  font-size: 1.32em;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+  font-variation-settings: "opsz" 72, "SOFT" 50;
+  text-wrap: balance;
 }
 
 .prose blockquote.pull-quote,
