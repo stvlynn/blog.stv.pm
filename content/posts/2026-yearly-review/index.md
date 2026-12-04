@@ -94,6 +94,10 @@ lang: zh
 
 ::embed{src="https://x.com/Stv_Lynn/status/2114270956218892747"}
 
+下班后的这些积累，在十月底有了一次回响。我带着自己的开源项目报名了公司内部的黑客松，拿了奖，Dowson 亲自给我颁的奖，还领到了几千块钱奖金。上班这么久，这是我头一回离他这么近。白天的工作里很难做出自己的东西，下班后一行行写出来的代码，倒是在公司的舞台上被看见了。
+
+::embed{src="https://x.com/Stv_Lynn/status/2113664114790965280"}
+
 年底也参与到开源记忆项目 [PowerContext](https://powercontext.oceanbase.io) 的贡献，以及十二月中旬[深圳线下活动](https://luma.com/01mkdbpc)的筹备里。工作之外，我还在深圳定期组织独立开发者与创业者的线下 Meetup，维护着一个五百多人的海外 [Discord 社群](https://discord.gg/PwZDHH4mv3)。
 
 ![六月一场线下聚会，坐在一起拍的合影](./meetup-cafe.jpg)
