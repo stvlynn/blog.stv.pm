@@ -12,7 +12,7 @@ const MARGIN = 24;
 export function enableImageZoom(root: ParentNode, closeLabel: string): () => void {
   const controller = new AbortController();
   root.addEventListener('click', (event) => {
-    const image = (event.target as HTMLElement).closest<HTMLImageElement>('.figure img');
+    const image = (event.target as HTMLElement).closest<HTMLImageElement>('.figure img, .gallery-item img');
     if (image && !image.closest('a')) zoom(image, closeLabel);
   }, { signal: controller.signal });
   return () => controller.abort();

@@ -15,6 +15,17 @@
   line-height: 1.7;
 }
 
+/*
+ * Chinese runs flush to both edges, as printed Chinese does: a line that
+ * breaks before a Latin word would otherwise leave a ragged right edge.
+ * The space is spread between characters, never stretched inside words.
+ */
+.prose:lang(zh) :where(p, li) {
+  text-align: justify;
+  text-justify: inter-character;
+  hanging-punctuation: allow-end;
+}
+
 .prose > * + * {
   margin-top: var(--flow);
 }
@@ -223,22 +234,61 @@
 
 /* Media ------------------------------------------------------------------ */
 
-.prose :where(.figure, .embed, .video, .columns) {
+.prose :where(.figure, .gallery, .embed, .video, .columns) {
   margin-block: 2em;
 }
 
-.prose .figure {
-  margin-inline: calc(var(--breakout) * -1);
-}
-
-.prose .figure img {
+/*
+ * A single image stays in the text column and is never taller than most of
+ * the screen, so a portrait photo does not push the text out of view; the
+ * zoom shows it full size.
+ */
+.prose :where(.figure, .gallery-item) img {
   display: block;
-  width: 100%;
-  height: auto;
   @apply rounded-continuous-2xl;
   outline: 1px solid var(--image-outline);
   outline-offset: -1px;
   cursor: zoom-in;
+}
+
+.prose .figure img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(56svh, 560px);
+  margin-inline: auto;
+}
+
+/*
+ * Several images side by side. Each item grows in proportion to its aspect
+ * ratio, so every image in a row ends at the same height and none is cropped.
+ */
+.prose .gallery {
+  display: grid;
+  gap: 8px;
+  margin-inline: calc(var(--breakout) * -1);
+}
+
+.prose .gallery-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.prose .gallery-item {
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.prose .gallery-item img {
+  width: 100%;
+  height: auto;
+  @apply rounded-continuous-xl;
+}
+
+.prose .gallery figcaption {
+  padding-inline: 0;
 }
 
 .prose figcaption {

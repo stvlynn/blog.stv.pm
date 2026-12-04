@@ -26,6 +26,17 @@ Body headings start at `#`; the pipeline moves them one level down so the page t
 
 `![caption](./image.png)` on its own line becomes a figure; non-empty alt text is the caption. Click to zoom.
 
+A single figure stays in the text column and is capped at about half the screen's height, so portrait photos do not fill the page; zoom shows it full size.
+
+Images on consecutive lines, with no blank line between them, form a gallery: they sit side by side at one shared height, each with its own caption, uncropped. A row holds up to three images; more wrap into balanced rows (4 → 2 + 2, 5 → 3 + 2). Gallery images must be files next to the post, since the build reads their size.
+
+```md
+![Left caption](./a.jpg)
+![Right caption](./b.jpg)
+```
+
+Chinese body text (`lang: zh`) is justified, so lines that break before a Latin word keep a straight right edge.
+
 ## Embedded HTML
 
 Put the document next to the post and embed it:
