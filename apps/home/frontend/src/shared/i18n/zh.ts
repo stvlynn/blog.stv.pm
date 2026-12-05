@@ -7,7 +7,7 @@ export const zh: Dictionary = {
   },
   intro: {
     name: 'Steven Lynn',
-    bio: ['为下一代人类与 Agent 构建基座。', '在通往 AGI 的路上。']
+    bio: ['大地收藏家 | taste engineer | 产品经理 | 懂点 AI']
   },
   work: {
     title: '经历',
@@ -51,20 +51,25 @@ export const zh: Dictionary = {
       unsplash: 'Unsplash'
     }
   },
-  signOff: {
-    label: '署名：Steven Lynn',
-    photoAlt: '旅行者 1 号在约 60 亿公里外拍摄的地球：散射阳光光带中一个暗淡的蓝色光点',
-    credit: '暗淡蓝点 · 旅行者 1 号，1990 年 2 月 14 日 · NASA/JPL-Caltech'
+  socialCard: {
+    alt: '旅行者 1 号在约 60 亿公里外拍摄的地球：散射阳光光带中一个暗淡的蓝色光点'
   },
-  theme: {
-    toLight: '切换到浅色主题',
-    toDark: '切换到深色主题'
+  stories: {
+    note: '便签',
+    open: '查看快拍',
+    dialog: '快拍',
+    position: (current: number, total: number) => `第 ${current} 条，共 ${total} 条`,
+    previous: '上一条快拍',
+    next: '下一条快拍',
+    pause: '暂停',
+    play: '播放',
+    close: '关闭快拍',
+    reply: '在 GitHub 上回复'
   },
-  footer: {
-    copyright: (year: number) => `© ${year} Steven Lynn`
-  },
-  language: {
-    label: '语言'
+  preferences: {
+    open: '语言与外观',
+    language: '语言',
+    darkMode: '深色模式'
   },
   notFound: {
     title: '页面不存在',

@@ -11,7 +11,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "refresh:photos": "node scripts/refresh-photos.ts"
+    "refresh:photos": "node scripts/refresh-photos.ts",
+    "expire:moments": "node scripts/expire-moments.ts"
   },
   "engines": {
     "node": ">=22.23.4"
@@ -22,7 +23,6 @@
     "clsx": "2.1.1",
     "lucide-react": "1.40.0",
     "motion": "13.5.1",
-    "next-themes": "0.4.6",
     "react": "19.2.8",
     "simple-icons": "16.38.1",
     "tailwind-merge": "3.6.0"
@@ -44,6 +44,7 @@
     ".": "./frontend/src/app/index.tsx",
     "./styles.css": "./frontend/src/app/styles/globals.css",
     "./pale-blue-dot.jpg": "./frontend/src/shared/assets/pale-blue-dot.jpg",
-    "./photos.json": "./photos.json"
+    "./photos.json": "./photos.json",
+    "./profile": "./backend/src/interfaces/build/profile.ts"
   }
 }

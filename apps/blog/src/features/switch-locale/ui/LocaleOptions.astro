@@ -1,0 +1,74 @@
+---
+import { Icon } from '@shared/ui';
+
+export interface LocaleOption {
+  href: string;
+  /** BCP 47 tag of the page the link opens. */
+  lang: string;
+  /** The language's name in that language, so a reader can always find theirs. */
+  name: string;
+  current: boolean;
+}
+
+interface Props {
+  /** Heading of the group: "Language". */
+  label: string;
+  options: LocaleOption[];
+}
+
+const { label, options } = Astro.props;
+---
+
+<!-- Every language, each named in itself; a check marks the current one. -->
+<div role="group" aria-label={label}>
+  <p class="heading" aria-hidden="true">{label}</p>
+  <ul>
+    {
+      options.map((option) => (
+        <li>
+          <a
+            href={option.href}
+            hreflang={option.lang}
+            lang={option.lang}
+            aria-current={option.current ? 'page' : undefined}
+          >
+            <span>{option.name}</span>
+            {option.current && <Icon name="Check" size={16} />}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .heading {
+    padding: 6px 12px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    padding-inline: 12px;
+    font-size: 14px;
+    color: var(--foreground);
+    transition: background-color var(--duration-press) var(--ease-out);
+    @apply rounded-continuous-panel-inner pressable;
+  }
+  a[aria-current='page'] {
+    font-weight: 500;
+  }
+  a :global(svg) {
+    color: var(--primary);
+  }
+  @media (hover: hover) {
+    a:hover {
+      background-color: var(--flat-face);
+    }
+  }
+</style>

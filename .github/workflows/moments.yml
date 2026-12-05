@@ -1,0 +1,35 @@
+name: Expire moments
+
+# The homepage's note and stories are issues on this repository
+# (docs/project/home.md#notes-and-stories). The site hides a moment once its
+# time is up; this closes the issue behind it.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: expire-moments
+  cancel-in-progress: false
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # The script uses only Node's own fetch and type stripping, so it runs
+      # without installing the workspace.
+      - name: Close expired moments
+        run: node apps/home/scripts/expire-moments.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -99,9 +99,16 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 - **Class names.** Scoped class names must not reuse a Tailwind utility name (`ring`, `shadow`, `border`, `hidden`, …): Tailwind generates that utility and applies it on top of the scoped style.
 - **Back link.** A post starts with a back link (`features/go-back`). It points at the home page; a reader who came from a list within the site is taken back through history instead, so the list keeps its topic and scroll position.
 
+## Language and theme menu
+
+Both sites fold language and theme into one menu behind a button in the header (`MenuPopover` in the blog's `shared/ui`, a native `popover` placed under its button, closed on outside click, Escape, navigation and resize). Inside it:
+
+- **Language** (`features/switch-locale`, `LocaleOptions`): every language, each named in itself, the current one marked with a check. The caller passes the options, so the blog lists its editions and the homepage its three locales.
+- **Dark mode** (`features/switch-theme`, `ThemeToggle`): one switch (`role="switch"`), on when the page is dark. It stores `light` or `dark` under `theme`; with nothing stored the page follows the system. The new theme opens as a circle from the switch. There is no "system" option and no theme control anywhere else.
+
 ## Homepage chrome
 
-- **One raised layer.** The language links (EN · JA · ZH, each named in its own language) and the theme toggle sit in one `capsule`; a `material-thumb` marks the current language. Switching language is a full page load: each locale is its own prerendered document.
-- **Theme** is a single toggle; the new theme spreads out from it as a circle (a view transition). Theme preference is not shared with the blog: the two sites are different origins.
-- **Cursor.** On devices with a fine pointer the page uses its own arrow cursor in the signature heart's pink. Small controls are wrapped in `Magnetic`: the cursor hides and a heart-pink glow leans toward the pointer. Do not add `cursor-*` utilities. The blog does not use this cursor; a reading page keeps the system I-beam over text.
-- **Third-party embed.** The coffee-chat section renders Feishu's scheduler; it is the only third-party script and loads after hydration. It is light-only, so it sits on `bg-embed-surface`.
+- **Header and footer** are the blog's pieces, rendered by the Astro route around the island: the language and theme menu's button, and `SiteFooter`. The homepage has no bar for the button to float in, so it stands on the page without a capsule, a quiet icon on the column's right edge. Being static HTML, it would show before the island's intro has played, so it fades in just after it (`home-chrome`). The theme preference is shared with the blog. Switching language is a full page load: each locale is its own prerendered document.
+- **Hover** is the design system's (`list-row`, `pressable`, color on text links). No custom cursor, glow or magnetic effect.
+- **Avatar, note and stories.** See [the homepage](../project/home.md#notes-and-stories). The note bubble and ring are `shared/ui/avatar`; the story viewer sits on the always-dark `substrate` colors.
+- **Third-party embed.** The coffee-chat section renders Feishu's scheduler; it is the only third-party script and loads after hydration. It is light-only, so it sits on `bg-embed-surface`. Feishu's widget only fills its box and never reports its height, so the box is sized to the scheduler's own layout with a container query: 800px from 576px wide (two columns in a fixed card), 880px below (one column). Check those heights again if Feishu changes its layout.

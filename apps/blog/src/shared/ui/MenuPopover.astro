@@ -1,0 +1,107 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  /** Unique on the page; ties the button to its menu. */
+  id: string;
+  /** Accessible name of the button and the menu. */
+  label: string;
+  icon: IconName;
+}
+
+const { id, label, icon } = Astro.props;
+---
+
+<!--
+  A round button that opens a small raised menu under it, right-aligned to
+  it. The menu is a native popover: it closes on outside click and Escape,
+  and on navigation.
+-->
+<button type="button" class="trigger" popovertarget={id} aria-label={label} title={label}>
+  <Icon name={icon} size={17} />
+</button>
+<div id={id} popover class="menu" role="group" aria-label={label} data-material="raised" data-menu-popover>
+  <slot />
+</div>
+
+<style>
+  @reference "../../app/styles/global.css";
+  .trigger {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    transition: background-color var(--duration-press) var(--ease-out);
+    @apply pressable;
+  }
+  @media (hover: hover) {
+    .trigger:hover {
+      background-color: var(--flat-face);
+      color: var(--foreground);
+    }
+  }
+  .menu {
+    position: fixed;
+    inset: auto;
+    top: var(--menu-top, 0);
+    right: var(--menu-right, 0);
+    width: 232px;
+    margin: 0;
+    padding: var(--panel-inset);
+    transform-origin: top right;
+    transition:
+      opacity var(--duration-popup) var(--ease-spring),
+      scale var(--duration-popup) var(--ease-spring),
+      display var(--duration-popup) allow-discrete,
+      overlay var(--duration-popup) allow-discrete;
+    @apply material-panel rounded-continuous-panel;
+  }
+  /* Separates groups in the menu. */
+  .menu :global(hr) {
+    margin: 6px 4px;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .menu:not(:popover-open) {
+    opacity: 0;
+    scale: 0.96;
+    transition-duration: var(--duration-popup-exit);
+    transition-timing-function: var(--ease-out);
+  }
+  @starting-style {
+    .menu:popover-open {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+
+  /** Below its button, with their right edges aligned. */
+  const GAP = 8;
+
+  onPageLoad(() => {
+    const controller = new AbortController();
+    for (const menu of document.querySelectorAll<HTMLElement>('[data-menu-popover]')) {
+      const trigger = document.querySelector<HTMLElement>(`[popovertarget="${menu.id}"]`);
+      menu.addEventListener(
+        'beforetoggle',
+        (event) => {
+          if ((event as ToggleEvent).newState !== 'open' || !trigger) return;
+          const rect = trigger.getBoundingClientRect();
+          menu.style.setProperty('--menu-top', `${rect.bottom + GAP}px`);
+          menu.style.setProperty('--menu-right', `${document.documentElement.clientWidth - rect.right}px`);
+        },
+        { signal: controller.signal },
+      );
+    }
+    const close = () => document.querySelectorAll<HTMLElement>('[data-menu-popover]:popover-open').forEach((menu) => menu.hidePopover());
+    document.addEventListener('astro:before-preparation', close, { signal: controller.signal });
+    window.addEventListener('resize', close, { signal: controller.signal });
+    return () => controller.abort();
+  });
+</script>

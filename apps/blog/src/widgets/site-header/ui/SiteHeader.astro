@@ -1,9 +1,10 @@
 ---
 import { getInfoPages, infoPagePath } from '@entities/info-page';
-import { LocaleSwitch } from '@features/switch-locale';
+import { LocaleOptions } from '@features/switch-locale';
+import { ThemeToggle } from '@features/switch-theme';
 import { SearchTrigger } from '@features/search-posts';
-import { Icon, Signature } from '@shared/ui';
-import { localizePath, stripLocale, t, type Locale } from '@shared/i18n';
+import { Icon, MenuPopover, Signature } from '@shared/ui';
+import { languageTags, locales, localizePath, stripLocale, t, type Locale, type MessageKey } from '@shared/i18n';
 import { site } from '@shared/config';
 
 interface Props {
@@ -17,6 +18,12 @@ const nav = [
   { path: '/archive/', label: t(locale, 'nav.archive') },
   ...pages.map((page) => ({ path: infoPagePath(page.id), label: page.data.title[locale] })),
 ];
+const languages = locales.map((target) => ({
+  href: localizePath(target, current),
+  lang: languageTags[target],
+  name: t(target, `locale.${target}` as MessageKey),
+  current: target === locale,
+}));
 ---
 
 <header class="header" transition:name="site-header">
@@ -45,11 +52,16 @@ const nav = [
           })
         }
       </ul>
-      <LocaleSwitch locale={locale} />
     </nav>
 
     <div class="tools">
       <SearchTrigger locale={locale} />
+      <!-- Language and theme, folded into one menu. -->
+      <MenuPopover id="site-preferences" label={t(locale, 'preferences.open')} icon="Settings2">
+        <LocaleOptions label={t(locale, 'locale.label')} options={languages} />
+        <hr />
+        <ThemeToggle label={t(locale, 'theme.dark')} />
+      </MenuPopover>
       <button type="button" class="menu" popovertarget="site-menu" aria-label={t(locale, 'nav.primary')}>
         <Icon name="Menu" size={17} />
       </button>
@@ -147,6 +159,7 @@ const nav = [
     display: flex;
     align-items: center;
   }
+
   .menu {
     display: none;
     place-items: center;
@@ -203,14 +216,6 @@ const nav = [
       @apply rounded-continuous-panel-inner;
     }
     .thumb {
-      @apply rounded-continuous-panel-inner;
-    }
-    .nav :global(.locales a) {
-      justify-items: start;
-      width: 100%;
-      height: 44px;
-      padding-inline: 16px;
-      font-size: 15px;
       @apply rounded-continuous-panel-inner;
     }
   }

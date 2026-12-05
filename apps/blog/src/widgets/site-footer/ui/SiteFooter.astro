@@ -1,5 +1,4 @@
 ---
-import { ThemeSwitch } from '@features/switch-theme';
 import { BrandIcon, Icon, Signature } from '@shared/ui';
 import { localizePath, t, type Locale } from '@shared/i18n';
 import { site } from '@shared/config';
@@ -26,7 +25,6 @@ const links = [
     <p class="years tabular">{since}–{year}</p>
   </div>
   <div class="controls">
-    <ThemeSwitch locale={locale} />
     <ul class="links">
       {
         links.map((link) => (

@@ -10,10 +10,7 @@ export const en = {
   },
   intro: {
     name: 'Steven Lynn',
-    bio: [
-      'Building foundations for the next generation of humans and agents.',
-      'On the way to AGI.'
-    ]
+    bio: ['Earth collector | taste engineer | product manager | knows a little AI']
   },
   work: {
     title: 'Work',
@@ -58,21 +55,25 @@ export const en = {
       unsplash: 'Unsplash'
     }
   },
-  signOff: {
-    label: 'Signed, Steven Lynn',
-    photoAlt:
-      'Earth as a single pale blue point of light inside a band of scattered sunlight, photographed by Voyager 1 from about six billion kilometres away',
-    credit: 'Pale Blue Dot · Voyager 1, 14 February 1990 · NASA/JPL-Caltech'
+  socialCard: {
+    alt: 'Earth as a single pale blue point of light inside a band of scattered sunlight, photographed by Voyager 1 from about six billion kilometres away'
   },
-  theme: {
-    toLight: 'Switch to light theme',
-    toDark: 'Switch to dark theme'
+  stories: {
+    note: 'Note',
+    open: 'Watch stories',
+    dialog: 'Stories',
+    position: (current: number, total: number) => `Story ${current} of ${total}`,
+    previous: 'Previous story',
+    next: 'Next story',
+    pause: 'Pause',
+    play: 'Play',
+    close: 'Close stories',
+    reply: 'Reply on GitHub'
   },
-  footer: {
-    copyright: (year: number) => `© ${year} Steven Lynn`
-  },
-  language: {
-    label: 'Language'
+  preferences: {
+    open: 'Language and appearance',
+    language: 'Language',
+    darkMode: 'Dark mode'
   },
   notFound: {
     title: 'Page not found',

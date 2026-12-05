@@ -28,6 +28,11 @@ export const site = {
     embedUrl: 'https://astrafoundry.feishu.cn/scheduler/embed/723c3c81f9126023',
     widgetScript: 'https://astrafoundry.feishu.cn/scheduler/embed/scheduler-widget.js'
   },
+  /**
+   * The avatar's note and stories are moments: issues this account opens on
+   * this repository (backend/src/domain/moment/moment.ts).
+   */
+  moments: { author: 'stvlynn', repository: 'stvlynn/stv' },
   work: {
     tencent: { href: 'https://www.tencent.com/en-us/' },
     dify: { href: 'https://dify.ai' }

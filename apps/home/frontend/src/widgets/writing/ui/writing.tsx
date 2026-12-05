@@ -7,7 +7,6 @@ import {
   postUrl
 } from '@/entities/post'
 import { getCopy, type Locale } from '@/shared/i18n'
-import { SharedLayoutBg } from '@/shared/ui/motion'
 import { QuietLink, Section } from '@/shared/ui/section'
 
 /** The blog's latest posts, newest first, in the edition for the reader's language. */
@@ -20,13 +19,13 @@ export function Writing({ posts, locale }: { posts: Post[]; locale: Locale }) {
       title={copy.writing.title}
       action={<QuietLink href={blogHomeUrl(locale)}>{copy.writing.all}</QuietLink>}
     >
-      <SharedLayoutBg as="ul">
+      <ul>
         {posts.map((post) => (
           <li key={post.slug}>
             <a
               href={postUrl(post, locale)}
               hrefLang={lang}
-              className="flex items-baseline justify-between gap-6 rounded-xl py-2.5 outline-offset-4"
+              className="list-row flex items-baseline justify-between gap-6"
             >
               <span lang={lang} className="line-clamp-2 min-w-0 sm:line-clamp-1">
                 {postTitle(post, locale)}
@@ -40,7 +39,7 @@ export function Writing({ posts, locale }: { posts: Post[]; locale: Locale }) {
             </a>
           </li>
         ))}
-      </SharedLayoutBg>
+      </ul>
     </Section>
   )
 }

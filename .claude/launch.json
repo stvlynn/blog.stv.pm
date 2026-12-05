@@ -25,6 +25,18 @@
         "--local"
       ],
       "port": 8787
+    },
+    {
+      "name": "site-built",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stv/blog",
+        "preview",
+        "--port",
+        "4330"
+      ],
+      "port": 4330
     }
   ]
 }

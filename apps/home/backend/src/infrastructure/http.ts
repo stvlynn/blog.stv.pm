@@ -29,6 +29,33 @@ export async function getJson(
   }
 }
 
+/** Send a JSON body with `method`, turning transport and status failures into `UpstreamError`. */
+export async function sendJson(
+  source: string,
+  method: 'PATCH' | 'POST',
+  url: string,
+  body: unknown,
+  headers: Record<string, string> = {}
+): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    })
+  } catch (cause) {
+    throw new UpstreamError(source, `${method} ${url} failed`, { cause })
+  }
+  if (!response.ok) {
+    throw new UpstreamError(
+      source,
+      `${method} ${url} answered ${response.status} ${response.statusText}`
+    )
+  }
+}
+
 /** Narrowing helpers for mapping untrusted payloads. */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

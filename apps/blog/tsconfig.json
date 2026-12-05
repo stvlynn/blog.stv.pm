@@ -8,6 +8,7 @@
     "jsxImportSource": "react",
     "paths": {
       "@/*": ["../home/frontend/src/*"],
+      "@backend/*": ["../home/backend/src/*"],
       "@app/*": ["src/app/*"],
       "@pages/*": ["src/pages/*"],
       "@widgets/*": ["src/widgets/*"],

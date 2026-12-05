@@ -1,10 +1,16 @@
 ---
 import SiteShell from '@app/layouts/SiteShell.astro';
+import { firstYear } from '@app/lib';
 import { getPosts } from '@entities/post';
+import { LocaleOptions } from '@features/switch-locale';
+import { ThemeScript, ThemeToggle } from '@features/switch-theme';
+import { SiteFooter } from '@widgets/site-footer';
 import { site } from '@shared/config';
 import { localizePath } from '@shared/i18n';
-import { DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath, PALE_BLUE_DOT, SIGNATURE_IMAGE } from '@stv/home';
+import { MenuPopover } from '@shared/ui';
+import { AVATAR_SIZE, DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath } from '@stv/home';
 import photos from '@stv/home/photos.json';
+import { readAvatar } from '@stv/home/profile';
 
 const POST_LIMIT = 5;
 
@@ -26,6 +32,14 @@ const posts = (await getPosts()).slice(0, POST_LIMIT).map(({ id, data }) => ({
   publishedAt: data.date.toISOString(),
 }));
 const ogImage = new URL('/opengraph-image.png', site.url);
+// The avatar is read from GitHub at build time; notes and stories load in the browser.
+const avatar = await readAvatar(site.handle, AVATAR_SIZE);
+const languages = LOCALES.map((option) => ({
+  href: localePath(option),
+  lang: LOCALE_META[option].htmlLang,
+  name: LOCALE_META[option].name,
+  current: option === locale,
+}));
 ---
 
 <SiteShell lang={meta.htmlLang} surface="home">
@@ -37,8 +51,7 @@ const ogImage = new URL('/opengraph-image.png', site.url);
     <link rel="alternate" hreflang="x-default" href={site.url + '/'} />
     <link rel="alternate" type="application/rss+xml" title={copy.writing.title} href={localizePath(blogLocale, '/rss.xml')} />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href={PALE_BLUE_DOT.image.src} />
-    <link rel="preload" as="image" href={SIGNATURE_IMAGE.src} />
+    <link rel="preload" as="image" href={avatar.src} imagesrcset={avatar.srcSet} />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={copy.meta.title} />
     <meta property="og:description" content={copy.meta.description} />
@@ -49,9 +62,30 @@ const ogImage = new URL('/opengraph-image.png', site.url);
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={copy.signOff.credit} />
+    <meta property="og:image:alt" content={copy.socialCard.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content={site.handle} />
+    <ThemeScript />
   </Fragment>
-  <Home client:load locale={locale} posts={posts} photos={photos} year={new Date().getFullYear()} />
+  <!--
+    The blog's language and theme menu. The homepage has no bar to float, so
+    the button stands on the page without a capsule, and settles in after the
+    intro (home-chrome in @stv/home's styles).
+  -->
+  <header class="home-column home-chrome">
+    <div class="page-column flex h-16 items-center justify-end sm:h-20">
+      <div class="-mr-2">
+        <MenuPopover id="home-preferences" label={copy.preferences.open} icon="Settings2">
+          <LocaleOptions label={copy.preferences.language} options={languages} />
+          <hr />
+          <ThemeToggle label={copy.preferences.darkMode} />
+        </MenuPopover>
+      </div>
+    </div>
+  </header>
+  <Home client:load locale={locale} posts={posts} photos={photos} avatar={avatar} />
+  <!-- The blog's footer, set to the homepage's column (home-column in @stv/home's styles). -->
+  <div class="home-column">
+    <SiteFooter locale={blogLocale} since={await firstYear()} />
+  </div>
 </SiteShell>

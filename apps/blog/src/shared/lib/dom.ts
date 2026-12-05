@@ -1,5 +1,13 @@
-/** Runs `init` on every page load, including client-router navigations. */
+/**
+ * Runs `init` on every page load, including client-router navigations. A
+ * page without the client router (the homepage) never fires
+ * `astro:page-load`, so there `init` runs once, as the module loads.
+ */
 export function onPageLoad(init: () => void | (() => void)): void {
+  if (!document.querySelector('meta[name="astro-view-transitions-enabled"]')) {
+    init();
+    return;
+  }
   let cleanup: void | (() => void);
   document.addEventListener('astro:page-load', () => {
     cleanup?.();

@@ -6,7 +6,7 @@ apps/home/     ─────────────────────�
 packages/design/ ────────────────────────► Shared typography, colors, motion and material tokens
 ```
 
-The Astro application owns the shared document shell and all routes. `@stv/home` is a workspace package of React views, locale dictionaries, and snapshot tooling. The Astro homepage route reads the same posts collection as the blog and passes serializable data into the React component. The photo updater writes a checked-in snapshot separately from the site build.
+The Astro application owns the shared document shell and all routes. `@stv/home` is a workspace package of React views, locale dictionaries, snapshot tooling, and the GitHub adapters for the avatar (read at build time) and the notes and stories (read in the browser, expired by a scheduled job). The Astro homepage route reads the same posts collection as the blog and passes serializable data into the React component. The photo updater writes a checked-in snapshot separately from the site build.
 
 - [Homepage source and runtime](home.md)
 - [Blog content model and routes](blog.md)

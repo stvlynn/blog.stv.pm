@@ -19,7 +19,7 @@ content/                       apps/blog/ (Astro, FSD)                    Cloudf
   pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
 ```
 
-Pages are decided at build time. The client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, the article enhancements (embed fitting, image zoom, code copy, Mermaid, marks drawn on as they are read) and highlights (below).
+Pages are decided at build time. The client-side code is progressive enhancement: the client router, the language and theme menu, search, the signature write-on, comments, the article enhancements (embed fitting, image zoom, code copy, Mermaid, marks drawn on as they are read) and highlights (below).
 
 ## Content model
 
@@ -59,7 +59,7 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 | `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration |
 | `pages` | one component per screen: home, topic, post, archive, info, not-found |
 | `widgets` | site header and footer, post grid, topic bar, article parts, the selection toolbar (`article-highlights`), archive timeline, post neighbours |
-| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, inline comments |
+| `features` | theme toggle, language options, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, inline comments |
 | `entities` | `post`, `topic`, `info-page`, `highlight` — content queries and pure rules |
 | `shared` | i18n, site config, DOM helpers, icons, the signature |
 
@@ -70,7 +70,7 @@ Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`,
 ## Cross-cutting concerns
 
 - **Design** — `app/styles/global.css` imports `@stv/design` (Navy Ink colors, Sunbeam's materials, the shared type and foundation; see [`frontend/design-system.md`](../frontend/design-system.md)), then the blog's own `tokens.css` (layout, figure kit), `prose.css`, `figures.css`, `reveal.css` and `transitions.css`.
-- **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
+- **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` from the stored `theme` (`light` or `dark`; the system's when nothing is stored) and reapplied on every client-side swap. Readers change it with the Dark mode switch in the header's menu. Components never branch on the theme.
 - **Reading aids** — `widgets/article/ArticleToc` follows the reader through a post. On wide screens it sits beside the column: the contents (a post needs three or more second- and third-level headings for them), then "back to top" once the reader is into the article. Narrower, both live in one floating dock that rises while the article is being read: the current section with a progress dial opens the contents, and past a hairline an arrow returns to the top; a post without contents keeps the arrow alone. Back to top (`features/scroll-to-top`) glides unless reduced motion is preferred, and moves focus to the post's title.
 - **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. As the reader reaches them, a `<mark>` highlight sweeps across its words, a `<u>` underline is drawn beneath them, and a figure's solid wires are drawn one after another, each arrowhead landing as its wire arrives (`features/reveal-on-read`, `app/styles/reveal.css`). They wait only where the page runs scripts on a screen; in print, without scripts and with reduced motion they are simply there. Everything honours `prefers-reduced-motion`.
 - **Copy** — every interface string is a key in `shared/i18n/dictionaries`.

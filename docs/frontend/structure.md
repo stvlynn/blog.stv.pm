@@ -23,7 +23,7 @@ apps/blog/src/
 
 - Blog-only tokens and utilities go in `app/styles/tokens.css`: the page column and measure, the header's size, the figure kit's tokens, Shiki's colors.
 - Components that `@apply` utilities (`material-*`, `capsule`, `pressable` …) start their `<style>` with `@reference` to `app/styles/global.css`.
-- Astro bundles each component `<script>` once. With the client router, initialise with `onPageLoad()` from `shared/lib` and return a cleanup function.
+- Astro bundles each component `<script>` once. Initialise with `onPageLoad()` from `shared/lib` and return a cleanup function. On a page without the client router (the homepage, which renders the blog's footer) it runs once as the module loads.
 
 ## Homepage (`apps/home`)
 
@@ -31,17 +31,17 @@ The homepage package keeps its FSD layers in `frontend/src/`:
 
 | FSD layer | Path | Contents |
 |-----------|------|----------|
-| `app` | `src/app/` | Public React entry, `ThemeProvider` and homepage styles |
+| `app` | `src/app/` | Public React entry and homepage styles |
 | `pages` | `src/pages/` | `home` |
-| `widgets` | `src/widgets/` | `intro`, `work`, `photo-wall`, `coffee-chat`, `elsewhere`, `sign-off`, `site-header`, `site-footer` |
-| `features` | `src/features/` | `toggle-theme`, `switch-language` |
-| `entities` | `src/entities/` | `photo` |
-| `shared` | `src/shared/` | `assets`, `config`, `i18n`, `lib`, `ui/{motion,brand,section}` |
+| `widgets` | `src/widgets/` | `intro`, `work`, `writing`, `photo-wall`, `coffee-chat`, `elsewhere` |
+| `features` | `src/features/` | `view-stories` (loads moments, the note bubble, story ring and viewer) |
+| `entities` | `src/entities/` | `photo`, `post`, `moment`, `profile` |
+| `shared` | `src/shared/` | `assets`, `config`, `i18n`, `lib`, `ui/{motion,brand,section,avatar}` |
 
-The Astro homepage route resolves the locale, metadata and posts and hydrates the public `@stv/home` component. Widgets and features take the locale and get their strings from `getCopy(locale)`.
+The Astro homepage route resolves the locale, metadata, posts and avatar, hydrates the public `@stv/home` component and renders the blog's language and theme menu before it and the blog's footer after it. The blog's `tsconfig.json` maps `@/*` and `@backend/*` to this package. Widgets and features take the locale and get their strings from `getCopy(locale)`.
 
 Path aliases: `@/app`, `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`, and `@backend/*` for `backend/src/*`. ESLint (`apps/home/eslint.config.mjs`) rejects upward imports and imports of slice internals.
 
-`shared/ui/motion` holds components adapted from [beUI](https://beui.dev) (`SharedLayoutBg`, `TextReveal`, `ImageViewer`, `IconSwap`, `useViewTransitionTheme`) plus `Reveal`, `ScrollDrawer` and `Magnetic`. `shared/assets` holds the Pale Blue Dot photo, the original signature image (shown in the sign-off) and a solid vector trace of the signature (`signature-vector.ts`, used only by the Open Graph card, which is drawn as SVG).
+`shared/ui/motion` holds components adapted from [beUI](https://beui.dev) (`TextReveal`, `ImageViewer`, `PresenceGate`, `useModalScope`) plus `Reveal`. `shared/assets` holds the Pale Blue Dot photo and a solid vector trace of the signature (`signature-vector.ts`), both used only by the Open Graph card, which is drawn as SVG.
 
-Homepage-only tokens go in `src/app/styles/globals.css`: the colors of its artwork and brand marks (`--photo-night`, `--tencent` …), the heart-glow behind `Magnetic` controls, the cursor and the theme transition. Components use them through Tailwind (`bg-photo-night`, `bg-heart-glow`).
+Homepage-only tokens go in `src/app/styles/globals.css`: the brand marks' colors (`--tencent`, `--dify`), the embed surface, the story ring (`--story-ring-*`), the note bubble's face (`note-face`), the story progress keyframes `home-column`, which sets the blog's header menu and footer to the homepage's column, and `home-chrome`, which fades the menu button in after the intro. Components use them through Tailwind (`bg-tencent`).

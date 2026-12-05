@@ -68,9 +68,7 @@ html[data-transition-kind="topic"]::view-transition-new(page) {
 }
 
 /* Thumbs are solid indicators: glide cleanly without Astro's fade dip. */
-::view-transition-group(nav-thumb),
-::view-transition-group(locale-thumb),
-::view-transition-group(theme-thumb) {
+::view-transition-group(nav-thumb) {
   z-index: 11;
   animation-duration: var(--duration-indicator);
   animation-timing-function: var(--ease-spring);
@@ -83,16 +81,12 @@ html[data-transition-kind="topic"]::view-transition-new(page) {
 }
 
 ::view-transition-old(nav-thumb),
-::view-transition-old(locale-thumb),
-::view-transition-old(theme-thumb),
 ::view-transition-old(topic-thumb) {
   animation: none;
   opacity: 0;
 }
 
 ::view-transition-new(nav-thumb),
-::view-transition-new(locale-thumb),
-::view-transition-new(theme-thumb),
 ::view-transition-new(topic-thumb) {
   animation: none;
   opacity: 1;
@@ -127,7 +121,7 @@ html[data-transition-kind="topic"]::view-transition-new(page) {
   mix-blend-mode: normal;
 }
 
-/* Theme change: the new theme opens as a circle from the switch. */
+/* Theme change: the new theme opens as a circle from the toggle. */
 @keyframes theme-reveal {
   from {
     clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));

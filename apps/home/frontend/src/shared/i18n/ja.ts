@@ -7,7 +7,7 @@ export const ja: Dictionary = {
   },
   intro: {
     name: 'Steven Lynn',
-    bio: ['次世代の人間とエージェントのための基盤をつくっています。', 'AGI へ続く道の途中で。']
+    bio: ['大地コレクター | taste engineer | プロダクトマネージャー | AI を少々']
   },
   work: {
     title: '経歴',
@@ -52,21 +52,25 @@ export const ja: Dictionary = {
       unsplash: 'Unsplash'
     }
   },
-  signOff: {
-    label: 'Steven Lynn の署名',
-    photoAlt:
-      'ボイジャー1号が約60億キロメートル彼方から撮影した、散乱した太陽光の帯の中に浮かぶ淡い青い点としての地球',
-    credit: 'ペイル・ブルー・ドット · ボイジャー1号、1990年2月14日 · NASA/JPL-Caltech'
+  socialCard: {
+    alt: 'ボイジャー1号が約60億キロメートル彼方から撮影した、散乱した太陽光の帯の中に浮かぶ淡い青い点としての地球'
   },
-  theme: {
-    toLight: 'ライトテーマに切り替え',
-    toDark: 'ダークテーマに切り替え'
+  stories: {
+    note: 'ノート',
+    open: 'ストーリーズを見る',
+    dialog: 'ストーリーズ',
+    position: (current: number, total: number) => `ストーリー ${current}/${total}`,
+    previous: '前のストーリー',
+    next: '次のストーリー',
+    pause: '一時停止',
+    play: '再生',
+    close: 'ストーリーズを閉じる',
+    reply: 'GitHub で返信'
   },
-  footer: {
-    copyright: (year: number) => `© ${year} Steven Lynn`
-  },
-  language: {
-    label: '言語'
+  preferences: {
+    open: '言語と外観',
+    language: '言語',
+    darkMode: 'ダークモード'
   },
   notFound: {
     title: 'ページが見つかりません',

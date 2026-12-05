@@ -156,6 +156,30 @@
   }
 }
 
+/*
+ * A row in a list of links (an archive, a list of posts, of places): nothing
+ * at rest, the flat face under the pointer, and a small settle when pressed.
+ * It bleeds into the gutter so its text keeps to the column's edge.
+ */
+@utility list-row {
+  margin-inline: -14px;
+  padding: 12px 14px;
+  transition:
+    background-color var(--duration-press) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+  @apply rounded-continuous-xl;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--flat-face);
+    }
+  }
+
+  &:active {
+    scale: 0.99;
+  }
+}
+
 /* Solid content in the flow of the page: a flat card with a hairline. */
 @utility page-card {
   border: 1px solid var(--border);

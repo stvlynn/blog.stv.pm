@@ -145,13 +145,7 @@ const previews = new Map(
     grid-template-columns: 52px minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 16px;
-    padding: 12px 14px;
-    margin-inline: -14px;
-    transition: background-color var(--duration-press) var(--ease-out);
-    @apply rounded-continuous-xl;
-  }
-  .row:hover {
-    background: var(--flat-face);
+    @apply list-row;
   }
   .date {
     font-family: var(--font-stack-mono);
