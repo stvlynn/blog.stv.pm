@@ -25,13 +25,13 @@ Pages are decided at build time. The client-side code is progressive enhancement
 
 | Collection | Location | Id | Notes |
 | --- | --- | --- | --- |
-| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang`, `detailsAltered` and `aiAssisted` (both default `false`) |
-| `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order |
+| `posts` | `content/posts/<slug>/index.md` | folder name | localized `title` / `summary`, `date`, `topics` (slugs from `entities/topic`), local `cover`, body `lang`, `detailsAltered` and `aiAssisted` (both default `false`), optional `music` |
+| `pages` | `content/pages/<id>.md` | file name | about, projects, friends; `order` sets navigation order; optional `music` |
 | `glossary` | `content/glossary/<id>.yaml` | file name | localized `term` and `definition`, optional `source` URL; explained in posts with `:term[…]{#id}` |
 
 Every post ends with a notice (`widgets/article/ArticleNotice`): a line for each flag the post sets, then the license from `site.license` in `shared/config` (CC BY-NC-SA 4.0). `detailsAltered: true` says names, organizations or details were anonymized or changed; set it whenever the body deviates from the facts for privacy. `aiAssisted: true` says the text was polished with AI.
 
-Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/blog/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `apps/blog/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `apps/blog/embeds/x/`, its images to `apps/blog/public/embeds/x/`, and the page is built from those files. Each external link in the text has its page's title and description read the same way, into `apps/blog/embeds/links/`, for its hover card ([markdown](../frontend/markdown.md#link-previews)).
+Assets live next to the post that uses them. Images go through Astro's image pipeline; embedded HTML and video are copied verbatim to `/blog/posts/<slug>/<file>` by `src/app/integrations/post-assets.ts`. A `::bookmark` card's favicon is fetched from that site during the build and stored in `apps/blog/public/favicons/`; an existing file is reused, and deleting it fetches again. A site with no icon shows its initial. An X post embedded with `::embed` is fetched the same way: its data goes to `apps/blog/embeds/x/`, its images to `apps/blog/public/embeds/x/`, and the page is built from those files. Each external link in the text has its page's title and description read the same way, into `apps/blog/embeds/links/`, for its hover card ([markdown](../frontend/markdown.md#link-previews)). A song set with `music:` is resolved while the content syncs (the `music` schema in `content.config.ts` calls `loadTrack` in `app/music`), before the build copies `public/`, into `apps/blog/embeds/music/` and its cover into `apps/blog/public/embeds/music/` ([markdown](../frontend/markdown.md#music)).
 
 ## Routing and locales
 
@@ -57,11 +57,11 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 
 | Layer | In this project |
 | --- | --- |
-| `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration |
+| `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration, the build-time song and lyrics lookup (`app/music`) |
 | `pages` | one component per screen: home, topic, post, archive, info, not-found |
 | `widgets` | site header and footer, post grid, topic bar, article parts, the selection toolbar (`article-highlights`), archive timeline, post neighbours |
-| `features` | theme toggle, language options, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, inline comments, link previews, glossary terms |
-| `entities` | `post`, `topic`, `info-page`, `highlight`, `glossary` — content queries and pure rules |
+| `features` | theme toggle, language options, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, inline comments, link previews, glossary terms, the music player |
+| `entities` | `post`, `topic`, `info-page`, `highlight`, `glossary`, `track` — content queries and pure rules |
 | `shared` | i18n, site config, DOM helpers, the hover card (`hoverCards`, `HoverCard`), icons, the signature |
 
 ### Documented exception
@@ -78,6 +78,15 @@ Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`,
 - **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
 - **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `@stv/design` (`foundation.css`, `navy-ink.css`) and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
 - **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.
+
+## Music player
+
+A post or page with `music:` shows a raised card under its header (`features/play-music`): the cover, the title linking to YouTube Music, the artist, a primary play button and a position slider. Once the song starts, its lyrics open below: the sung line in full text color, the others muted, the list gliding to keep the sung line a little above the middle, a translation under each line when the browser's first language is the translation's and not the lyrics'. A line seeks there. While the song plays, the cover gives way to the video, cut to the same square.
+
+- **Player.** youtube-nocookie.com's player in an iframe, loaded as the card comes within 400px of the window. The page loads no script from YouTube: `lib/youtube-embed.ts` speaks the messages the IFrame API exchanges with the embed (`listening`, `command`, `infoDelivery`, `onStateChange`, `onError`), and counts the position forward between the player's reports so the lyrics move smoothly.
+- **Dock.** Once the song has started, scrolling the card out of view raises a capsule at the bottom of the window: the cover, the line being sung (title and artist between lines), and play/pause. Tapping the line returns to the card. Below the contents breakpoint it rides above the contents dock when that is shown.
+- **Unplayable.** A video its owner does not allow in embeds (or removed) reports an error; the card then says it cannot be played here and links to YouTube Music in place of the controls.
+- **Navigation.** Leaving the page, including through the client router, stops the song.
 
 ## Highlights
 

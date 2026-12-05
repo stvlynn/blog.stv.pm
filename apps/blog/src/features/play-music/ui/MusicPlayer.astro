@@ -1,0 +1,523 @@
+---
+import { clock, hasTranslation, type Track } from '@entities/track';
+import { t, type Locale } from '@shared/i18n';
+import { BrandIcon, Icon } from '@shared/ui';
+
+interface Props {
+  locale: Locale;
+  track: Track;
+}
+
+const { locale, track } = Astro.props;
+const { lyrics } = track;
+// Rendered whenever they exist; the browser's language decides whether they show.
+const translated = lyrics ? hasTranslation(lyrics) : false;
+const lyricLang = lyrics && lyrics.lang !== 'und' ? lyrics.lang : undefined;
+const labels = { 'data-label-play': t(locale, 'music.play'), 'data-label-pause': t(locale, 'music.pause') };
+const external = { target: '_blank', rel: 'noopener' };
+---
+
+<div class="column">
+  <section
+    class="player material-panel"
+    data-material="raised"
+    data-music-player
+    data-video={track.id}
+    data-title={`${track.title} · ${track.artist}`}
+  data-lyrics-lang={lyrics?.lang}
+  data-translation-lang={translated ? lyrics?.translationLang : undefined}
+    aria-labelledby="music-title"
+  >
+    <div class="head">
+      <div class="art">
+        {track.artwork && <img src={track.artwork.src} width={track.artwork.width} height={track.artwork.height} alt="" decoding="async" />}
+        <div class="screen" data-screen></div>
+      </div>
+      <div class="info">
+        <a id="music-title" class="title" href={track.url} {...external}>
+          <span class="title-text">{track.title}</span>
+          <BrandIcon name="youtubeMusic" size={13} />
+        </a>
+        <p class="artist">{track.artist}</p>
+      </div>
+      <button type="button" class="play" data-music-play aria-label={labels['data-label-play']} {...labels}>
+        <Icon name="Play" size={18} strokeWidth={2} class="icon-play" />
+        <Icon name="Pause" size={18} strokeWidth={2} class="icon-pause" />
+      </button>
+      <a class="listen pressable" href={track.url} {...external}>
+        {t(locale, 'music.listen')}
+        <Icon name="ArrowUpRight" size={14} />
+      </a>
+    </div>
+
+    <div class="progress">
+      <span class="time tabular" data-elapsed>{clock(0)}</span>
+      <input class="slider" type="range" min="0" max={track.duration} step="0.1" value="0" aria-label={t(locale, 'music.seek')} data-seek />
+      <span class="time tabular">{clock(track.duration)}</span>
+    </div>
+    <p class="unavailable">{t(locale, 'music.unavailable')}</p>
+
+    {
+      lyrics && (
+        <div class="lyrics-fold">
+          <div class="fold-inner">
+            <div class="lyrics" role="region" aria-label={t(locale, 'music.lyrics')} data-lyrics-viewport>
+              <ol class="lines">
+                {lyrics.lines.map((line) => (
+                  <li>
+                    <button type="button" class:list={['line', { gap: !line.text }]} tabindex="-1" data-time={line.time}>
+                      {line.text ? (
+                        <>
+                          <span class="line-text" lang={lyricLang} data-line-text>
+                            {line.text}
+                          </span>
+                          {translated && line.translation && (
+                            <span class="line-translation" lang={lyrics.translationLang} data-line-translation>
+                              {line.translation}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span aria-hidden="true">···</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </section>
+</div>
+
+<div class="dock material-panel" data-material="raised" data-music-dock inert>
+  {track.artwork && <img class="dock-art" src={track.artwork.src} alt="" width="36" height="36" decoding="async" />}
+  <button type="button" class="dock-line" data-dock-return aria-label={t(locale, 'music.backToPlayer')}>
+    <span class="dock-now">
+      <span class="dock-primary">{track.title}</span>
+      <span class="dock-secondary">{track.artist}</span>
+    </span>
+    <span class="dock-lyric">
+      <span class="dock-primary" lang={lyricLang} data-dock-text></span>
+      {translated && <span class="dock-secondary" lang={lyrics?.translationLang} data-dock-translation />}
+    </span>
+  </button>
+  <button type="button" class="play dock-play" data-music-play aria-label={labels['data-label-play']} {...labels}>
+    <Icon name="Play" size={15} strokeWidth={2} class="icon-play" />
+    <Icon name="Pause" size={15} strokeWidth={2} class="icon-pause" />
+  </button>
+</div>
+
+<script>
+  import { onPageLoad } from '@shared/lib';
+  import { initMusicPlayer } from '../lib/music-player';
+
+  onPageLoad(initMusicPlayer);
+</script>
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  /* The card sits in the text column, between the article's header and its body. */
+  .column {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: clamp(32px, 5vw, 48px) auto 0;
+    padding-inline: var(--gutter);
+  }
+  .player {
+    --art: 72px;
+    padding: var(--panel-inset);
+    @apply rounded-continuous-panel;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: var(--art) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding-inline-end: 6px;
+  }
+
+  /* The cover, and over it the playing video, cut to the same square. */
+  .art {
+    position: relative;
+    width: var(--art);
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--muted);
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+    @apply rounded-continuous-panel-inner;
+  }
+  .art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms var(--ease-out);
+  }
+  .screen :global(iframe) {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: calc(100% * 16 / 9);
+    translate: -50% 0;
+    border: 0;
+  }
+  .player[data-started][data-playing] .screen {
+    opacity: 1;
+  }
+
+  .info {
+    min-width: 0;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--foreground);
+    transition: color var(--duration-toggle) var(--ease-out);
+  }
+  .title :global(svg) {
+    flex: none;
+    color: var(--faint);
+    transition: color var(--duration-toggle) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .title:hover,
+    .title:hover :global(svg) {
+      color: var(--primary);
+    }
+  }
+  .title-text,
+  .artist {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .artist {
+    margin-top: 2px;
+    font-size: 13.5px;
+    color: var(--muted-foreground);
+  }
+
+  .play {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    color: var(--primary-foreground);
+    cursor: pointer;
+    @apply material-face-primary pressable;
+  }
+  .play :global(svg) {
+    grid-area: 1 / 1;
+    fill: currentColor;
+    transition:
+      opacity var(--duration-toggle) var(--ease-out),
+      scale var(--duration-toggle) var(--ease-spring);
+  }
+  /* Play sits a touch right of center, where the eye expects the triangle's mass. */
+  .play :global(.icon-play) {
+    translate: 1px 0;
+  }
+  .play :global(.icon-pause),
+  [data-playing] .play :global(.icon-play) {
+    opacity: 0;
+    scale: 0.6;
+  }
+  [data-playing] .play :global(.icon-pause) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .listen {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 9999px;
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--foreground);
+    @apply material-face;
+  }
+
+  .progress {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr) 4ch;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 10px 6px;
+  }
+  .time {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .time:last-child {
+    text-align: end;
+  }
+
+  /* A thin track that fills as the song plays; its knob grows under the pointer. */
+  .slider {
+    --value: 0;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--foreground) calc(var(--value) * 100%), var(--border) 0);
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--foreground) calc(var(--value) * 100%), var(--border) 0);
+  }
+  .slider::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--foreground);
+    appearance: none;
+    scale: 0.6;
+    transition: scale var(--duration-press) var(--ease-out);
+  }
+  .slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--foreground);
+    scale: 0.6;
+    transition: scale var(--duration-press) var(--ease-out);
+  }
+  .slider:hover::-webkit-slider-thumb,
+  .slider:active::-webkit-slider-thumb,
+  .slider:focus-visible::-webkit-slider-thumb {
+    scale: 1;
+  }
+  .slider:hover::-moz-range-thumb,
+  .slider:active::-moz-range-thumb,
+  .slider:focus-visible::-moz-range-thumb {
+    scale: 1;
+  }
+  .slider:focus-visible {
+    outline: none;
+  }
+  .slider:focus-visible::-webkit-slider-runnable-track {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+
+  .unavailable {
+    display: none;
+    padding: 10px 10px 4px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .player[data-error] .play,
+  .player[data-error] .progress,
+  .player[data-error] .lyrics-fold {
+    display: none;
+  }
+  .player[data-error] .listen {
+    display: inline-flex;
+  }
+  .player[data-error] .unavailable {
+    display: block;
+  }
+
+  /* The lyrics open once the song starts, and stay open. */
+  .lyrics-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 520ms var(--ease-out);
+  }
+  .player[data-started] .lyrics-fold {
+    grid-template-rows: 1fr;
+  }
+  .fold-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .lyrics {
+    --offset: 0px;
+    position: relative;
+    height: 232px;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 22%, #000 72%, transparent);
+  }
+  .lines {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    translate: 0 var(--offset);
+    transition: translate 640ms var(--ease-out);
+  }
+  .line {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--radius-popup-inner);
+    text-align: start;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--muted-foreground);
+    opacity: 0.5;
+    cursor: pointer;
+    transition:
+      color 320ms var(--ease-out),
+      opacity 320ms var(--ease-out);
+  }
+  .line[aria-current='true'] {
+    color: var(--foreground);
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .line:hover {
+      opacity: 0.85;
+    }
+  }
+  .line.gap {
+    letter-spacing: 0.2em;
+  }
+  .line-text {
+    display: block;
+  }
+  .line-translation,
+  .dock-secondary[data-dock-translation] {
+    display: none;
+  }
+  :global([data-show-translation]) .line-translation {
+    display: block;
+  }
+  :global([data-show-translation]) .dock-secondary[data-dock-translation]:not(:empty) {
+    display: block;
+  }
+  .line-translation {
+    margin-top: 2px;
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* While the card is out of view, a capsule carries the line being sung. */
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(420px, calc(100vw - 2 * var(--gutter)));
+    padding: 6px;
+    border-radius: 9999px;
+    translate: -50% calc(100% + 32px);
+    visibility: hidden;
+    transition:
+      translate 500ms var(--ease-spring),
+      bottom 500ms var(--ease-spring),
+      visibility 500ms;
+  }
+  .dock[data-shown] {
+    translate: -50% 0;
+    visibility: visible;
+  }
+  /* On screens where the contents float at the bottom too, it rides above them. */
+  @media (width < theme(--breakpoint-toc)) {
+    :global(:root:has([data-toc][data-shown])) .dock {
+      bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+    }
+  }
+  .dock-art {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    object-fit: cover;
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  .dock-line {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    cursor: pointer;
+  }
+  .dock-now,
+  .dock-lyric {
+    display: grid;
+  }
+  .dock-lyric,
+  .dock[data-line] .dock-now {
+    display: none;
+  }
+  .dock[data-line] .dock-lyric {
+    display: grid;
+  }
+  .dock-primary,
+  .dock-secondary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dock-primary {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .dock-secondary {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--muted-foreground);
+  }
+  .dock-secondary:empty {
+    display: none;
+  }
+  .dock-play {
+    flex: none;
+    width: 36px;
+    height: 36px;
+  }
+
+  @media (max-width: 720px) {
+    .player {
+      --art: 60px;
+    }
+    .line {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lines,
+    .lyrics-fold,
+    .dock {
+      transition: none;
+    }
+  }
+</style>

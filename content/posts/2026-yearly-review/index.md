@@ -12,6 +12,7 @@ icon: 🌊
 cover: ./cover.png
 lang: zh
 aiAssisted: true
+music: https://music.youtube.com/watch?v=t7MBzMP4OzY
 detailsAltered: true
 ---
 

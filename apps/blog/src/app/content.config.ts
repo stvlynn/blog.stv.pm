@@ -2,9 +2,23 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { topicSlugs } from '@entities/topic';
+import { youtubeVideoId } from '@entities/track';
+import { loadTrack } from './music';
 import { locales } from '@shared/i18n';
 
 const localized = z.object(Object.fromEntries(locales.map((locale) => [locale, z.string()])) as Record<(typeof locales)[number], z.ZodString>);
+
+/**
+ * A song to play beside the text: a YouTube Music (or YouTube) watch link,
+ * resolved here, while the content syncs, into the song and its lyrics. The
+ * build copies `public/` before it renders pages, so the cover the lookup
+ * stores there must exist by then.
+ */
+const music = z
+  .url()
+  .refine((link) => youtubeVideoId(link) !== null, { message: 'music: expected a YouTube Music link, https://music.youtube.com/watch?v=<id>' })
+  .transform((link) => loadTrack(link))
+  .optional();
 
 const posts = defineCollection({
   loader: glob({
@@ -29,6 +43,7 @@ const posts = defineCollection({
       aiAssisted: z.boolean().default(false),
       /** Names, identifying details or circumstances were changed; the closing note says so. */
       detailsAltered: z.boolean().default(false),
+      music,
     }),
 });
 
@@ -40,6 +55,7 @@ const pages = defineCollection({
     order: z.number(),
     lang: z.enum(locales),
     notion: z.string().optional(),
+    music,
   }),
 });
 

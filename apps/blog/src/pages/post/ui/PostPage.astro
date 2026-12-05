@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { getTerms } from '@entities/glossary';
 import { neighbours, readingMinutes, type Post } from '@entities/post';
 import type { Locale } from '@shared/i18n';
+import { MusicPlayer } from '@features/play-music';
 import { ArticleBody, ArticleHeader, ArticleNotice, ArticleToc } from '@widgets/article';
 import { PostNeighbours } from '@widgets/post-neighbours';
 import { ArticleHighlights } from '@widgets/article-highlights';
@@ -34,6 +35,7 @@ const { newer, older } = neighbours(posts, post.id);
       bodyLocale: post.data.lang,
     }}
   />
+  {post.data.music && <MusicPlayer locale={locale} track={post.data.music} />}
   <div class="layout">
     <ArticleBody locale={locale} bodyLocale={post.data.lang} terms={terms}>
       <Content />

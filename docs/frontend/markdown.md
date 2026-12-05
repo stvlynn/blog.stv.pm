@@ -15,12 +15,28 @@ icon: 🛶                                     # optional
 lang: zh                                     # language of the body
 detailsAltered: true                         # optional, default false: names or details changed
 aiAssisted: true                             # optional, default false: body polished with AI
+music: https://music.youtube.com/watch?v=<id> # optional: a song to play beside the text
 ---
 ```
+
+Pages (`content/pages/*.md`) take `music:` too.
 
 Every post ends with the license notice. `detailsAltered: true` adds a line saying names, organizations or details were anonymized or changed; `aiAssisted: true` adds one saying the text was polished with AI.
 
 The cover file must be named `cover` (`cover.jpg`, `cover.png`, …): the Open Graph card reads it from that path, because Astro does not expose an imported image's source file. A post whose cover has another name fails the build.
+
+## Music
+
+`music:` sets a song on a post or page: a YouTube Music watch link (`music.youtube.com/watch?v=…`; `youtube.com/watch?v=…` and `youtu.be/…` work too). Any other link fails the build. The page shows a player between its header and its body, with the song's lyrics in time with it and, where a source has them, translations.
+
+The build resolves the song once (`apps/blog/src/app/music/`) and keeps it, as it keeps X posts:
+
+- **Song.** Title, artist, length and cover come from YouTube Music's web client. The song is stored in `apps/blog/embeds/music/<id>.json`, its cover, cut square, in `apps/blog/public/embeds/music/<id>.webp`; commit both. Delete the JSON to resolve the song again. A song YouTube Music does not know, with nothing stored, fails the build.
+- **Song names.** YouTube Music is read in English and Japanese, so a song is known by both names (Hitchcock / ヒッチコック, Yorushika / ヨルシカ).
+- **Lyrics.** Line-synced lyrics from LRCLib and NetEase Cloud Music. A candidate must carry one of the song's titles and one of its artists (for NetEase, also the artist its artist search returns first, which maps Kenshi Yonezu to 米津玄師), so covers are never taken for it. Its timing is used only within 3 seconds of the song's length. NetEase's lyrics win when they fit and carry Chinese translations; otherwise LRCLib's, with NetEase's translations matched to them by their words (a music video runs longer than the album take NetEase times). Leading credits (`作词 : …`) are dropped. Timing is the source's own. A song with no synced lyrics plays without them, and the build prints a warning.
+- **Corrections.** The JSON is the source of truth once written: fix a line, its time or its translation there. `lyrics.lang` (judged from the script) sets each line's `lang`; `translationLang` says what the translations are in.
+
+Translations are in the page but shown only when the browser's first language (`navigator.languages`) is theirs (Chinese) and differs from the lyrics', whichever edition is open.
 
 ## Headings
 

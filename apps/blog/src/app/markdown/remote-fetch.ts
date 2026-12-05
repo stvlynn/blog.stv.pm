@@ -26,13 +26,20 @@ export interface Fetched {
   url: string;
 }
 
+/** What a request adds to a plain GET: a JSON body to POST, extra headers. */
+export interface RequestExtras {
+  json?: unknown;
+  headers?: Record<string, string>;
+}
+
 /** The body of a successful response, cut off at `limit` bytes; null for anything else. */
-export async function fetchBytes(url: string, accept: string, limit: number): Promise<Fetched | null> {
+export async function fetchBytes(url: string, accept: string, limit: number, extras: RequestExtras = {}): Promise<Fetched | null> {
   try {
     const response = await fetch(url, {
       redirect: 'follow',
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { 'user-agent': USER_AGENT, accept },
+      headers: { 'user-agent': USER_AGENT, accept, ...(extras.json === undefined ? {} : { 'content-type': 'application/json' }), ...extras.headers },
+      ...(extras.json === undefined ? {} : { method: 'POST', body: JSON.stringify(extras.json) }),
     });
     if (!response.ok) return null;
     const bytes = await readCapped(response, limit);

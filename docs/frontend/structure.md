@@ -12,12 +12,13 @@ apps/blog/src/
     pages/                route files (see docs/project/blog.md)
     layouts/{SiteShell,Document}.astro
     markdown/             remark/rehype plugins for the markdown dialect
+    music/                build-time lookup of a `music:` song and its lyrics (called from the content schema)
     integrations/         post-assets: serves and copies embedded HTML and video
     styles/               global.css (imports @stv/design), tokens.css, tokens.ts, prose.css, figures.css, transitions.css
   pages/<screen>/         FSD pages
   widgets/<block>/
   features/<scenario>/
-  entities/{post,topic,info-page}/
+  entities/{post,topic,info-page,glossary,highlight,track}/
   shared/{config,i18n,lib,ui}/
 ```
 

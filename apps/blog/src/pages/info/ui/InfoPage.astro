@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { getTerms } from '@entities/glossary';
 import type { InfoPage } from '@entities/info-page';
 import type { Locale } from '@shared/i18n';
+import { MusicPlayer } from '@features/play-music';
 import { ArticleBody, ArticleHeader } from '@widgets/article';
 
 interface Props {
@@ -17,6 +18,7 @@ const terms = await getTerms(remarkPluginFrontmatter.terms);
 
 <article>
   <ArticleHeader locale={locale} title={page.data.title[locale]} summary={page.data.summary[locale]} />
+  {page.data.music && <MusicPlayer locale={locale} track={page.data.music} />}
   <div class="layout">
     <ArticleBody locale={locale} bodyLocale={page.data.lang} terms={terms}>
       <Content />
