@@ -23,6 +23,7 @@ export const zh = {
   'post.readingTime': '{n} 分钟',
   'post.back': '返回',
   'post.toc': '目录',
+  'post.top': '回到顶部',
   'post.previous': '上一篇',
   'post.next': '下一篇',
   'post.bodyLanguage': '中文正文',

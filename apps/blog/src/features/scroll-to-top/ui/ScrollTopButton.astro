@@ -1,0 +1,62 @@
+---
+import { Icon } from '@shared/ui';
+import { t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+  /** `row` sets the label beside the arrow; `icon` is the arrow alone, named for assistive tech. */
+  variant: 'row' | 'icon';
+  class?: string;
+}
+
+const { locale, variant, class: className } = Astro.props;
+const label = t(locale, 'post.top');
+---
+
+<button
+  type="button"
+  class:list={['scroll-top', 'pressable', variant, className]}
+  aria-label={variant === 'icon' ? label : undefined}
+  data-scroll-top
+>
+  <Icon name="ArrowUp" size={variant === 'icon' ? 17 : 14} class="arrow" />
+  {variant === 'row' && label}
+</button>
+
+<script>
+  import { initScrollToTop } from '../lib/scroll-to-top';
+
+  initScrollToTop();
+</script>
+
+<style>
+  .scroll-top {
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .row {
+    gap: 6px;
+    padding: 5px 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .icon {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+  }
+  .scroll-top :global(.arrow) {
+    transition: translate var(--duration-toggle) var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .scroll-top:hover {
+      color: var(--foreground);
+    }
+    .scroll-top:hover :global(.arrow) {
+      translate: 0 -2px;
+    }
+  }
+</style>

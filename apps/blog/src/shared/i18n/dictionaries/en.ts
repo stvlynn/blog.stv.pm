@@ -25,6 +25,7 @@ export const en: Record<MessageKey, string> = {
   'post.readingTime': '{n} min read',
   'post.back': 'Back',
   'post.toc': 'Contents',
+  'post.top': 'Back to top',
   'post.previous': 'Previous',
   'post.next': 'Next',
   'post.bodyLanguage': 'Written in Chinese',

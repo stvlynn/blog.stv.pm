@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import { t, type Locale } from '@shared/i18n';
+import { ScrollTopButton } from '@features/scroll-to-top';
 
 interface Props {
   locale: Locale;
@@ -10,29 +11,43 @@ interface Props {
 const { locale, headings } = Astro.props;
 const entries = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const MIN_ENTRIES = 3;
+const hasContents = entries.length >= MIN_ENTRIES;
 ---
 
-{
-  entries.length >= MIN_ENTRIES && (
-    <nav class="toc" aria-label={t(locale, 'post.toc')} data-toc>
-      <button type="button" class="pill material-panel" data-material="raised" popovertarget="toc-list" aria-label={t(locale, 'post.toc')}>
-        <svg class="dial" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="8" class="dial-track" />
-          <circle cx="10" cy="10" r="8" class="dial-value" pathLength="1" />
-        </svg>
-        <span class="pill-label" data-toc-current>{entries[0].text}</span>
-      </button>
-      <ol class="list" id="toc-list" popover data-material="raised">
-        <span class="indicator" aria-hidden="true" data-toc-indicator />
-        {entries.map(({ depth, slug, text }) => (
-          <li class:list={[`depth-${depth}`]}>
-            <a href={`#${slug}`} data-toc-link={slug}>{text}</a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
+<div class="toc" data-toc>
+  {
+    hasContents && (
+      <nav aria-label={t(locale, 'post.toc')}>
+        <ol class="list" id="toc-list" popover data-material="raised">
+          <span class="indicator" aria-hidden="true" data-toc-indicator />
+          {entries.map(({ depth, slug, text }) => (
+            <li class:list={[`depth-${depth}`]}>
+              <a href={`#${slug}`} data-toc-link={slug}>{text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <ScrollTopButton locale={locale} variant="row" class="top-row" />
+  <div class="dock material-panel" data-material="raised">
+    {
+      hasContents && (
+        <>
+          <button type="button" class="pill" popovertarget="toc-list" aria-label={t(locale, 'post.toc')}>
+            <svg class="dial" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" class="dial-track" />
+              <circle cx="10" cy="10" r="8" class="dial-value" pathLength="1" />
+            </svg>
+            <span class="pill-label" data-toc-current>{entries[0].text}</span>
+          </button>
+          <span class="divider" aria-hidden="true" />
+        </>
+      )
+    }
+    <ScrollTopButton locale={locale} variant="icon" class="dock-top" />
+  </div>
+</div>
 
 <style>
   @reference "../../../app/styles/global.css";
@@ -115,30 +130,79 @@ const MIN_ENTRIES = 3;
       overflow-y: auto;
       scrollbar-width: none;
     }
-    .pill {
+    .dock {
       display: none;
+    }
+    /* Back to top joins the contents once the reader is into the article. */
+    .toc :global(.top-row) {
+      margin-top: 10px;
+      padding-inline-start: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--duration-toggle) var(--ease-out),
+        visibility var(--duration-toggle),
+        color var(--duration-toggle) var(--ease-out),
+        scale var(--duration-press) var(--ease-out);
+    }
+    .toc[data-shown] :global(.top-row) {
+      opacity: 1;
+      visibility: visible;
     }
     .list:not(:popover-open) {
       display: block;
     }
   }
 
-  /* Narrower: a floating pill with the current section opens the list. */
+  /*
+   * Narrower: a floating dock. The current section opens the list; beside it,
+   * past a hairline, the arrow returns to the top. A post too short for
+   * contents keeps only the arrow.
+   */
   @media (width < theme(--breakpoint-toc)) {
-    .pill {
+    .toc :global(.top-row) {
+      display: none;
+    }
+    .dock {
       position: fixed;
       left: 50%;
       bottom: max(16px, env(safe-area-inset-bottom));
       z-index: 40;
+      display: flex;
+      align-items: center;
+      max-width: min(420px, calc(100vw - 2 * var(--gutter)));
+      height: 44px;
+      border-radius: 9999px;
+      translate: -50% 140%;
+      visibility: hidden;
+      transition:
+        translate 500ms var(--ease-spring),
+        visibility 500ms;
+    }
+    .toc[data-shown] .dock {
+      translate: -50% 0;
+      visibility: visible;
+    }
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      max-width: min(420px, calc(100vw - 2 * var(--gutter)));
-      height: 44px;
-      padding: 0 18px 0 14px;
-      border-radius: 9999px;
-      translate: -50% calc((1 - var(--shown, 0)) * 140%);
-      transition: translate 500ms var(--ease-spring);
+      min-width: 0;
+      height: 100%;
+      padding: 0 14px 0 14px;
+      border-radius: 9999px 0 0 9999px;
+      cursor: pointer;
+    }
+    .divider {
+      flex: none;
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+    .dock :global(.dock-top) {
+      flex: none;
+      width: 42px;
+      height: 42px;
     }
     .pill-label {
       overflow: hidden;
@@ -190,9 +254,10 @@ const MIN_ENTRIES = 3;
     if (!toc || !article) return;
     const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
     const headings = links.map((link) => document.getElementById(link.dataset.tocLink!)).filter((el): el is HTMLElement => !!el);
-    const indicator = toc.querySelector<HTMLElement>('[data-toc-indicator]')!;
-    const current = toc.querySelector<HTMLElement>('[data-toc-current]')!;
-    const list = toc.querySelector<HTMLElement>('#toc-list')!;
+    // A post too short for contents has only the way back to the top.
+    const indicator = toc.querySelector<HTMLElement>('[data-toc-indicator]');
+    const current = toc.querySelector<HTMLElement>('[data-toc-current]');
+    const list = toc.querySelector<HTMLElement>('#toc-list');
     let active = -1;
 
     const setActive = (index: number) => {
@@ -200,7 +265,7 @@ const MIN_ENTRIES = 3;
       active = index;
       links.forEach((link, i) => link.setAttribute('aria-current', String(i === index)));
       const link = links[index];
-      if (!link) return;
+      if (!link || !indicator || !current) return;
       const item = link.parentElement!;
       indicator.style.setProperty('--y', `${item.offsetTop}px`);
       indicator.style.setProperty('--h', `${item.offsetHeight}px`);
@@ -211,7 +276,7 @@ const MIN_ENTRIES = 3;
       const rect = article.getBoundingClientRect();
       const progress = Math.min(Math.max(-rect.top / (rect.height - innerHeight * 0.6), 0), 1);
       toc.style.setProperty('--progress', progress.toFixed(3));
-      toc.style.setProperty('--shown', rect.top < innerHeight * 0.3 && rect.bottom > innerHeight * 0.6 ? '1' : '0');
+      toc.toggleAttribute('data-shown', rect.top < innerHeight * 0.3 && rect.bottom > innerHeight * 0.6);
       const line = innerHeight * 0.28;
       let index = 0;
       headings.forEach((heading, i) => {
@@ -221,7 +286,7 @@ const MIN_ENTRIES = 3;
     };
 
     const onClick = (event: Event) => {
-      if ((event.target as HTMLElement).closest('[data-toc-link]') && list.matches(':popover-open')) list.hidePopover();
+      if ((event.target as HTMLElement).closest('[data-toc-link]') && list?.matches(':popover-open')) list.hidePopover();
     };
     const onToggle = () => {
       active = -1;
@@ -230,8 +295,8 @@ const MIN_ENTRIES = 3;
     update();
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
-    list.addEventListener('click', onClick);
-    list.addEventListener('toggle', onToggle);
+    list?.addEventListener('click', onClick);
+    list?.addEventListener('toggle', onToggle);
     return () => {
       removeEventListener('scroll', update);
       removeEventListener('resize', update);

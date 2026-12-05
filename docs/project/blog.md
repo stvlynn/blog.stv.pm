@@ -18,7 +18,7 @@ content/                       apps/blog/ (Astro, FSD)                    Cloudf
   pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
 ```
 
-Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, and the article enhancements (embed fitting, image zoom, code copy, Mermaid).
+Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, and the article enhancements (embed fitting, image zoom, code copy, Mermaid, marks drawn on as they are read).
 
 ## Content model
 
@@ -54,7 +54,7 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 | `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration |
 | `pages` | one component per screen: home, topic, post, archive, info, not-found |
 | `widgets` | site header and footer, post grid, topic bar, article parts, archive timeline, post neighbours |
-| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization |
+| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top |
 | `entities` | `post`, `topic`, `info-page` — content queries and pure rules |
 | `shared` | i18n, site config, DOM helpers, icons, the signature |
 
@@ -64,9 +64,10 @@ Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`,
 
 ## Cross-cutting concerns
 
-- **Design** — `app/styles/global.css` imports `@stv/design` (Navy Ink colors, Sunbeam's materials, the shared type and foundation; see [`frontend/design-system.md`](../frontend/design-system.md)), then the blog's own `tokens.css` (layout, figure kit), `prose.css`, `figures.css` and `transitions.css`.
+- **Design** — `app/styles/global.css` imports `@stv/design` (Navy Ink colors, Sunbeam's materials, the shared type and foundation; see [`frontend/design-system.md`](../frontend/design-system.md)), then the blog's own `tokens.css` (layout, figure kit), `prose.css`, `figures.css`, `reveal.css` and `transitions.css`.
 - **Theme** — Sunbeam's `.dark` class on `<html>`, set before paint by `features/switch-theme/ui/ThemeScript.astro` and reapplied on every client-side swap. Components never branch on the theme.
-- **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. Everything honours `prefers-reduced-motion`.
+- **Reading aids** — `widgets/article/ArticleToc` follows the reader through a post. On wide screens it sits beside the column: the contents (a post needs three or more second- and third-level headings for them), then "back to top" once the reader is into the article. Narrower, both live in one floating dock that rises while the article is being read: the current section with a progress dial opens the contents, and past a hairline an arrow returns to the top; a post without contents keeps the arrow alone. Back to top (`features/scroll-to-top`) glides unless reduced motion is preferred, and moves focus to the post's title.
+- **Motion** — Sunbeam easings and durations; view transitions name the header, page body, nav pill, switch thumbs, cards and covers. As the reader reaches them, a `<mark>` highlight sweeps across its words, a `<u>` underline is drawn beneath them, and a figure's solid wires are drawn one after another, each arrowhead landing as its wire arrives (`features/reveal-on-read`, `app/styles/reveal.css`). They wait only where the page runs scripts on a screen; in print, without scripts and with reduced motion they are simply there. Everything honours `prefers-reduced-motion`.
 - **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
 - **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `@stv/design` (`foundation.css`, `navy-ink.css`) and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
 - **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.
