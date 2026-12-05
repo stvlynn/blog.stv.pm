@@ -110,15 +110,26 @@
   color: var(--muted-foreground);
 }
 
+/*
+ * Underline and highlight are painted as backgrounds rather than text
+ * decoration, so reveal.css can draw them on along the line as it is read.
+ * An inline background runs through all of an element's lines in order.
+ */
 .prose u {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.24em;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  /* The foot of the line box: where text-underline-offset 0.24em put it. */
+  background-position: 0 100%;
+  background-size: 100% 1px;
 }
 
 .prose mark {
   color: inherit;
   padding-inline: 0.12em;
   background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
 .prose .muted {

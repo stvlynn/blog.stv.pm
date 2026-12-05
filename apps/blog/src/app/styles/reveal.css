@@ -1,0 +1,65 @@
+/*
+ * Marks drawn on as they are read (features/reveal-on-read).
+ *
+ * A highlight sweeps across its words, an underline is drawn beneath them,
+ * and a figure's solid wires are drawn from end to end, each arrowhead
+ * landing as its wire arrives. Dashed wires fade in after them.
+ *
+ * Nothing waits unless the page can run the script that reveals it: on a
+ * page without scripting, in print and with reduced motion, every mark is
+ * simply there. The script measures each solid wire in one unit
+ * (`pathLength="1"`) so it can be drawn whatever its length, and sets
+ * `data-read` on each element as it crosses the reading line, plus its
+ * `--reveal-duration` and `--reveal-delay`.
+ */
+
+@keyframes wire-draw {
+  from {
+    stroke-dashoffset: 1;
+    marker-start: none;
+    marker-end: none;
+  }
+  99% {
+    marker-start: none;
+    marker-end: none;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wire-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .prose :where(mark, u) {
+    transition: background-size var(--reveal-duration, 600ms) var(--ease-stroke) var(--reveal-delay, 0ms);
+  }
+
+  .prose mark:not([data-read]) {
+    background-size: 0% 100%;
+  }
+
+  .prose u:not([data-read]) {
+    background-size: 0% 1px;
+  }
+
+  .prose .fig:not([data-read]) .fig-wire {
+    visibility: hidden;
+  }
+
+  .prose .fig-wire[pathLength] {
+    stroke-dasharray: 1;
+  }
+
+  .prose .fig[data-read] .fig-wire[pathLength] {
+    animation: wire-draw var(--reveal-duration, 480ms) var(--ease-stroke) var(--reveal-delay, 0ms) both;
+  }
+
+  .prose .fig[data-read] .fig-wire.dashed {
+    animation: wire-fade var(--duration-toggle) var(--ease-out) var(--reveal-delay, 0ms) both;
+  }
+}

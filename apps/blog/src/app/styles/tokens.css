@@ -16,6 +16,9 @@
   --header-bar: 56px;
   --header-height: calc(var(--header-bar) + 2 * var(--header-offset));
 
+  /* A pen's stroke: quick to start, an even pace, a short settle at the end. */
+  --ease-stroke: cubic-bezier(0.4, 0.1, 0.2, 1);
+
   /* Blog figure kit tokens (Navy Ink cornflower accent). */
   --fig-ink: var(--ink-800);
   --fig-line: var(--ink-700);

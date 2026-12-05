@@ -54,13 +54,14 @@ const figureHeads = [
   import { fitEmbeds } from '@features/fit-embed';
   import { enableImageZoom } from '@features/zoom-image';
   import { renderMermaid } from '@features/render-mermaid';
+  import { revealOnRead } from '@features/reveal-on-read';
 
   onPageLoad(() => {
     const article = document.querySelector<HTMLElement>('[data-article]');
     if (!article) return;
     const { labelCopy, labelCopied, labelOpen, labelClose } = article.dataset;
     addCopyButtons(article, { copy: labelCopy!, copied: labelCopied! });
-    const cleanups = [fitEmbeds(article, labelOpen!), enableImageZoom(article, labelClose!), renderMermaid(article)];
+    const cleanups = [fitEmbeds(article, labelOpen!), enableImageZoom(article, labelClose!), renderMermaid(article), revealOnRead(article)];
     return () => cleanups.forEach((cleanup) => cleanup());
   });
 </script>
