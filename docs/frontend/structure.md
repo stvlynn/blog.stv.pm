@@ -38,7 +38,7 @@ The homepage package keeps its FSD layers in `frontend/src/`:
 | `entities` | `src/entities/` | `photo`, `post`, `moment`, `profile` |
 | `shared` | `src/shared/` | `assets`, `config`, `i18n`, `lib`, `ui/{motion,brand,section,avatar}` |
 
-The Astro homepage route resolves the locale, metadata, posts and avatar, hydrates the public `@stv/home` component and renders the blog's language and theme menu before it and the blog's footer after it. The blog's `tsconfig.json` maps `@/*` and `@backend/*` to this package. Widgets and features take the locale and get their strings from `getCopy(locale)`.
+The Astro homepage route resolves the locale, metadata, posts and avatar, hydrates the public `@stv/home` component (which loads the GitHub avatar itself) and renders the blog's language and theme menu before it and the blog's footer after it. The blog's `tsconfig.json` maps `@/*` and `@backend/*` to this package. Widgets and features take the locale and get their strings from `getCopy(locale)`.
 
 Path aliases: `@/app`, `@/pages/*`, `@/widgets/*`, `@/features/*`, `@/entities/*`, `@/shared/*`, and `@backend/*` for `backend/src/*`. ESLint (`apps/home/eslint.config.mjs`) rejects upward imports and imports of slice internals.
 

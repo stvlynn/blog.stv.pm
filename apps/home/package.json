@@ -44,7 +44,6 @@
     ".": "./frontend/src/app/index.tsx",
     "./styles.css": "./frontend/src/app/styles/globals.css",
     "./pale-blue-dot.jpg": "./frontend/src/shared/assets/pale-blue-dot.jpg",
-    "./photos.json": "./photos.json",
-    "./profile": "./backend/src/interfaces/build/profile.ts"
+    "./photos.json": "./photos.json"
   }
 }

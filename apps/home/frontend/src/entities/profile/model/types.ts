@@ -1,6 +1,5 @@
-/** The owner's avatar, as the build read it from GitHub. */
+/** A profile photo with sources for 1×, 2× and 3× screens. */
 export interface Avatar {
   src: string
-  /** 1×, 2× and 3× sources. */
   srcSet: string
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'motion/react'
-import type { Avatar } from '@/entities/profile'
+import { OWNER_AVATAR } from '@/entities/profile'
 import { MomentsAvatar } from '@/features/view-stories'
 import { getCopy, type Locale } from '@/shared/i18n'
 import { EASE_OUT } from '@/shared/lib'
@@ -12,7 +12,7 @@ import { TextReveal } from '@/shared/ui/motion'
  * display face the blog titles its pages with, and a one-line bio. The
  * avatar settles in first and the words follow.
  */
-export function Intro({ locale, avatar }: { locale: Locale; avatar: Avatar }) {
+export function Intro({ locale }: { locale: Locale }) {
   const copy = getCopy(locale)
   const reduce = useReducedMotion()
   return (
@@ -24,7 +24,7 @@ export function Intro({ locale, avatar }: { locale: Locale; avatar: Avatar }) {
         transition={{ duration: reduce ? 0.2 : 0.7, ease: EASE_OUT }}
         style={{ transformOrigin: 'left center' }}
       >
-        <MomentsAvatar avatar={avatar} name={copy.intro.name} locale={locale} />
+        <MomentsAvatar avatar={OWNER_AVATAR} name={copy.intro.name} locale={locale} />
       </motion.div>
       <TextReveal
         as="h1"

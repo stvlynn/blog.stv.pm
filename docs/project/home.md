@@ -1,6 +1,6 @@
 # Homepage
 
-`apps/blog/src/app/pages/[...homeLocale].astro` generates English at `/`, Japanese at `/ja/` and Chinese at `/zh/`. The Astro route resolves metadata, published articles and the owner's avatar, prerenders `@stv/home` as a React island and hydrates it. Japanese links to the English blog edition.
+`apps/blog/src/app/pages/[...homeLocale].astro` generates English at `/`, Japanese at `/ja/` and Chinese at `/zh/`. The Astro route resolves metadata and published articles, prerenders `@stv/home` as a React island and hydrates it. Japanese links to the English blog edition.
 
 `apps/home/frontend/src` holds the homepage's components and dictionaries. The page uses the blog's document shell, design package, theme script, header menu and footer: before the island the route renders the blog's language and theme menu (the homepage's three locales, and the Dark mode switch) as a plain icon button that fades in after the intro, and after it the blog's `SiteFooter` (signature, years, feed, source and social links), both in the homepage's column. Theme preference is the shared `theme` key, so a choice made on either surface holds on both. Hover, press and chrome come from `@stv/design` (`list-row`, `pressable`, `capsule`, `material-thumb`); the homepage has no cursor, hover effects or theme control of its own. It keeps its photo viewer and Motion entrances. The Feishu scheduler script loads after React hydration.
 
@@ -8,7 +8,7 @@ The gallery images and attribution are read from `apps/home/photos.json`. The sn
 
 ## Avatar
 
-The intro starts with the owner's GitHub avatar. The build reads it from GitHub's REST API (`GET /users/stvlynn`, `@stv/home/profile`) and passes 1×, 2× and 3× sources to the island, so the photo is in the prerendered page and a new avatar appears with the next deploy. A failed request fails the build.
+The intro starts with the owner's GitHub avatar, loaded from GitHub's avatar host by login (`avatars.githubusercontent.com/stvlynn?s=…`, 1×, 2× and 3× sources; `entities/profile`). It is in the prerendered page, a new avatar shows up without a deploy (GitHub caches it for five minutes), and the build makes no GitHub request: an unauthenticated REST call from Cloudflare's shared build machines hits GitHub's hourly limit and failed deploys.
 
 ## Notes and stories
 

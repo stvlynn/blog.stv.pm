@@ -1,6 +1,5 @@
 import type { Photo } from '@/entities/photo'
 import type { Post } from '@/entities/post'
-import type { Avatar } from '@/entities/profile'
 import type { Locale } from '@/shared/i18n'
 import { Reveal } from '@/shared/ui/motion'
 import { CoffeeChat } from '@/widgets/coffee-chat'
@@ -14,7 +13,6 @@ export interface HomePageProps {
   locale: Locale
   posts: Post[]
   photos: Photo[]
-  avatar: Avatar
 }
 
 /**
@@ -23,12 +21,12 @@ export interface HomePageProps {
  * header (language and theme menu) and the footer are the blog's, rendered
  * around the island by the Astro route.
  */
-export function HomePage({ locale, posts, photos, avatar }: HomePageProps) {
+export function HomePage({ locale, posts, photos }: HomePageProps) {
   return (
     <div className="flex flex-col">
       <main className="flex-1">
         <div className="mx-auto w-full max-w-2xl space-y-16 px-5 pt-4 sm:px-6 sm:pt-12">
-          <Intro locale={locale} avatar={avatar} />
+          <Intro locale={locale} />
           <Reveal delay={0.3}>
             <Work locale={locale} />
           </Reveal>

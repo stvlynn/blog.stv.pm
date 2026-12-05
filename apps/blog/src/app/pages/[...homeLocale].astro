@@ -8,9 +8,8 @@ import { SiteFooter } from '@widgets/site-footer';
 import { site } from '@shared/config';
 import { localizePath } from '@shared/i18n';
 import { MenuPopover } from '@shared/ui';
-import { AVATAR_SIZE, DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath } from '@stv/home';
+import { DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath, OWNER_AVATAR } from '@stv/home';
 import photos from '@stv/home/photos.json';
-import { readAvatar } from '@stv/home/profile';
 
 const POST_LIMIT = 5;
 
@@ -32,8 +31,6 @@ const posts = (await getPosts()).slice(0, POST_LIMIT).map(({ id, data }) => ({
   publishedAt: data.date.toISOString(),
 }));
 const ogImage = new URL('/opengraph-image.png', site.url);
-// The avatar is read from GitHub at build time; notes and stories load in the browser.
-const avatar = await readAvatar(site.handle, AVATAR_SIZE);
 const languages = LOCALES.map((option) => ({
   href: localePath(option),
   lang: LOCALE_META[option].htmlLang,
@@ -51,7 +48,7 @@ const languages = LOCALES.map((option) => ({
     <link rel="alternate" hreflang="x-default" href={site.url + '/'} />
     <link rel="alternate" type="application/rss+xml" title={copy.writing.title} href={localizePath(blogLocale, '/rss.xml')} />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href={avatar.src} imagesrcset={avatar.srcSet} />
+    <link rel="preload" as="image" href={OWNER_AVATAR.src} imagesrcset={OWNER_AVATAR.srcSet} />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={copy.meta.title} />
     <meta property="og:description" content={copy.meta.description} />
@@ -83,7 +80,7 @@ const languages = LOCALES.map((option) => ({
       </div>
     </div>
   </header>
-  <Home client:load locale={locale} posts={posts} photos={photos} avatar={avatar} />
+  <Home client:load locale={locale} posts={posts} photos={photos} />
   <!-- The blog's footer, set to the homepage's column (home-column in @stv/home's styles). -->
   <div class="home-column">
     <SiteFooter locale={blogLocale} since={await firstYear()} />
