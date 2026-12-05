@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { getTerms } from '@entities/glossary';
 import type { InfoPage } from '@entities/info-page';
 import type { Locale } from '@shared/i18n';
 import { ArticleBody, ArticleHeader } from '@widgets/article';
@@ -10,13 +11,14 @@ interface Props {
 }
 
 const { locale, page } = Astro.props;
-const { Content } = await render(page);
+const { Content, remarkPluginFrontmatter } = await render(page);
+const terms = await getTerms(remarkPluginFrontmatter.terms);
 ---
 
 <article>
   <ArticleHeader locale={locale} title={page.data.title[locale]} summary={page.data.summary[locale]} />
   <div class="layout">
-    <ArticleBody locale={locale} bodyLocale={page.data.lang}>
+    <ArticleBody locale={locale} bodyLocale={page.data.lang} terms={terms}>
       <Content />
     </ArticleBody>
   </div>

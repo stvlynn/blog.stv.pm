@@ -1,7 +1,8 @@
 /**
  * Marks links between blog pages so the site can localize them for the reader's
- * locale, opens off-site links in a new tab, and prepends a cached site
- * favicon to inline external links.
+ * locale, opens off-site links in a new tab, and gives inline external links
+ * the site's cached favicon and what the page says about itself, for the hover
+ * card (`data-preview-title`, `data-preview-text`).
  */
 import type { Element, ElementContent, Root } from 'hast';
 import { h } from 'hastscript';
@@ -9,6 +10,7 @@ import { toString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
 import { postsBasePath } from '../../shared/config/site';
 import { defaultLocale, localizePath } from '../../shared/i18n/locales';
+import { linkPreview } from './link-preview';
 import { siteFavicon } from './site-favicon';
 
 function hasClass(node: Element, name: string): boolean {
@@ -56,23 +58,34 @@ export function rehypeInternalLinks() {
     });
 
     await Promise.all(
-      external.map(async ({ node, href }) => {
-        const icon = await siteFavicon(href);
-        if (!icon) return;
-        node.properties.dataFavicon = '';
-        node.children.unshift(
-          h('img', {
-            className: ['link-favicon'],
-            src: icon,
-            width: 16,
-            height: 16,
-            alt: '',
-            loading: 'lazy',
-            decoding: 'async',
-            ariaHidden: 'true',
-          }),
-        );
-      }),
+      external.flatMap(({ node, href }) => [addFavicon(node, href), addPreview(node, href)]),
     );
   };
+}
+
+/** Sets the card's text on the link, unless the page offers nothing beyond the link's own words. */
+async function addPreview(node: Element, href: string) {
+  const preview = await linkPreview(href);
+  if (!preview?.title && !preview?.description) return;
+  if (!preview.description && preview.title === toString(node).trim()) return;
+  if (preview.title) node.properties.dataPreviewTitle = preview.title;
+  if (preview.description) node.properties.dataPreviewText = preview.description;
+}
+
+async function addFavicon(node: Element, href: string) {
+  const icon = await siteFavicon(href);
+  if (!icon) return;
+  node.properties.dataFavicon = '';
+  node.children.unshift(
+    h('img', {
+      className: ['link-favicon'],
+      src: icon,
+      width: 16,
+      height: 16,
+      alt: '',
+      loading: 'lazy',
+      decoding: 'async',
+      ariaHidden: 'true',
+    }),
+  );
 }

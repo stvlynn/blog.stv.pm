@@ -1,0 +1,5 @@
+{
+  "url": "https://christophermeiklejohn.com/ai/agents/distributed/zabriskie/2026/03/30/multi-agent-systems-have-a-distributed-systems-problem.html",
+  "title": "Multi-Agent Systems Have a Distributed Systems Problem",
+  "description": "I watched two Claude Code instances step on each other’s database migrations last month. One created migration 267. The other, running in a different worktree, also created migration 267. Different..."
+}

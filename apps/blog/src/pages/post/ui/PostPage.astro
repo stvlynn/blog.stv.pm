@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { getTerms } from '@entities/glossary';
 import { neighbours, readingMinutes, type Post } from '@entities/post';
 import type { Locale } from '@shared/i18n';
 import { ArticleBody, ArticleHeader, ArticleNotice, ArticleToc } from '@widgets/article';
@@ -14,7 +15,8 @@ interface Props {
 }
 
 const { locale, post, posts } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const terms = await getTerms(remarkPluginFrontmatter.terms);
 const { newer, older } = neighbours(posts, post.id);
 ---
 
@@ -33,7 +35,7 @@ const { newer, older } = neighbours(posts, post.id);
     }}
   />
   <div class="layout">
-    <ArticleBody locale={locale} bodyLocale={post.data.lang}>
+    <ArticleBody locale={locale} bodyLocale={post.data.lang} terms={terms}>
       <Content />
     </ArticleBody>
     <ArticleNotice locale={locale} detailsAltered={post.data.detailsAltered} aiAssisted={post.data.aiAssisted} />

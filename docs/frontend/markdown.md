@@ -95,11 +95,12 @@ A raw `<iframe>` in markdown is passed through unchanged.
 | Syntax | Renders |
 | --- | --- |
 | `::bookmark{href="https://…"}` | link card with the site's favicon; consecutive cards form a grid |
-
-The favicon is fetched from the linked site at build time and cached in `apps/blog/public/favicons/`. Delete a file there to fetch it again. A site that has no icon shows its initial instead.
 | `::video{src="./clip.mov"}` | native video |
 | `:::callout{icon="🔥"}` … `:::` | aside |
 | `::::columns` / `:::column{ratio="50"}` … `:::` / `::::` | side-by-side blocks |
+| `:term[RAG]{#rag}` | a glossary term: dotted underline, its definition in a card (see below) |
+
+The favicon is fetched from the linked site at build time and cached in `apps/blog/public/favicons/`. Delete a file there to fetch it again. A site that has no icon shows its initial instead.
 
 Text such as `host:8080` stays text: unknown directives are restored verbatim.
 
@@ -109,6 +110,27 @@ Text such as `host:8080` stays text: unknown directives are restored verbatim.
 - Static architecture, loop, pyramid, matrix, and pipeline diagrams are authored as `<figure class="fig" id="fig-...">` HTML blocks using the figure kit (`apps/blog/src/app/styles/figures.css` and `.agents/skills/blog-figures/SKILL.md`), with no blank lines inside `<figure>`.
 - ` ```mermaid ` blocks render in the browser, themed from the current tokens.
 - `$inline$` and `$$display$$` math renders with KaTeX.
+
+## Link previews
+
+An external link in the text shows a card when the reader rests the pointer on it or focuses it from the keyboard: the site's favicon and host, then the page's title and description. Touch screens leave the tap to the link.
+
+The card's text is what the page says about itself (`og:title` / `og:description`, else `twitter:*`, else `<title>` and the meta description), read once at build time and kept in `apps/blog/embeds/links/<key>.json`, one file per URL; commit them. Delete a file to read the page again. The build stores pages that answered with nothing too, and tries an unreachable page again on the next build. A link whose page offers no more than the link's own words gets no card. Bookmarks, embeds and links around images get none.
+
+## Glossary terms
+
+`:term[label]{#id}` marks a term explained by `content/glossary/<id>.yaml`. Without `{#id}` the label is the id, lowercased with spaces as hyphens (`:term[RAG]` → `rag`). An id with no file fails the build.
+
+```yaml
+# content/glossary/rag.yaml
+term: { zh: 检索增强生成, en: Retrieval-augmented generation }
+definition:
+  zh: 一两句话的解释。
+  en: A sentence or two.
+source: https://en.wikipedia.org/wiki/Retrieval-augmented_generation   # optional, "read more"
+```
+
+The term gets a dotted underline. Resting on it, focusing it or tapping it opens a card: the term in the reader's language in the display face, its name in the other language unless the title already shows it, the definition, and the source's host. Definitions are plain text, written in both languages; the card follows the reader's language, not the body's. Screen readers hear the definition as the term's description (`aria-describedby`).
 
 ## Links between posts
 

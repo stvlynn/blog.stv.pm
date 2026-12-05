@@ -84,6 +84,26 @@
   }
 }
 
+/* A term the glossary explains: a dotted underline, and its card on hover, focus or tap. */
+.prose .term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.26em;
+  text-decoration-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  cursor: help;
+  border-radius: 2px;
+  transition:
+    background-color var(--duration-toggle) var(--ease-out),
+    text-decoration-color var(--duration-toggle) var(--ease-out);
+}
+.prose .term[data-card-open],
+.prose .term:focus-visible {
+  background-color: var(--accent);
+  text-decoration-color: var(--primary);
+  outline: none;
+}
+
 /* Inline site favicon prepended to external markdown links. */
 .prose img.link-favicon {
   display: inline-block;

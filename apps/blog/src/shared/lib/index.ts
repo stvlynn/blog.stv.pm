@@ -1,3 +1,4 @@
 export { onPageLoad, prefersReducedMotion, withViewTransition } from './dom';
 export { isCoarsePointer, placeNear, type Side } from './float';
+export { hoverCards, type HoverCardSource } from './hover-card';
 export { advance, breakUnits, charsForLines, fitText, lineCount, type TextFit } from './text-fit';

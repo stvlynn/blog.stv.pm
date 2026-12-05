@@ -43,4 +43,15 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+/** Terms a post can explain with `:term[…]{#id}`, one file per term: `content/glossary/<id>.yaml`. */
+const glossary = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: '../../content/glossary' }),
+  schema: z.object({
+    term: localized,
+    definition: localized,
+    /** Where to read more about it. */
+    source: z.url().optional(),
+  }),
+});
+
+export const collections = { posts, pages, glossary };

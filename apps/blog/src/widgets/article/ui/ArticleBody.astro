@@ -1,13 +1,19 @@
 ---
+import type { GlossaryTerm } from '@entities/glossary';
+import { TermDefinitions } from '@features/explain-term';
+import { LinkPreview } from '@features/preview-link';
 import { t, type Locale } from '@shared/i18n';
+import { HoverCard } from '@shared/ui';
 
 interface Props {
   locale: Locale;
   /** Language the body is written in, which may differ from the UI's. */
   bodyLocale: Locale;
+  /** The glossary terms the body uses (`terms` in the rendered entry's frontmatter). */
+  terms: GlossaryTerm[];
 }
 
-const { locale, bodyLocale } = Astro.props;
+const { locale, bodyLocale, terms } = Astro.props;
 
 const figureHeads = [
   { id: 'fig-arrow', fill: 'var(--fig-line)' },
@@ -47,9 +53,14 @@ const figureHeads = [
 >
   <slot />
 </div>
+<TermDefinitions locale={locale} terms={terms} />
+<LinkPreview />
+<HoverCard />
 
 <script>
-  import { onPageLoad } from '@shared/lib';
+  import { hoverCards, onPageLoad, type HoverCardSource } from '@shared/lib';
+  import { explainTerm } from '@features/explain-term';
+  import { linkPreview } from '@features/preview-link';
   import { addCopyButtons } from '@features/copy-code';
   import { fitEmbeds } from '@features/fit-embed';
   import { enableImageZoom } from '@features/zoom-image';
@@ -64,7 +75,16 @@ const figureHeads = [
     addCopyButtons(article, { copy: labelCopy!, copied: labelCopied! });
     // Before the reveal is set up, so the shared passage's highlight is drawn on with the others.
     markSharedPassage(article);
-    const cleanups = [fitEmbeds(article, labelOpen!), enableImageZoom(article, labelClose!), renderMermaid(article), revealOnRead(article)];
+    const definitions = document.querySelector<HTMLElement>('[data-term-definitions]');
+    const sources: HoverCardSource[] = [linkPreview(document.querySelector<HTMLTemplateElement>('[data-link-preview]')!)];
+    if (definitions) sources.push(explainTerm(definitions));
+    const cleanups = [
+      fitEmbeds(article, labelOpen!),
+      enableImageZoom(article, labelClose!),
+      renderMermaid(article),
+      revealOnRead(article),
+      hoverCards(article, document.querySelector<HTMLElement>('[data-hover-card]')!, sources),
+    ];
     return () => cleanups.forEach((cleanup) => cleanup());
   });
 </script>

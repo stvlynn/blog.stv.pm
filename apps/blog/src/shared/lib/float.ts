@@ -10,7 +10,8 @@ export type Side = 'above' | 'below';
  * Returns the side it went to.
  */
 export function placeNear(floating: HTMLElement, target: DOMRect, prefer: Side, gap = 10): Side {
-  const { width, height } = floating.getBoundingClientRect();
+  // Layout size: an opening animation may still be scaling the element.
+  const { offsetWidth: width, offsetHeight: height } = floating;
   const fitsAbove = target.top - gap - height >= EDGE;
   const fitsBelow = target.bottom + gap + height <= innerHeight - EDGE;
   const side: Side = prefer === 'above' ? (fitsAbove || !fitsBelow ? 'above' : 'below') : fitsBelow || !fitsAbove ? 'below' : 'above';

@@ -1,0 +1,5 @@
+{
+  "url": "https://arion.astrafoundry.si/zh/blog/arion-0-1-4/#%E8%AE%A9-agent-%E5%B8%AE%E4%BD%A0%E5%8F%8D%E9%A6%88%E9%97%AE%E9%A2%98014",
+  "title": "Arion 0.1.2 到 0.1.4：更新了什么",
+  "description": "第一个正式版发布后的一周里，我们发了三个更新。识别不再把词库念进安静的录音，云端润色可以接入任何兼容 OpenAI 或 Anthropic 的服务，遇到问题时还可以交给编程 Agent 帮你反馈。"
+}

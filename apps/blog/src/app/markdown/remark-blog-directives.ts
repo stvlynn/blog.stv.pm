@@ -10,6 +10,7 @@
  *   ::video{src="./clip.mov"}                              a native video
  *   :::callout{icon="🔥"} … :::                            an aside
  *   ::::columns / :::column{ratio="50"} … ::: / ::::       side-by-side blocks
+ *   :term[RAG]{#rag}                                        a term the glossary explains
  *
  * Any other `:name` sequence is ordinary prose (`localhost:8080`, `a:b`), so
  * unknown directives are turned back into the exact source text they came from.
@@ -19,6 +20,9 @@ import type { Root, Parent, RootContent, PhrasingContent } from 'mdast';
 import type { ContainerDirective, LeafDirective, TextDirective } from 'mdast-util-directive';
 import type { Element, Properties } from 'hast';
 import type { VFile } from 'vfile';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { h } from 'hastscript';
 import { SKIP, visit } from 'unist-util-visit';
 import { resolvePostAsset } from './post-asset-url';
@@ -27,6 +31,8 @@ import { siteFavicon } from './site-favicon';
 import { loadXPost, xPostElement } from './x-post';
 
 type Directive = ContainerDirective | LeafDirective | TextDirective;
+
+const GLOSSARY = join(dirname(fileURLToPath(import.meta.url)), '../../../../../content/glossary');
 
 const arrowIcon = h('svg', { viewBox: '0 0 24 24', ariaHidden: 'true', className: ['bookmark-arrow'] }, [
   h('path', { d: 'M7 17 17 7M8 7h9v9' }),
@@ -149,6 +155,21 @@ function transformColumns(node: ContainerDirective, file: VFile) {
   for (const column of columns) column.data = { hName: 'div', hProperties: { className: ['column'] } };
 }
 
+/**
+ * A term the glossary explains: `:term[RAG]{#rag}` explains "RAG" with
+ * `content/glossary/rag.yaml`. Without an id, the label is the id
+ * (`:term[RAG]` → `rag`). The page reads the ids used from `terms` in the
+ * frontmatter and renders their definitions.
+ */
+function transformTerm(node: TextDirective, file: VFile, terms: Set<string>) {
+  const label = node.children.map((child) => ('value' in child ? child.value : '')).join('');
+  const id = node.attributes?.id ?? label.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!/^[a-z0-9-]+$/.test(id)) file.fail(`term "${label}" needs an id: :term[${label}]{#id}`, node);
+  if (!existsSync(join(GLOSSARY, `${id}.yaml`))) file.fail(`term "${id}" is not in content/glossary`, node);
+  terms.add(id);
+  asHast(node, 'span', { className: ['term'], dataGlossary: id, role: 'term', tabIndex: 0, ariaDescribedBy: [`term-${id}`] });
+}
+
 function restoreSource(node: Directive, file: VFile): RootContent {
   const { start, end } = node.position ?? {};
   if (start?.offset === undefined || end?.offset === undefined) file.fail('directive without position', node);
@@ -193,6 +214,7 @@ export function remarkBlogDirectives() {
       ...[...hrefs].map(async (href) => icons.set(href, await siteFavicon(href))),
     ]);
 
+    const terms = new Set<string>();
     visit(tree, (node, index, parent) => {
       if (node.type !== 'containerDirective' && node.type !== 'leafDirective' && node.type !== 'textDirective') return;
       const key = `${node.type}:${node.name}`;
@@ -210,6 +232,8 @@ export function remarkBlogDirectives() {
           return transformColumns(node as ContainerDirective, file);
         case 'containerDirective:column':
           return;
+        case 'textDirective:term':
+          return transformTerm(node as TextDirective, file, terms);
         default:
           if (parent && index !== undefined) parent.children.splice(index, 1, restoreSource(node, file) as never);
           return SKIP;
@@ -219,5 +243,6 @@ export function remarkBlogDirectives() {
       if (isBookmarkGroup(node as never)) return SKIP;
       if ('children' in node) groupBookmarks(node as Parent);
     });
+    (file.data as { astro: { frontmatter: Record<string, unknown> } }).astro.frontmatter.terms = [...terms];
   };
 }

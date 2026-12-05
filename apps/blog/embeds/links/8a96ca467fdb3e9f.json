@@ -1,0 +1,5 @@
+{
+  "url": "https://github.com/yihong0618/gitblog/issues/258",
+  "title": "不用 root 使用小爱同学和 ChatGPT 交互折腾记 · Issue #258 · yihong0618/gitblog",
+  "description": "写在前面 项目链接 -> https://github.com/yihong0618/xiaogpt 大多数事儿很简单的一个结论是：这么做有什么用？ 但是，没用就不做了么？好玩也是有用之一呀。 注 下文中 revChatGPT 方案废弃了，全部改用 API, 请参考 repo. 想法 从 ChatGPT 刚上第二周开始，我弄了个账号，后来发现一个很好玩的项目 ChineseAiDungeon..."
+}

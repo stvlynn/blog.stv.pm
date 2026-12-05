@@ -1,0 +1,106 @@
+---
+/**
+ * The definitions of the glossary terms an article uses, in the reader's
+ * language. They stay hidden: each term points at its definition with
+ * `aria-describedby`, and the hover card shows a copy of the entry.
+ */
+import type { GlossaryTerm } from '@entities/glossary';
+import { locales, type Locale } from '@shared/i18n';
+import { Icon } from '@shared/ui';
+
+interface Props {
+  locale: Locale;
+  terms: GlossaryTerm[];
+}
+
+const { locale, terms } = Astro.props;
+
+/** Letters and digits only, so "AI-native" and "AI Native" read as one name. */
+const bare = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/** The term in the other languages, where the reader's name for it does not already show it. */
+const otherNames = (term: GlossaryTerm) =>
+  locales
+    .filter((other) => {
+      const [here, there] = [bare(term.data.term[locale]), bare(term.data.term[other])];
+      return other !== locale && !here.includes(there) && !there.includes(here);
+    })
+    .map((other) => ({ lang: other, name: term.data.term[other] }));
+---
+
+{
+  terms.length > 0 && (
+    <div hidden data-term-definitions>
+      {terms.map((term) => (
+        <div class="entry" data-definition={term.id}>
+          <p class="name">
+            <span class="term-name">{term.data.term[locale]}</span>
+            {otherNames(term).map(({ lang, name }) => (
+              <span class="other" lang={lang}>
+                {name}
+              </span>
+            ))}
+          </p>
+          <p class="definition" id={`term-${term.id}`}>
+            {term.data.definition[locale]}
+          </p>
+          {term.data.source && (
+            <a class="source" href={term.data.source} target="_blank" rel="noopener">
+              <span>{new URL(term.data.source).hostname.replace(/^www\./, '')}</span>
+              <Icon name="ArrowUpRight" size={13} />
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px 14px;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+  .term-name {
+    font-size: 19px;
+    line-height: 1.25;
+    color: var(--foreground);
+    @apply display-face;
+  }
+  .other {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .definition {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--foreground);
+    text-wrap: pretty;
+  }
+  .source {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 2px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+    transition: color var(--duration-toggle) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .source:hover {
+      color: var(--primary);
+    }
+  }
+</style>

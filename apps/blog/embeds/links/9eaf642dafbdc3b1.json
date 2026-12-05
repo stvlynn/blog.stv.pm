@@ -1,0 +1,5 @@
+{
+  "url": "https://arxiv.org/abs/2503.13657",
+  "title": "Why Do Multi-Agent LLM Systems Fail?",
+  "description": "Despite enthusiasm for Multi-Agent LLM Systems (MAS), their performance gains on popular benchmarks are often minimal. This gap highlights a critical need for a principled understanding of why MAS fail. Addressing this question requires systematic identification and analysis of failure patterns. We introduce MAST-Data…"
+}

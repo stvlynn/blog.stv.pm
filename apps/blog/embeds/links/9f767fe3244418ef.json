@@ -1,0 +1,5 @@
+{
+  "url": "https://arxiv.org/abs/2606.15376",
+  "title": "CoAgent: Concurrency Control for Multi-Agent Systems",
+  "description": "Multi-agent LLM systems -- coding agents, devops agents, document agents -- now routinely run several agents in parallel against the same git tree, Kubernetes cluster, or document. As soon as two of them mutate shared state, they enter the regime classical concurrency control has studied for decades, but classical mec…"
+}

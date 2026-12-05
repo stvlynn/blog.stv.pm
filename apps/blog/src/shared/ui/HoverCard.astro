@@ -1,0 +1,42 @@
+---
+/**
+ * The floating card `hoverCards` (`@shared/lib`) fills and places: a raised
+ * popup that grows from the side facing what opened it. It repeats what the
+ * page already offers, so it stays out of the accessibility tree.
+ */
+---
+
+<div class="hover-card" data-material="raised" data-hover-card aria-hidden="true"></div>
+
+<style>
+  @reference "../../app/styles/global.css";
+
+  .hover-card {
+    position: absolute;
+    z-index: 40;
+    width: min(340px, calc(100vw - 24px));
+    padding: var(--popup-inset);
+    transform-origin: top center;
+    transition:
+      opacity var(--duration-popup) var(--ease-spring),
+      scale var(--duration-popup) var(--ease-spring),
+      display var(--duration-popup) allow-discrete;
+    @apply material-panel rounded-continuous-popup;
+  }
+  .hover-card[data-side='above'] {
+    transform-origin: bottom center;
+  }
+  .hover-card:not([data-open]) {
+    display: none;
+    opacity: 0;
+    scale: 0.98;
+    transition-duration: var(--duration-popup-exit);
+    transition-timing-function: var(--ease-out);
+  }
+  @starting-style {
+    .hover-card[data-open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+/**
+ * The card for an external link in the article: the site, then what the page
+ * says about itself, read at build time (`data-preview-title`,
+ * `data-preview-text`, set by the markdown pipeline).
+ */
+---
+
+<template data-link-preview>
+  <a class="preview" target="_blank" rel="noopener" data-card-link>
+    <span class="site">
+      <img class="favicon" alt="" width="16" height="16" data-card-icon />
+      <span class="host" data-card-host></span>
+    </span>
+    <span class="title" data-card-title></span>
+    <span class="text" data-card-text></span>
+  </a>
+</template>
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  .preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px 12px;
+    color: var(--foreground);
+    transition: background-color var(--duration-press) var(--ease-out);
+    @apply rounded-continuous-popup-inner;
+  }
+  @media (hover: hover) {
+    .preview:hover {
+      background-color: var(--flat-face);
+    }
+    .preview:hover .title {
+      color: var(--primary);
+    }
+  }
+  .site {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+  }
+  .favicon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    padding: 2px;
+    object-fit: contain;
+    background: var(--substrate-focus);
+    border-radius: 4px;
+  }
+  .favicon[hidden] {
+    display: none;
+  }
+  .host {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: pretty;
+    transition: color var(--duration-toggle) var(--ease-out);
+  }
+  .text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .title[hidden],
+  .text[hidden] {
+    display: none;
+  }
+</style>
