@@ -1,27 +1,43 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { type LiveMoments, selectLive } from '@/entities/moment'
 import { listMoments } from '../api/moments'
+import { isStale } from '../lib/freshness'
 
 /**
- * The live note and stories, once GitHub has answered; null until then. If
- * the request fails the avatar stays plain and the error is reported in the
- * console.
+ * The live note and stories, once GitHub has answered; null until then.
+ * `refreshIfStale` reads them again when the last answer is old enough for
+ * its image links to have expired. If a request fails, what was shown stays
+ * and the error is reported in the console.
  */
-export function useLiveMoments(): LiveMoments | null {
+export function useLiveMoments() {
   const [moments, setMoments] = useState<LiveMoments | null>(null)
-  useEffect(() => {
-    let current = true
+  const loadedAt = useRef(0)
+  const mounted = useRef(true)
+
+  const load = useCallback(() => {
     listMoments().then(
       (list) => {
-        if (current) setMoments(selectLive(list, new Date()))
+        if (!mounted.current) return
+        loadedAt.current = Date.now()
+        setMoments(selectLive(list, new Date()))
       },
       (error: unknown) => console.error('Could not load moments.', error)
     )
-    return () => {
-      current = false
-    }
   }, [])
-  return moments
+
+  useEffect(() => {
+    mounted.current = true
+    load()
+    return () => {
+      mounted.current = false
+    }
+  }, [load])
+
+  const refreshIfStale = useCallback(() => {
+    if (isStale(loadedAt.current, Date.now())) load()
+  }, [load])
+
+  return { moments, refreshIfStale }
 }

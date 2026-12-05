@@ -23,11 +23,15 @@ export function MomentsAvatar({
   locale: Locale
 }) {
   const copy = getCopy(locale).stories
-  const moments = useLiveMoments()
+  const { moments, refreshIfStale } = useLiveMoments()
   const stories = useMemo(() => moments?.stories ?? [], [moments])
   const liveIds = useMemo(() => stories.map(({ id }) => id), [stories])
   const { seen, markSeen } = useSeenStories(liveIds)
-  const [index, setIndex] = useState<number | null>(null)
+  // The open story is kept by id, so it stays open across a refresh that
+  // reorders or drops stories; it closes if its story has gone.
+  const [openId, setOpenId] = useState<number | null>(null)
+  const openIndex = openId === null ? -1 : stories.findIndex(({ id }) => id === openId)
+  const index = openIndex === -1 ? null : openIndex
   const [origin, setOrigin] = useState({ x: 0, y: 0 })
   const frame = useRef<HTMLDivElement>(null)
 
@@ -37,8 +41,10 @@ export function MomentsAvatar({
   const open = () => {
     const rect = frame.current?.getBoundingClientRect()
     if (rect) setOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
-    const firstUnseen = stories.findIndex(({ id }) => !seen.has(id))
-    setIndex(firstUnseen === -1 ? 0 : firstUnseen)
+    const firstUnseen = stories.find(({ id }) => !seen.has(id)) ?? stories[0]
+    setOpenId(firstUnseen?.id ?? null)
+    // Opened long after the page loaded, the pictures' links have expired.
+    refreshIfStale()
   }
 
   return (
@@ -63,7 +69,7 @@ export function MomentsAvatar({
       <StoryViewer
         stories={stories}
         index={index}
-        onIndexChange={setIndex}
+        onIndexChange={(next) => setOpenId(next === null ? null : (stories[next]?.id ?? null))}
         onSeen={markSeen}
         origin={origin}
         avatar={avatar}
