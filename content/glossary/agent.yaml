@@ -1,0 +1,7 @@
+term:
+  zh: "智能体（Agent）"
+  en: "AI agent"
+definition:
+  zh: "能自己拆解目标、调用工具、根据结果决定下一步的 AI 程序。和只回答一次问题的聊天机器人相比，它会连续行动，直到把任务做完。"
+  en: "An AI program that breaks a goal into steps, calls tools and decides what to do next from the results, acting repeatedly until the task is done rather than answering once."
+source: https://en.wikipedia.org/wiki/Intelligent_agent

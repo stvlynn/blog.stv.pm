@@ -1,0 +1,7 @@
+term:
+  zh: "反向代理"
+  en: "Reverse proxy"
+definition:
+  zh: "站在服务器前面替它接收请求的中间层。客户端只和代理打交道，由代理把请求转发给背后真正的服务，常用来统一鉴权、计量和分流。"
+  en: "A server that sits in front of other servers and receives requests on their behalf. Clients talk only to the proxy, which forwards each request to the real service; it is often used for authentication, metering and load balancing."
+source: https://en.wikipedia.org/wiki/Reverse_proxy
