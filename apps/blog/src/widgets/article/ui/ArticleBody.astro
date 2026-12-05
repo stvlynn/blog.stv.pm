@@ -55,12 +55,15 @@ const figureHeads = [
   import { enableImageZoom } from '@features/zoom-image';
   import { renderMermaid } from '@features/render-mermaid';
   import { revealOnRead } from '@features/reveal-on-read';
+  import { markSharedPassage } from '@features/share-highlight';
 
   onPageLoad(() => {
     const article = document.querySelector<HTMLElement>('[data-article]');
     if (!article) return;
     const { labelCopy, labelCopied, labelOpen, labelClose } = article.dataset;
     addCopyButtons(article, { copy: labelCopy!, copied: labelCopied! });
+    // Before the reveal is set up, so the shared passage's highlight is drawn on with the others.
+    markSharedPassage(article);
     const cleanups = [fitEmbeds(article, labelOpen!), enableImageZoom(article, labelClose!), renderMermaid(article), revealOnRead(article)];
     return () => cleanups.forEach((cleanup) => cleanup());
   });

@@ -1,6 +1,7 @@
 import satori from 'satori';
 import sharp from 'sharp';
 import { signatureArt } from '@shared/ui';
+import { fitText, type TextFit } from '@shared/lib';
 import { parseColor, rgba, shadowLayers, token } from '@app/styles/tokens';
 import { OG_IMAGE_SIZE, type Card } from './card';
 import { loadFonts, type LoadedFonts } from './fonts';
@@ -54,49 +55,10 @@ const raisedFace = () => ({
   boxShadow: `inset 0 1px 0 ${paint('raised-highlight')}, ${boxShadow('raised-shadow')}`,
 });
 
-interface TitleFit {
-  size: number;
-  lines: number;
-}
-
 const titleSizes = {
   post: { sizes: [60, 54, 48, 42], lines: 3 },
   page: { sizes: [104, 88, 76, 64], lines: 2 },
 };
-
-const CJK_RANGES = '\\u2e80-\\u9fff\\uf900-\\ufaff\\uff00-\\uffef\\u3000-\\u303f';
-const CJK = new RegExp(`[${CJK_RANGES}]`, 'u');
-/** Units a line can break between: each CJK character, runs of space, other words. */
-const BREAK_UNIT = new RegExp(`[${CJK_RANGES}]|\\s+|[^\\s${CJK_RANGES}]+`, 'gu');
-
-/** Approximate advance of a character in em, for choosing a title size before layout. */
-const advance = (char: string) =>
-  CJK.test(char) ? 1 : /\s/.test(char) ? 0.26 : /[A-Z0-9]/.test(char) ? 0.66 : /[iljft.,:;'!|()]/.test(char) ? 0.32 : 0.54;
-
-function lineCount(text: string, size: number, width: number): number {
-  const tokens = text.match(BREAK_UNIT) ?? [];
-  let lines = 1;
-  let used = 0;
-  for (const token of tokens) {
-    const tokenWidth = [...token].reduce((sum, char) => sum + advance(char), 0) * size;
-    if (/^\s+$/.test(token)) {
-      if (used > 0) used += tokenWidth;
-      continue;
-    }
-    if (used > 0 && used + tokenWidth > width) {
-      lines += 1;
-      used = 0;
-    }
-    used += tokenWidth;
-  }
-  return lines;
-}
-
-/** The largest size the title fits at; the smallest one clamps. */
-function fitTitle(text: string, width: number, { sizes, lines }: { sizes: number[]; lines: number }): TitleFit {
-  const size = sizes.find((candidate) => lineCount(text, candidate, width) <= lines) ?? sizes.at(-1)!;
-  return { size, lines };
-}
 
 /** A React element as a plain object, which satori takes without React. */
 type Node = { type: string; key: null; props: { style?: Record<string, unknown>; children?: Node | string | Array<Node | string> } };
@@ -108,7 +70,7 @@ const div = (style: Record<string, unknown>, children?: Node['props']['children'
 
 const footerTop = HEIGHT - MARGIN_Y - FOOTER;
 
-function title(text: string, fit: TitleFit, card: Card, fonts: LoadedFonts, width: number): Node {
+function title(text: string, fit: TextFit, card: Card, fonts: LoadedFonts, width: number): Node {
   return div(
     {
       display: 'block',
@@ -131,14 +93,14 @@ function textLayer(card: Card, fonts: LoadedFonts): Node[] {
     const width = WIDTH - 2 * MARGIN_X - 120;
     return [
       div({ position: 'absolute', left: MARGIN_X, top: 0, height: HEIGHT, flexDirection: 'column', justifyContent: 'center' }, [
-        title(card.title, fitTitle(card.title, width, titleSizes.page), card, fonts, width),
+        title(card.title, fitText(card.title, width, titleSizes.page), card, fonts, width),
       ]),
     ];
   }
   const width = panelBox().x - COLUMN_GAP - MARGIN_X;
   return [
     div({ position: 'absolute', left: MARGIN_X, top: 0, height: HEIGHT, flexDirection: 'column', justifyContent: 'center', gap: 28 }, [
-      title(card.title, fitTitle(card.title, width, titleSizes.post), card, fonts, width),
+      title(card.title, fitText(card.title, width, titleSizes.post), card, fonts, width),
       div(
         { flexWrap: 'wrap', gap: 8, width },
         card.topics.map((topic) =>

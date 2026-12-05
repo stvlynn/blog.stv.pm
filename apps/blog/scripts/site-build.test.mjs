@@ -88,3 +88,20 @@ test('embedded HTML and other passthrough files keep their bytes at the migrated
   }
   assert.ok(attachments > 0);
 });
+
+test('each post publishes the text of its numbered blocks for highlight anchors', async () => {
+  // Drafts are not built, so the posts are the ones in the output.
+  for (const post of await readdir(new URL('blog/posts/', dist), { withFileTypes: true })) {
+    if (!post.isDirectory()) continue;
+    const html = await output(`blog/posts/${post.name}/index.html`);
+    const text = JSON.parse(await output(`blog/posts/${post.name}/text.json`));
+    const numbers = [...html.matchAll(/data-block="(\d+)"/g)].map(([, n]) => Number(n));
+    assert.deepEqual(numbers, numbers.map((_, i) => i), post.name);
+    assert.equal(text.blocks.length, numbers.length, post.name);
+    assert.ok(text.blocks.every((block) => typeof block === 'string'), post.name);
+    assert.ok(text.title.zh && text.title.en, post.name);
+  }
+  const kit = JSON.parse(await output('blog/og/quote-kit.json'));
+  for (const color of Object.values(kit.colors)) assert.match(color, /^#[\da-f]{3,6}$/i);
+  assert.ok(kit.signature.ink && kit.host === 'stv.pm');
+});

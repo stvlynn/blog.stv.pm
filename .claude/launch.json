@@ -4,8 +4,27 @@
     {
       "name": "site-dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev", "--port", "4321"],
+      "runtimeArgs": [
+        "dev",
+        "--port",
+        "4321"
+      ],
       "port": 4321
+    },
+    {
+      "name": "site-worker",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@stv/blog",
+        "exec",
+        "wrangler",
+        "dev",
+        "--port",
+        "8787",
+        "--local"
+      ],
+      "port": 8787
     }
   ]
 }

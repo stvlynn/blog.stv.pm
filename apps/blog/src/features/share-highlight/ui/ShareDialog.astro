@@ -1,0 +1,192 @@
+---
+import { Icon } from '@shared/ui';
+import { t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<dialog
+  class="share"
+  aria-label={t(locale, 'share.title')}
+  data-share-dialog
+  data-label-copy={t(locale, 'share.copyLink')}
+  data-label-copied={t(locale, 'share.copied')}
+>
+  <!-- Opening focuses the panel itself, not its first button. -->
+  <div class="panel" data-material="raised" tabindex="-1" autofocus>
+    <div class="preview" data-share-preview>
+      <img class="card" alt="" width="1080" height="1440" decoding="async" data-share-card />
+      <p class="failed" role="alert" hidden data-share-failed>{t(locale, 'share.failed')}</p>
+      <form method="dialog">
+        <button class="close pressable" aria-label={t(locale, 'share.close')}><Icon name="X" size={16} /></button>
+      </form>
+    </div>
+    <div class="actions">
+      <a class="action face pressable" download data-share-save>
+        <Icon name="Download" size={16} />
+        {t(locale, 'share.save')}
+      </a>
+      <button type="button" class="action primary pressable" data-share-copy>
+        <Icon name="Link" size={16} />
+        <span data-share-copy-label>{t(locale, 'share.copyLink')}</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .share {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--gutter);
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--foreground);
+    border: 0;
+    transition: display var(--duration-dialog) allow-discrete, overlay var(--duration-dialog) allow-discrete;
+  }
+  .share:not([open]) {
+    display: none;
+  }
+  .share::backdrop {
+    background: color-mix(in oklab, var(--scrim) 28%, transparent);
+    opacity: 0;
+    transition: opacity var(--duration-dialog) var(--ease-out), display var(--duration-dialog) allow-discrete, overlay var(--duration-dialog) allow-discrete;
+  }
+  .share[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .share[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  .panel {
+    /* The card is 3:4; it stays whole on a short window. */
+    width: min(360px, calc((100dvh - 2 * var(--gutter) - 76px) * 0.75), 100%);
+    padding: var(--panel-inset);
+    @apply material-panel rounded-continuous-panel;
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 8px;
+    transition: opacity var(--duration-dialog-exit) var(--ease-out), scale var(--duration-dialog-exit) var(--ease-out), translate var(--duration-dialog-exit) var(--ease-out);
+  }
+  .panel:focus {
+    outline: none;
+  }
+  .share[open] .panel {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition-duration: var(--duration-dialog);
+    transition-timing-function: var(--ease-spring);
+  }
+  @starting-style {
+    .share[open] .panel {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 8px;
+    }
+  }
+  .preview {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    @apply rounded-continuous-panel-inner;
+    background: var(--background);
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  /* Drawn on request: until it arrives, the card's paper breathes. */
+  .preview[data-state='loading'] {
+    animation: card-wait 1.4s var(--ease-out) infinite alternate;
+  }
+  @keyframes card-wait {
+    to {
+      background: var(--muted);
+    }
+  }
+  .card {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    transition: opacity var(--duration-toggle) var(--ease-out);
+  }
+  .preview:not([data-state='ready']) .card {
+    opacity: 0;
+  }
+  .failed {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted-foreground);
+  }
+  .failed[hidden] {
+    display: none;
+  }
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    background: color-mix(in oklab, var(--background) 82%, transparent);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--panel-inset);
+    margin-top: var(--panel-inset);
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    @apply rounded-continuous-panel-inner;
+  }
+  .face {
+    @apply material-face;
+  }
+  .primary {
+    color: var(--primary-foreground);
+    @apply material-face-primary;
+  }
+  .face[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .preview[data-state='loading'] {
+      animation: none;
+    }
+  }
+</style>

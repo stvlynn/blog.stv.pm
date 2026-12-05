@@ -1,0 +1,283 @@
+---
+import { COMMENT_TEXT_LENGTH } from '@entities/highlight';
+import { languageTags, t, type Locale } from '@shared/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div
+  class="notes"
+  data-highlight-notes
+  data-lang={languageTags[locale]}
+  data-label-replies={t(locale, 'notes.replies', { n: '{n}' })}
+  data-error-session={t(locale, 'notes.error.session')}
+  data-error-stale={t(locale, 'notes.error.stale')}
+  data-error-locked={t(locale, 'notes.error.locked')}
+  data-error-failed={t(locale, 'notes.error.failed')}
+>
+  <div class="rail" hidden data-notes-rail aria-label={t(locale, 'notes.label')} role="complementary"></div>
+
+  <div class="popover floating" hidden data-notes-popover data-material="raised" role="dialog" aria-label={t(locale, 'notes.label')}></div>
+
+  <form class="composer floating" hidden data-note-composer data-material="raised">
+    <blockquote class="excerpt" data-composer-quote></blockquote>
+    <textarea
+      class="field"
+      rows="3"
+      maxlength={COMMENT_TEXT_LENGTH}
+      required
+      placeholder={t(locale, 'notes.placeholder')}
+      aria-label={t(locale, 'notes.placeholder')}
+      data-composer-text></textarea>
+    <p class="error" role="alert" hidden data-composer-error></p>
+    <div class="actions">
+      <button type="button" class="button face pressable" data-composer-cancel>{t(locale, 'notes.cancel')}</button>
+      <button type="submit" class="button primary pressable" data-composer-submit>{t(locale, 'notes.submit')}</button>
+      <button type="button" class="button primary pressable" hidden data-composer-sign-in>{t(locale, 'notes.signIn')}</button>
+    </div>
+  </form>
+
+  <template data-note-template>
+    <article class="note" tabindex="-1">
+      <header class="byline">
+        <img class="avatar" alt="" width="20" height="20" loading="lazy" data-note-avatar />
+        <a class="login" data-note-login></a>
+        <a class="date" data-note-date><time data-note-time></time></a>
+      </header>
+      <div class="body" data-note-body></div>
+      <a class="replies" hidden data-note-replies></a>
+    </article>
+  </template>
+</div>
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  /* The marks in the article: a dashed line under each commented passage. */
+  :global(.prose .note-mark) {
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background-color var(--duration-toggle) var(--ease-out), text-decoration-color var(--duration-toggle) var(--ease-out);
+  }
+  :global(.prose .note-mark[data-active]),
+  :global(.prose .note-mark:focus-visible) {
+    background-color: var(--accent);
+    text-decoration-color: var(--primary);
+    outline: none;
+  }
+  /* The passage a reader is writing about, while they write. */
+  :global(.prose .note-pending) {
+    background-color: var(--accent);
+    border-radius: 2px;
+  }
+
+  .floating {
+    position: absolute;
+    z-index: 40;
+    width: min(360px, calc(100vw - 24px));
+    padding: var(--panel-inset);
+    @apply material-panel rounded-continuous-panel;
+  }
+  .floating[hidden],
+  .rail[hidden] {
+    display: none;
+  }
+  .floating:not([hidden]) {
+    animation: rise var(--duration-dialog) var(--ease-spring);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--rise-from, 6px);
+    }
+  }
+  .floating[data-side='above'] {
+    --rise-from: -6px;
+  }
+
+  .rail {
+    position: absolute;
+    top: 0;
+    width: 200px;
+  }
+  .rail .note {
+    position: absolute;
+    left: 0;
+    right: 0;
+    padding: 10px 12px;
+    @apply rounded-continuous-panel-inner;
+    transition: background-color var(--duration-toggle) var(--ease-out), top 420ms var(--ease-spring);
+  }
+  .rail .note[data-active],
+  .rail .note:focus-visible {
+    background: var(--flat-face);
+    outline: none;
+  }
+  .rail .body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .popover {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+  }
+  .popover .note {
+    padding: 10px 12px;
+  }
+  .popover .note + .note {
+    border-top: 1px solid var(--border);
+  }
+
+  .note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--foreground);
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--muted-foreground);
+  }
+  .avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  .login {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .date {
+    flex: none;
+    margin-left: auto;
+    font-size: 12px;
+  }
+  .login:hover,
+  .date:hover,
+  .replies:hover {
+    text-decoration: underline;
+  }
+  .body {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .body :global(p + p) {
+    margin-top: 0.5em;
+  }
+  .body :global(a) {
+    color: var(--primary);
+  }
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  .replies {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+
+  .composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panel-inset);
+  }
+  .excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 4px 8px 0;
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--border);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+  .field {
+    width: 100%;
+    min-height: 88px;
+    max-height: 40vh;
+    padding: 10px 12px;
+    resize: vertical;
+    font: inherit;
+    /* 16px keeps iOS from zooming into the field. */
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--foreground);
+    @apply material-field rounded-continuous-panel-inner;
+  }
+  /* The field takes focus as the composer opens; the caret shows it, as in search. */
+  .field:focus {
+    outline: none;
+  }
+  .error {
+    margin: 0 8px;
+    font-size: 13px;
+    color: var(--danger);
+  }
+  .error[hidden] {
+    display: none;
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--panel-inset);
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding-inline: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    @apply rounded-continuous-panel-inner;
+  }
+  .button[hidden] {
+    display: none;
+  }
+  .button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .face {
+    @apply material-face;
+  }
+  .primary {
+    color: var(--primary-foreground);
+    @apply material-face-primary;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .floating:not([hidden]) {
+      animation: none;
+    }
+    .rail .note {
+      transition: none;
+    }
+  }
+</style>

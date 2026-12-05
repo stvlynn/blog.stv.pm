@@ -28,3 +28,4 @@ decisions/
   002-choose-postgresql.md
 ```
 - [`005-unified-static-site.md`](005-unified-static-site.md) — one Astro build and Worker for the homepage and blog.
+- [`006-highlight-worker.md`](006-highlight-worker.md) — a Worker script for highlight cards, shared-highlight previews and inline comments.

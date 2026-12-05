@@ -1,0 +1,119 @@
+---
+import { HighlightNotes } from '@features/highlight-comments';
+import { ShareDialog } from '@features/share-highlight';
+import { localizePath, t, type Locale } from '@shared/i18n';
+import { Icon } from '@shared/ui';
+
+interface Props {
+  locale: Locale;
+  postId: string;
+}
+
+const { locale, postId } = Astro.props;
+---
+
+<div data-article-highlights data-post={postId} data-locale={locale} data-locale-base={localizePath(locale, '')}>
+  <div class="toolbar" role="toolbar" aria-label={t(locale, 'highlight.toolbar')} hidden data-selection-toolbar data-material="raised">
+    <button type="button" class="action pressable" data-action="comment">
+      <Icon name="MessageSquareText" size={15} />
+      {t(locale, 'highlight.comment')}
+    </button>
+    <span class="divider" aria-hidden="true"></span>
+    <button type="button" class="action pressable" data-action="share">
+      <Icon name="Share" size={15} />
+      {t(locale, 'highlight.share')}
+    </button>
+  </div>
+  <ShareDialog locale={locale} />
+  <HighlightNotes locale={locale} />
+</div>
+
+<script>
+  import { createHighlightComments } from '@features/highlight-comments';
+  import { createShareDialog } from '@features/share-highlight';
+  import type { Locale } from '@shared/i18n';
+  import { onPageLoad } from '@shared/lib';
+  import { trackSelection } from '../lib/selection-toolbar';
+
+  onPageLoad(() => {
+    const root = document.querySelector<HTMLElement>('[data-article-highlights]');
+    const article = document.querySelector<HTMLElement>('[data-article]');
+    if (!root || !article) return;
+    const { post: postId, locale, localeBase } = root.dataset;
+    const toolbar = root.querySelector<HTMLElement>('[data-selection-toolbar]')!;
+    const share = createShareDialog(root.querySelector<HTMLDialogElement>('[data-share-dialog]')!, { postId: postId!, localeBase: localeBase! });
+    const comments = createHighlightComments(article, root.querySelector<HTMLElement>('[data-highlight-notes]')!, {
+      postId: postId!,
+      locale: locale as Locale,
+    });
+    // Placed in page coordinates, so it lives on the page itself.
+    document.body.append(toolbar);
+    const stop = trackSelection(article, toolbar, {
+      comment: (anchor) => comments.compose(anchor),
+      share: (anchor, quote) => share.open(anchor, quote),
+    });
+    return () => {
+      stop();
+      toolbar.remove();
+      share.destroy();
+      comments.destroy();
+    };
+  });
+</script>
+
+<style>
+  @reference "../../../app/styles/global.css";
+  .toolbar {
+    position: absolute;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 9999px;
+    @apply material-panel;
+    animation: toolbar-in var(--duration-toggle) var(--ease-spring);
+  }
+  .toolbar[hidden] {
+    display: none;
+  }
+  @keyframes toolbar-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding-inline: 12px;
+    border-radius: 9999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--foreground);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--duration-toggle) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .action:hover {
+      background: var(--flat-face-hover);
+    }
+  }
+  .action:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .divider {
+    width: 1px;
+    height: 16px;
+    background: var(--border);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toolbar {
+      animation: none;
+    }
+  }
+</style>

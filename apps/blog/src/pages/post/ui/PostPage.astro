@@ -4,6 +4,7 @@ import { neighbours, readingMinutes, type Post } from '@entities/post';
 import type { Locale } from '@shared/i18n';
 import { ArticleBody, ArticleHeader, ArticleNotice, ArticleToc } from '@widgets/article';
 import { PostNeighbours } from '@widgets/post-neighbours';
+import { ArticleHighlights } from '@widgets/article-highlights';
 import { PostComments } from '@features/post-comments';
 
 interface Props {
@@ -41,6 +42,7 @@ const { newer, older } = neighbours(posts, post.id);
     </aside>
   </div>
 </article>
+<ArticleHighlights locale={locale} postId={post.id} />
 <PostNeighbours locale={locale} newer={newer} older={older} />
 <PostComments locale={locale} term={post.id} />
 

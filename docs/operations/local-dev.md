@@ -32,3 +32,14 @@ pnpm preview
 ```
 
 Use desktop and phone widths to check both surfaces and both themes when changing UI.
+
+## Highlights and the Worker
+
+`pnpm dev` runs Astro alone: selecting text shows the toolbar, but highlight cards, shared-highlight previews and inline comments come from the Worker script and fail there. To try them, build and run the Worker over the output:
+
+```sh
+pnpm build
+pnpm preview
+```
+
+`pnpm preview` is `wrangler dev` at `http://localhost:8787/`; rebuild to pick up page changes, while changes under `apps/blog/worker/` reload by themselves. `pnpm check` typechecks the Worker (`tsc -p worker`) as well as the site.

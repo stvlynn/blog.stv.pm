@@ -4,7 +4,8 @@ Steven Lynn's blog, served at <https://stv.pm/blog/>: a static site built from m
 
 - Two locales: Chinese (`/blog/`) and English (`/blog/en/`). The interface, titles and summaries are translated; post bodies keep the language they were written in (`lang` in frontmatter).
 - Content was exported once from the Notion database "Steven Lynn's Blog". The repository is now the source of truth; see [`operations/notion-export.md`](../operations/notion-export.md).
-- No backend, database or user accounts. Comments live in GitHub Discussions of this repository through giscus, loaded only when a reader scrolls to them. No analytics.
+- No database or user accounts. Comments live in GitHub Discussions of this repository through giscus, loaded only when a reader scrolls to them. No analytics.
+- One small runtime: the Worker script in `worker/` ([ADR 006](../decisions/006-highlight-worker.md)) draws highlight cards, rewrites link previews for shared highlights and fronts giscus for inline comments.
 
 Paths below are relative to `apps/blog/` unless they start with `content/`.
 
@@ -18,7 +19,7 @@ content/                       apps/blog/ (Astro, FSD)                    Cloudf
   pages/*.md              ─┘   markdown pipeline (src/app/markdown)   + optimized images
 ```
 
-Everything is decided at build time. The only client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, and the article enhancements (embed fitting, image zoom, code copy, Mermaid, marks drawn on as they are read).
+Pages are decided at build time. The client-side code is progressive enhancement: the client router, theme and locale switches, search, the signature write-on, comments, the article enhancements (embed fitting, image zoom, code copy, Mermaid, marks drawn on as they are read) and highlights (below).
 
 ## Content model
 
@@ -44,6 +45,10 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 | `/blog/search-index.json` | `src/app/pages/blog/search-index.json.ts` |
 | `/blog/og/site.jpg`, `/blog/og/posts/<slug>.jpg`, `/blog/og/pages/<id>.jpg` (and under `/blog/en/`) | `src/app/pages/blog/[...locale]/og/` |
 | `/blog/giscus/light.css`, `/blog/giscus/dark.css` | `src/app/pages/blog/giscus/[scheme].css.ts` |
+| `/blog/posts/<slug>/text.json` | `src/app/pages/blog/posts/[slug]/text.json.ts` |
+| `/blog/og/quote-kit.json` | `src/app/pages/blog/og/quote-kit.json.ts` |
+| `/blog[/en]/og/quote/<og\|story>/<slug>/<anchor>.png` | Worker, `worker/interfaces/http/quote-card.ts` |
+| `/blog/api/v1/highlights` (GET, POST) | Worker, `worker/interfaces/http/highlights.ts` |
 
 `[...locale]` is `undefined` for Chinese and `en` for English (`localeParams()` in `shared/i18n`). Post bodies are rendered once; links between posts are written locale-free (`/posts/<slug>`) and pointed at the reader's locale in the browser by `features/localize-links`.
 
@@ -53,9 +58,9 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 | --- | --- |
 | `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration |
 | `pages` | one component per screen: home, topic, post, archive, info, not-found |
-| `widgets` | site header and footer, post grid, topic bar, article parts, archive timeline, post neighbours |
-| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top |
-| `entities` | `post`, `topic`, `info-page` — content queries and pure rules |
+| `widgets` | site header and footer, post grid, topic bar, article parts, the selection toolbar (`article-highlights`), archive timeline, post neighbours |
+| `features` | theme switch, locale switch, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, inline comments |
+| `entities` | `post`, `topic`, `info-page`, `highlight` — content queries and pure rules |
 | `shared` | i18n, site config, DOM helpers, icons, the signature |
 
 ### Documented exception
@@ -71,3 +76,12 @@ Astro only routes files under `<srcDir>/pages`. `srcDir` is therefore `src/app`,
 - **Copy** — every interface string is a key in `shared/i18n/dictionaries`.
 - **Tokens outside the browser** — `app/styles/tokens.ts` reads the design tokens from `@stv/design` (`foundation.css`, `navy-ink.css`) and `tokens.css` at build time, for output the site's CSS cannot style: the Open Graph cards and the giscus theme.
 - **Open Graph cards** — every page links a 1200×630 JPEG card (`app/og`), built with the site: the signature, the title in the display face, and for posts the topics, date, reading time and the cover in a Sunbeam panel, over a veiled photo backdrop (`app/og/assets/background.jpg`, "A close up of a wave" by Theo Bickel on Unsplash, Unsplash License). satori lays out the text; the panel, signature and backdrop are SVG; sharp rasterizes both. Fonts are cut per card to the glyphs it uses and pinned to the site's variable-font settings with `subset-font`, since satori draws variable fonts at their default instance. A character no face covers fails the build. Home, archive, topic and 404 pages use the site card.
+
+## Highlights
+
+Selecting text in a post shows a toolbar above it (below it on touch screens, where the system's menu sits above); the browser's own context menu stays. The toolbar comments on the passage or shares it.
+
+- **Anchors.** `app/markdown/rehype-text-blocks` numbers the article's leaf text blocks (`data-block`). A passage is `start.offset-end.offset` in those blocks, counted as `textContent` counts (`entities/highlight`). The build publishes each post's block texts as `text.json`, so the Worker resolves an anchor to the same words. Editing a post above a passage can move it; an anchor that no longer fits is ignored.
+- **Sharing** (`features/share-highlight`). The dialog shows the passage's portrait card (`story`, with a QR code back to the passage) to save, and copies `…/posts/<slug>/?hl=<anchor>`. That link opens the post with the passage marked and scrolled into view; its link preview is the landscape card (`og`), which the Worker puts into the page's `og:` tags.
+- **Inline comments** (`features/highlight-comments`). A comment on a passage is an ordinary comment in the post's giscus discussion. It opens with the passage quoted and linked back to it, for people reading the thread under the post; at the end of that line an empty link, `[](…/posts/<slug>/?hl=<anchor>)`, is the comment's meta (`entities/highlight/model/comment.ts`). giscus returns only GitHub's rendered HTML, which drops HTML comments, unused link definitions and `data-` attributes but keeps a link with no text, invisible to readers. Comments carrying that link are drawn beside their passage: a dashed underline in the text, a card in a rail beside the column where there is room, a popover on narrower screens. Readers sign in through giscus; the session giscus keeps in `localStorage` (`giscus-session`) is shared with its widget. A comment written before signing in survives the round trip through GitHub.
+- **Worker** (`worker/`, DDD). `domain` holds the card layout and reuses the anchor and comment rules from `src/entities/highlight/model`; `application` the use cases (share page, card, list and add comments); `infrastructure` giscus, GitHub, Google Fonts, the assets binding, the cache and rasterizing; `interfaces/http` the routes and the API envelope. Cards are cached a day, the comment list a minute (cleared when a comment is added).

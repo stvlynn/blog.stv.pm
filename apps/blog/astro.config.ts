@@ -12,6 +12,7 @@ import { remarkBlogDirectives } from './src/app/markdown/remark-blog-directives'
 import { remarkHtmlEmbed } from './src/app/markdown/remark-html-embed';
 import { rehypeFigures } from './src/app/markdown/rehype-figures';
 import { rehypeInternalLinks } from './src/app/markdown/rehype-internal-links';
+import { rehypeTextBlocks } from './src/app/markdown/rehype-text-blocks';
 import { postAssets } from './src/app/integrations/post-assets';
 
 export default defineConfig({
@@ -32,7 +33,7 @@ export default defineConfig({
     },
     processor: unified({
       remarkPlugins: [remarkMath, remarkDirective, remarkBlogDirectives, remarkHtmlEmbed],
-      rehypePlugins: [[rehypeKatex, { strict: false }], rehypeFigures, rehypeInternalLinks],
+      rehypePlugins: [[rehypeKatex, { strict: false }], rehypeFigures, rehypeInternalLinks, rehypeTextBlocks],
     }),
   },
   vite: {
